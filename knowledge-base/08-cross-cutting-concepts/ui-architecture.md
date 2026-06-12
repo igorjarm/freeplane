@@ -1,0 +1,106 @@
+---
+description: Swing-based MVC/MVP architecture for Freeplane's UI, plus the main-window composition tree (docking, toolbars, side panels) and how views are registered/toggled
+last_updated: 2026-06-12 14:30:00
+---
+
+# UI Architecture
+
+**Status:** 🟡 Draft — main window composition verified against current code (2026-06-12); MVC/MVP and NodeView sections still TODO
+
+## Main Window Composition Tree
+
+The main application window is built as a fixed nesting of containers, assembled in
+`ApplicationViewController` (`freeplane/src/main/java/org/freeplane/main/application/ApplicationViewController.java`).
+Per frame, the structure (outermost → innermost) is:
+
+```
+JFrame
+└─ AuxiliarySplitPanes.getRootPane()          (AuxiliarySplitPanes.java, numLevels=2 by default)
+   └─ Level 1 AuxillaryEditorSplitPane         (outer split: "outline" docked here, left by default)
+      └─ Level 0 AuxillaryEditorSplitPane      (inner split: "notes" docked here, bottom by default)
+         └─ BookmarkToolbarPane                (per-frame root content container)
+            ├─ rootWindow (CENTER)             = MapViewDockingWindows.getRootWindow() — InfoNode RootWindow
+            │    └─ per-tab: MapViewPane       (wraps the real MapView + map-overview overlay)
+            └─ BookmarkToolbar (SOUTH)         only added/visible when bookmarks toolbar is on
+```
+
+Key points:
+- **`AuxiliarySplitPanes`** (`AuxiliarySplitPanes.java`, added 2025-08-23) is a generic N-level nested
+  split-pane manager. Level 0 is hardcoded for the **Notes** panel (`MNoteController` calls
+  `insertComponentIntoSplitPane(0, notePanel, mode)`); level 1 is hardcoded for the **Outline** panel
+  (`MapAwareOutlinePane`, auto-created in the constructor when `numLevels >= 2`, lines 71-76).
+  Each level's visibility is bound to a property via `bindAuxiliaryVisibilityToProperty(...)`
+  (`note_location` / `outlineVisible`).
+- **`BookmarkToolbarPane`** (`view/swing/map/overview/BookmarkToolbarPane.java`) is a thin
+  `BorderLayout` wrapper: the docking `rootWindow` in CENTER, and a `BookmarkToolbar` in SOUTH that's
+  added/removed dynamically based on the `bookmarksToolbarVisible` property and whether the active
+  tab is a mind-map editor. It's structurally load-bearing (holds the docking root) but the toolbar
+  it contains is a separable sub-feature.
+- **`MapViewDockingWindows`** (`main/application/MapViewDockingWindows.java`) wraps the InfoNode
+  DockingFrames library (`net.infonode.docking.RootWindow`) — this is what gives Freeplane its
+  tabbed/splittable/floatable map windows.
+- **`MapViewPane`** (`view/swing/map/overview/MapViewPane.java`) is the per-tab container docked
+  inside the RootWindow. It holds the actual `MapView` (in a `JScrollPane`, CENTER) plus the
+  **map-overview thumbnail** as an overlay child (`mapOverviewPanel`/`MapOverviewImage`, toggled via
+  `mapOverviewVisible`). `MapViewDockingWindows` does `instanceof MapViewPane` checks, so this class
+  itself can't be removed, but the overview overlay inside it is a separable sub-feature.
+
+## Toolbar & Side-Panel Registration
+
+Standard toolbars/panels for mind-map mode are registered in one place:
+`MModeControllerFactory.createStandardControllers()` / `createAddIns()`
+(`main/mindmapmode/MModeControllerFactory.java:265-359` and `:172-217`), via
+`userInputListenerFactory.addToolBar(id, side, component)`:
+
+| ID | Side | Component | Visibility property |
+|---|---|---|---|
+| `/main_toolbar` | TOP | `FreeplaneToolBar` | `toolbarVisible` |
+| `/fbuttons` | TOP | `FButtonBar` (also wired into global `IKeyStrokeProcessor` for F-key bindings) | `fbarVisible` |
+| `/filter_toolbar` | `FilterController.TOOLBAR_SIDE` | `FilterController.getFilterToolbar()` | `ShowFilterToolbarAction` |
+| `/status` | BOTTOM | `FrameController.getStatusBar()` (statusPanel) | `statusVisible` |
+| `/format` | RIGHT | `JTabbedPane` in a `CollapseableBoxBuilder` box — tabs: **Format Panel** (`StyleEditorPanel`) and **Attributes and Tags** (`AttributePanelManager` + `TagPanelManager`, combined in `createAttributesPanel()`) | `styleScrollPaneVisible` |
+| `/icon_toolbar` | LEFT | `MIconController.getIconToolBarScrollPane()` | toggled via `ToggleLeftToolbarAction` |
+
+The **Status Bar** (`FrameController.java:163,192-196,245-247`) is a shared registry — many unrelated
+features call `addStatusInfo()` / `addStatusComponent()` to inject their own widgets (update-check,
+error-log button, zoom indicator, etc.), so it can't be removed without auditing all such callers.
+
+## Visibility Toggle Pattern
+
+Two main mechanisms toggle these views, both backed by boolean properties in `ResourceController`:
+- **`UIComponentVisibilityDispatcher.install(component, propertyKey)`** — generic property↔visibility
+  binding (used for main toolbar, FBar, status bar).
+- **Dedicated toggle Actions** (`ToggleToolbarAction`, `ToggleFBarAction`, `ToggleLeftToolbarAction`,
+  `ToggleOutlineAction`, `ToggleMapOverviewAction`, `ToggleBookmarksToolbarAction`,
+  `ShowFilterToolbarAction`, `ShowFormatPanel`, `ShowHideNoteAction`, `ToggleStatusAction`,
+  `ToggleScrollbarsAction`, `ToggleMenubarAction`, `ToggleFullScreenAction`) — all listed together in
+  the right-click `map_popup` menu and the `View > Controls` submenu in
+  `freeplane/src/external/resources/xml/mindmapmodemenu.xml` (~lines 326-340, 704-716).
+
+Note: a visibility toggle existing for a view does **not** mean the underlying feature/data model is
+optional — e.g. Filter, Icons/Tags, Attributes, and Notes panels can be hidden, but `FilterController`,
+`IconController`/`MIconController`, attribute storage, and `NoteController` remain core, since they're
+part of the `.mm` data model and used by export/scripting regardless of panel visibility.
+
+## Plugin UI Extension Points
+
+Plugins (separate Gradle subprojects / OSGi bundles under `freeplane_plugin_*`) extend the UI without
+core changes:
+- `freeplane_plugin_codeexplorer` — registers a whole alternate `ModeController` (own mode, own UI).
+- `freeplane_plugin_openmaps`, `freeplane_plugin_script` — add dialogs/viewers (`OpenMapsDialog`,
+  Script Editor) plus menu entries gated by `plugin="org.freeplane.plugin.xxx"` attributes in the
+  menu XML (shown only if the bundle is present).
+- `freeplane_plugin_latex`, `_formula`, `_markdown`, `_svg`, `_jsyntaxpane` — inline node-content
+  rendering hooks, no persistent panels.
+
+## MVC/MVP Pattern
+
+TODO: how Model (MapModel/NodeModel), View (MapView/NodeView), and Controller layers interact.
+
+## MapView & NodeView Hierarchy
+
+TODO: Swing component tree, custom rendering, layout.
+
+## Modes (Browse/Edit)
+
+TODO: mode-specific controllers and how they alter UI behavior.
