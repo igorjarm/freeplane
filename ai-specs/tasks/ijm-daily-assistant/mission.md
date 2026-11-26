@@ -1,273 +1,382 @@
 ---
-description: Canonical source-of-truth requirements and glossary for the "ijm-daily-assistant"; all specs are derived from and validated against this file.
-last_updated: 
-status: 
-followup: ready to begin initial grilling of the user
+description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
+last_updated: 2026-11-26 01:51:17
+status: functional Q&A complete
+followup: derive the technical specifications
 ---
 
 > **Status: authoritative.** This file is the source of truth for the project.
-> Everything in [overview.md](overview.md), [gui.md](gui.md), [actions.md](actions.md), [data-model.md](data-model.md),
-> [interface.md](interface.md), [tech-requirements.md](tech-requirements.md), and [tasks.md](tasks.md) is derived from and must stay consistent with this file.
-> See [Working agreement](#working-agreement) below for the full process this implies.
-> This file does not contain the full specifications, it is intended as a starting point.
+> It is a **functional** specification. Technical specifications are derived from it and must stay consistent with it,
+> see [Derived specifications](#derived-specifications) and [Working agreement](#working-agreement).
+> Where the text and a mock disagree, **the text wins**.
 
 # Glossary
 
-The following terms MUST be used throughout the specifications to refer to the solution and to always mean the same thing.
+The following terms MUST be used throughout the specifications and always mean the same thing.
 
-1. `assistant` - this is the user-facing GUI solution that this mission.md describes
-2. `node` - freeplane node from the opened freeplane file
-3. `action` - user action that user can perform in any of the available ways freeplane supports
-4. `status` - this is a new node metadata that will be used and maintained by the user via transition actions
-   a. `information` - containing just useful information
-   b. `TBD` - to be determined, possible candidate for `TODO`, but has to be looked at and decided
-   c. `TODO` - work item waiting for user's execution
-   d. `in progress` - work item the user is actually working on at the moment
-   e. `blocked` - work item that can't be worked on due to something blocking its execution
-   f. `DONE` - work item fully completed
-   g. `irrelevant` - work item was found to be irrelevant, but is kept in view for historical record
-5. `active` - `work item` is being worked on in this moment.
-   Only one can be active at a time
-   active is highlighted with a red border
-6. `paused` - work on `active` `work item` being worked on is paused
-7. `board` - this is a GUI concept used to display `work items` grouped and ordered within their parent `phase`
-8. `work item` - this is a GUI concept representing a reference to the freeplane node on the `board`.
-   There may be more than one `work item` per `node`, but NEVER more than one `nodes` per `work item`.
-   `work item` is displayed similar to, but not necessarily identical to its referenced `node`.
-9. `phase` - this is a GUI concept used to group all the `work items` of the same phase in an ordered list
-   `work item` MUST NOT exist without its `phase`
-   a. `backlog` - this is a GUI concept used to group all the `work items` the user marked as available for work sometime in the future
-   b. `pending` - this is a GUI concept used to group all the `work items` the user planned for work next in order
-   c. `execution` - this is a GUI concept used to group all the `work items` that were marked by the user as being worked on
-   d. `urgent` - this is a GUI concept used to group all the `work items` the user marked as urgent for immediate attention
-   e. `history` - this is a GUI concept used to group all the `work items` that have been worked on in the past and have been copied to history the next day. The `history` is a just a historical record.
-10. transition actions on a `work item`
-   a. `start` - start work, `active` is set to true. If another , `work item` was active before, its `active` is set to false and loses border
-   b. `stop` - stop work, `active` is set to false, `work item` loses border
-   c. `pause` - pause work, `paused` on an `active` `work item` is set to true. The user is off to something, will resume when he's back
-   d. `resume` - resume work, `paused` on a `paused` `work item` is set to true. The user is back, the work continues
-   e. `block` - the user can't continue work, will continue when possible
-   f. `finish` - the user completed work
-   g. `reopen` - the user finds out a finished `work item` is not finished yet
-   h. `undetermine` - the user can't determine, puts `work item` to `TBD` 
-11. other user actions
-   a. `create` - creates a new `work item` in (dropdown : `backlog`, `pending`)
-   b. `remove` - deletes selected `work item`
-   c. `goto` - selected `work item` ensures its `node` is visible and selected
-12. `archive`
+## Objects
+
+1. `assistant` - the user-facing GUI solution that this document describes
+2. `node` - a freeplane node in a freeplane map
+3. `board map` - the one map whose `board` the `assistant` currently shows
+4. `board` - the GUI concept that displays `work items` grouped and ordered within their `phase`
+5. `work item` - a reference on the `board` to a `node`. A `work item` references exactly one `node`.
+   It is displayed similarly, but not necessarily identically, to its `node`. It is either:
+   * a `live item` - the current work item of a node, in `backlog`, `pending`, `urgent` or the `bottom list`
+   * a `record` - a frozen past entry in the `top list` or `history`
+6. `action` - something the user does with the `assistant`
+
+## Status
+
+`status` is node metadata, set through `actions` only.
+
+| `status` | Meaning |
+|---|---|
+| `information` | just useful information; such a node can't become a `work item` |
+| `TBD` | to be determined, possible candidate for `TODO`, has to be looked at and decided |
+| `TODO` | work waiting for the user's execution |
+| `in progress` | work that has been started and is not finished. Several `work items` can be `in progress`, only one can be `active` |
+| `blocked` | work that can't be done because something blocks it |
+| `DONE` | work fully completed |
+| `irrelevant` | found to be irrelevant, kept for historical record |
+
+## Active and paused
+
+* `active` - the `work item` being worked on at this moment. At most one. Highlighted with a red border.
+* `paused` - the user has stepped away; the `active` `work item` stays `active` and is marked `paused`.
+
+## Phases
+
+A `live item` is never without a place on the `board`.
+
+* `backlog` - available for work some time in the future, user ordered
+* `pending` - planned for work next, user ordered, primarily the daily plan
+* `execution` - work that has been started, made of two lists:
+  * `top list` - the log of the work done since the last `new day`, oldest first. One `record` each time a `work item` stops being `active`, so the same `node` can appear several times. Framed and grayed out, for information only.
+  * `bottom list` - started and unfinished `live items`, one per `node`. The `active` `work item` is its first entry.
+* `urgent` - needs immediate attention. See [Urgent](#urgent).
+* `history` - `records` of past days, grouped by date. A `node` can appear many times.
 
 # Problems a solution must solve
 
 ## Current workflow - must be greatly improved and automated
 
-All planning, all task scheduling, all task history
+All planning, all task scheduling, all task history.
 
-* user uses freeplane for daily scheduling long lived related and unrelated tasks in a mind map
-* the same mind map is used for several years, editing the `nodes` and state of `nodes` daily
-* color coding and icons are used to mark the `status` of the `node`, used only as a visual reference
-* user must invest a lot of time and manual work each day to manage the lists
-* information on actually worked-on tasks is lost, maintained only in user's head
-* information on time spent on a worked-on task is lost even more, maintained only in user's head
-* logging work time in jira (potentially other solutions as well) is all done manually from the head, using the mind map only as a visual reference and reminder
+* the user uses freeplane for daily scheduling of long lived related and unrelated tasks in a mind map
+* the same mind map is used for several years, editing the `nodes` and their state daily
+* color coding and icons mark the state of a `node`, used only as a visual reference
+* the user must invest a lot of time and manual work each day to manage the lists
+* information on actually worked-on tasks is lost, kept only in the user's head
+* information on time spent on a task is lost even more, kept only in the user's head
+* logging work time in jira (potentially other solutions as well) is done manually from memory, with the mind map only as a visual reminder
+* at new year, the user copies the file to an archive path and manually deletes all months of the previous year except December
 
-An example of current workflow, color coding and icons can be seen in the screenshot ![Current workflow](current-workflow.png). This screenshot must be read when deciding on user actions, colors, visual representation and user flows in a new solution.
+Example of the current workflow, color coding and icons: ![Current workflow](current-workflow.png)
 
 ## Wanted state
 
-### Concepts currently missing in freeplane
+Concepts currently missing in freeplane:
 
 1. a `board` of `work items`
-2. `work item` CRUD
-   a. create adds `work item` based on a single `node` to board
-   b. read
-   c. update is done via transitioning the `work item` or moving it between `phases`
-   d. delete is removing the `
-4. `phase` for `work item`
-   a. `backlog` - can contain only one instance of the same `work item`
-   b. `pending` - can contain only one instance of the same `work item`
-   c. `urgent` - can contain only one instance of the same `work item`
-      how `work item` gets to be here must be different, determine with grilling. such `work item` must be actually flagged as urgent and retain this flag even when `DONE`, unless it is manually removed
-   d. `execution` - can contain multiple instances of the same `work item`.
-      what exactly this means, must be grilled with the user, it is historical record of the user working on the same `work item` / `node` several times during one day
-   e. `history` - can contain multiple instances of the same `work item`
-5. user actions on a `work item`, not all actions are available
-   a. `start` - available in all phases except `history`
-   b. `stop` - stop work
-       cause of the pause to be recorded, maybe dropdown with presets (lunch, call, interruption, private, other ...) with optional additional free text
-   c. `block` - the user can't continue work, will continue when possible
-   d. `finish` - the user completed work
-   e. `reopen` - the user finds out a finished `work item` is not finished yet
-   f. manual moving of a `work item` between phases `backlog`, `pending`, `urgent`, `execution`
-      for this, `status` must not be `in progress` or `DONE` and `urgent` flag must not be set
-6. user actions on a workflow
-   a. `pause` - pause work - the user is off to something, will resume when he's back
-   b. `resume` - resume work - the user is back, the work continues
-   c. `new day` - 
-6. alerting the user action is needed
-   a. `start work` - there is no current work going on
-      a good enough solution is to make the application visibly irritating, impossible for the user to miss that no `work item` is currently `in progress`
-   b. `urgent` alert - `urgent` `work item` is waiting
-      a good enough solution is to make the `urgent` and `execution` visibly irritating, impossible for the user to miss that at least one `urgent` `work item` is waiting attention
-   c. `paused` alert - work is paused
-      a good enough solution is to make the application visibly irritating, impossible for the user to miss that no `work item` is currently `in progress`
-7. when a new day starts, user starts with action `new day`
-   a. copy everything from `execution` to `history` within its own `date` container with the date of the last user action perfomed on any `work item` from `execution`
-      `history` is in this way an evidence of what the user has been working on on a given date
-      TODO what happens with late work, when a new day arrives, but the user has not finished yet? perhaps it should not be automatic, but manual action
-   b. after the copy, all `DONE` `work items` from removed from `execution`
-   c. when finished `node` is removed from the users view, and put into `archive
-8. when a new year starts
-   TODO perform archival of the whole document in some way, what this means has to be decided
-9. collapsible `phases`
-   all phases are collapsible, by default the history is collapsed, all others are expanded
-10. each `work item` is linked to its `node`
-11. via `goto` the user can quickly jump to the `node`
+2. managing `work items`: create, move, transition, remove
+3. `phases` for `work items`
+4. a daily log and `history` of what was worked on
+5. alerts when the user's action is needed
+6. a quick jump from a `work item` to its `node`
 
-### potential improvements in the future
-1. keeping record of all time spent on `work item`
-2. logging work to jira or other solutions
+# Functional specification
 
-# GUI mocks, layout, concepts and user flows
+## Scope of a board
 
-Mocks are just for illustration purposes.
-Actual visual implemention must be as standard as possible.
-Colors are to be taken from the freeplane screenshot `current-workflow.png` mocks are mimicking the colors as closely as possible.
+* There is only one map with a `board` at a time: the `board map`.
+* A map without a `board` can be given one by an explicit `action`.
+* The `board` is stored inside the map file.
+* The `assistant` stays bound to the `board map` while the user views other maps, and its alerts keep working.
+* Opening a second map that has a `board` (for example an archived copy) changes nothing; it is ignored until the `board map` is closed.
+* When the `board map` is closed, the `assistant` shows an empty state without alerts.
+* Closing the `board map` or freeplane: a `paused` item stays `active` and `paused`; an `active` item that is not `paused` is stopped.
 
-## GUI layout
+## Where the assistant lives
 
-Mock of GUI layout:
-![gui-1-layout](gui/gui-1-layout.png)
+* A tab in freeplane's side panel.
+* `paused` (with its `active` item), ordering and collapsed sections survive saving the map and restarting freeplane.
+* `board` changes mark the map as modified and are saved when the map is saved.
+* Freeplane's undo reverts an `action` as one step, including the `board` and the `node` appearance.
 
-View of tasks with 3 verically resizable subpanes :
-1. History - collapsible tree view of per day `work items`
-2. Urgent - fixed collapsible list of `work items`
-3. Work - 3 collapsible subsections of lists of `work items`
-	a. Execution - max one highlighted with border
-      top list - list of `work items` with border and overlay to make it somewhat grayed out. This is just for information purposes, not to grab user's focus.
-      the list under - list of `work items`, only top `work items` can have border indicating the `active` `work item`
-	b. Pending - no specifics
-	c. Backlog - no specifics
+## Actions
 
-Status bar at bottom reserved for future use
+### Work actions
+
+| Action | Effect | Resulting `status` |
+|---|---|---|
+| `start` | The `work item` becomes `active` and the first entry of the `bottom list`. A previously `active` item stops being `active`, gets a `record` in the `top list` and stays in the `bottom list` right below. Available from `backlog`, `pending`, `urgent` and the `bottom list`. Not available for `blocked` or `TBD` items. | `in progress` |
+| `pause` | The `active` item stays `active` and is marked `paused`. The user picks a reason (lunch, call, interruption, private, other), with optional free text. | `in progress` |
+| `resume` | Removes `paused`; work on the same item continues. | `in progress` |
+| `stop` | The user puts the item down to continue later. Nothing is `active`. The item gets a `record` and stays in the `bottom list`. | `in progress` |
+| `block` | The user can't continue. Adds the stop-sign icon to the `node`. Can't be started until unblocked. Stays where it is. | `blocked` |
+| `unblock` | Removes the stop-sign icon. Does not start the item. | `in progress` if it had been started, otherwise `TODO` |
+| `finish` | The work is complete. The item gets a `record` if it was `active` and leaves the `bottom list`. | `DONE` |
+| `reopen` | A `DONE` item turns out not to be finished. It goes to the top of `pending`. | `TODO` |
+| `undetermine` | The user can't determine what to do. Stays where it is, can't be started until set to `TODO`. | `TBD` |
+| `set TODO` | For `TBD` and `irrelevant` items. | `TODO` |
+| `mark irrelevant` | Handled like `DONE` at `new day`. | `irrelevant` |
+| `set information` | Applies to a `node` without a `live item`. | `information` |
+
+Nothing is ever started automatically. After the `active` item is finished, blocked or stopped, nothing is `active`;
+an interrupted item waits in the `bottom list` until the user consciously starts it.
+
+* `block`, `finish`, `undetermine` and `mark irrelevant` work on any `live item`. On the `active` item they also stop it and make a `record`; on other items no `record` is made.
+* `start` on another item while the `active` one is `paused` ends the pause and treats the paused item as interrupted.
+
+### Board actions
+
+| Action | Effect |
+|---|---|
+| `create` | Creates a `work item` for the selected `node`, with a target: `backlog`, `pending` or `urgent`. `status` becomes `TODO`. If the `node` already has a `live item`, the existing one is selected instead. |
+| `move` | Move between `backlog` and `pending`, and reorder within either. A not yet finished item that is not `active` can be sent from `execution` back to either, keeping its `status`. Items flagged urgent can't be moved until the flag is removed. |
+| `mark urgent` | Sets the urgent flag on an existing `node` or `work item`. |
+| `unmark urgent` | Removes the urgent flag. Only ever done manually. A never started item that was created as `urgent` moves to the top of `pending`. |
+| `remove` | Takes the `live item` off the `board`. The `node`, its `status`, its appearance and existing `records` stay. The `active` item must be stopped first. |
+| `goto` | Switches to the `board map` if needed, unfolds it and selects the `node`. |
+| `new day` | See [New day](#new-day). |
+
+### Access to actions
+
+* Every `action` is available from a context menu, on the `work item` or the `node`.
+* `start`, `stop`, `pause`, `resume`, `finish` and `goto` can also have keyboard shortcuts.
+* Drag and drop moves and reorders items.
+* The `top list` and `history` are read-only; `goto` is their only `action`.
+
+## Urgent
+
+* A `work item` becomes urgent either by `create` with target `urgent` or by `mark urgent` later.
+* The urgent flag is permanent until removed manually. It stays on a `DONE` item and on its `records`.
+* The `urgent` subpane lists the `live items` that carry the flag.
+* A flagged item that was in `backlog` or `pending` stays there and also shows in `urgent`.
+* An item created as `urgent` shows only in the `urgent` subpane until started.
+* A started urgent item also appears in `execution`.
+* `DONE` and `irrelevant` urgent items leave the `urgent` subpane at `new day`.
+
+## New day
+
+`new day` is always triggered manually, so late work is never cut off.
+
+1. The `active` item, if any (`paused` or not), is stopped. Its `record` goes to the bottom of the `top list`.
+2. A confirmation dialog proposes a date the user can change. The proposed date is the day on which most of the work in the `top list` was done, so working yesterday and triggering at 2 a.m. proposes yesterday.
+3. The `top list` is copied to `history` under that date and emptied. The `bottom list` is not copied. With an empty `top list`, nothing is added to `history` and no date is asked for.
+4. `DONE` and `irrelevant` items are removed from `execution` and `urgent`.
+5. Unfinished items, including `blocked` and `TBD`, stay in the `bottom list`.
+6. Nothing is `active`.
+
+If the user forgot to run it, the `assistant` reminds them on the first `action` of a later calendar day, but never runs it by itself.
+
+## History
+
+* A tree: year → month → date, newest at the bottom.
+* A date keeps its `records` in the order worked, including repeats.
+* Running `new day` twice for the same date appends to that date.
+* On first opening, the current year and month are expanded and all dates collapsed. The user's choices are remembered.
+* Read-only. Nothing can be deleted from `history` in the first version.
+
+## Work item appearance and link to the node
+
+* Title: the `node` path without the map root, for example `Topic 1 / Epic 1 / Task 1`. Long paths are shortened from the left, a tooltip shows the full path.
+* `live items` follow the `node` when it is renamed or moved.
+* `records` keep the title and color they had when made. A task finished later doesn't turn earlier days green.
+* Deleting a `node` that has a `live item`: the `assistant` warns first. If confirmed, the `live item` is removed. `records` keep their text, `goto` is disabled for them.
+
+## Colors and icons
+
+The `assistant` sets the `node` appearance when its `status` changes, replacing manual coloring.
+Coloring a `node` by hand does not change its `status`. Parent `nodes` never change automatically.
+Colors are taken from [current-workflow.png](current-workflow.png).
+
+| `status` | Normal | Urgent |
+|---|---|---|
+| `TODO` | pale red | red |
+| `in progress` | pale yellow | yellow |
+| `DONE` | pale green, grey text | green |
+| `TBD` | pale purple | magenta |
+| `blocked` | previous color plus stop-sign icon | same |
+| `irrelevant` | light grey, grey text | same |
+| `information` | pale blue | strong blue |
+
+* The black "high visibility" style is not used by the `assistant`.
+* The `meeting`, `call`, `message` and `chore items` icons are set by hand. The `assistant` shows them on the `work item` and gives them no behaviour.
+* `nodes` colored before using the `assistant` have no `status` until a `work item` is created or a `status` is set. Old colors are not imported.
 
 ## Alerts
 
-### Urgent and work alerts
+An alert is two fold, both in sync:
 
-Mock of GUI of urgent alerts:
+1. flashing background of the subpane
+2. title of the subpane changing back and forth
+
+| Alert | Condition | Subpane | Title | Color |
+|---|---|---|---|---|
+| `start work` | nothing is `active` | `work` | `Work - START A TASK` | magenta |
+| `paused` | the `active` item is `paused` | `work` | `Work - PAUSED, RESUME WORK` | blue |
+| `urgent` | an urgent item is `TODO` and has not been started | `urgent` | `Urgent - START URGENT TASK` | magenta |
+
+* The goal is to be visibly irritating, impossible to miss.
+* `urgent` can flash together with either of the other two.
+* No snooze. An alert stops only when its cause is gone, or the `assistant` is hidden or closed.
+* A collapsed subpane still flashes its title bar.
+* First version: no alert outside the `assistant` (hidden panel, freeplane in background).
+
+## Time recording
+
+The start and end of every work session and every pause with its reason are recorded from the first version,
+but not displayed.
+
+# GUI mocks, layout and user flows
+
+Mocks are illustrations. The actual visual implementation must be as standard as possible.
+Colors follow `current-workflow.png`, the mocks mimic them as closely as possible.
+
+## GUI layout
+
+![gui-1-layout](gui/gui-1-layout.png)
+
+Three vertically resizable subpanes:
+
+1. `history` - collapsible tree of `records` per day
+2. `urgent` - collapsible list of urgent `work items`
+3. `work` - three collapsible sections:
+   * `execution` - `top list` and `bottom list`
+   * `pending`
+   * `backlog`
+
+All sections are collapsible. On first opening `backlog` is collapsed and `urgent`, `work`, `execution` and `pending` are expanded; for `history` see [History](#history).
+
+A status bar at the bottom is reserved for future use.
+
+## Alert mocks
+
+Urgent and start work alerts:
 ![gui-2-alerts](gui/gui-2-alerts.png)
 
-Applicable only to urgent and work subpanes.
-
-Alert is two fold:
-1. flashing backround of subpane
-2. title of subpane changes back and forth in sync with flashes.
-
-### Paused alert
-
-Mock of GUI of paused alert:
+Paused alert:
 ![gui-day-1-3-finish](gui/gui-day-1-3-finish.png)
 
-Applicable only to work subpane.
-
-Alert is two fold:
-1. flashing backround of subpane
-2. title of subpane changes back and forth in sync with flashes.
-
 ## User flows
-
-What follows is a description of a realistic user flow and how the solution behaves.
 
 ### Day 1
 
 #### 1. Start the day
 
-Mock is: ![gui-day-1-1-start](gui/gui-day-1-1-start.png)
+![gui-day-1-1-start](gui/gui-day-1-1-start.png)
 
-"execution" is empty. No `work item` is `active`, this triggers highly visible annoying `start work` alert to start work.
-History displays a tree view of worked on tasks for each past day
+`execution` is empty and nothing is `active`, so the `start work` alert flashes. Earlier days are in `history`, collapsed.
+`pending` is taken from the top.
 
-yesterday's history is collapsed and not visible.
+#### 2. Working for some time
 
-all the other "phases" are collapsible lists of ordered `work items`.
-Order in `backlog` is user defined, preferably to be taken from the top.
-Order in `pending` is user defined, primarily used for daily plan, items to be taken from the top.
+![gui-day-1-2-continue](gui/gui-day-1-2-continue.png)
 
-#### 2. User has been Working for some time
+The user starts "Topic 1 / Epic 1 / Task 1" from the top of `pending`. It moves to `execution`, becomes `in progress` and `active`, and the alert disappears.
+Later the user starts "Topic 2 / Epic 1 / Task 2"; Task 1 gets a `record` and waits below. The user finishes Task 2, then starts Task 1 again.
+The `top list` holds two `records`, and "Topic 1 / Epic 1 / Task 1" is `active`.
 
-Mock is : ![gui-day-1-2-continue](gui/gui-day-1-2-continue.png)
+#### 3. End of the day
 
-User `started` `work item` from the top of `pending` "Topic 1 / Epic 1 / Task 1". `work item` is moved to `execution` `status` is set to `in progress` and color is changed to reflect the `status`. `active` is set to true, red border reflects that. `start work` alert disapears.
-User later `started` `work item` "Topic 2 / Epic 1 / Task 2".  User completes the work.
-At this point 2 `work items` above are grouped at the top of `execution` in `history` group.
-`work item` "Topic 1 / Epic 1 / Task 1" is `active` again,
+![gui-day-1-3-finish](gui/gui-day-1-3-finish.png)
 
-#### 3. Continue work and finish for the day
-
-Mock is : ![gui-day-1-3-finish](gui/gui-day-1-3-finish.png)
-
-User ends the day, by `pause` action, Paused `alert` is displayed.
-Alert is two fold:
-1. flashing backround of subpane
-2. title of subpane changes back and forth in sync with flashes.
+The user ends the day with `pause`. The `paused` alert flashes.
 
 ### Day 2
 
 #### 1. Start the day
 
-Mock is : ![gui-day-2-1-start](gui/gui-day-2-1-start.png)
+![gui-day-2-1-start](gui/gui-day-2-1-start.png)
 
-The paused `alert` was on from the day before. The user `resumed`. The user then 
-Situation is very similar to start of day 1
+The `paused` alert is still on from the day before. The user triggers `new day` and confirms the proposed date.
+The paused item is stopped, the `top list` moves to `history`, the unfinished Task 1 stays in the `bottom list`, and the `start work` alert flashes.
 
-#### 2. 
+#### 2. Planned work
+
 ![gui-day-2-2-continue](gui/gui-day-2-2-continue.png)
+
+The user starts "Company / Planning" from `pending`. It goes above the unfinished Task 1.
+
+#### 3. First urgent item arrives
+
 ![gui-day-2-3-urgent-1](gui/gui-day-2-3-urgent-1.png)
+
+Several items have been worked on, "Task 3" was finished, and "Topic 2 / Task 1" is `active`.
+"Backup the failed systems" is created as `urgent`; the `urgent` alert flashes.
+
+#### 4. Working on the urgent item
+
 ![gui-day-2-4-urgent-1-work](gui/gui-day-2-4-urgent-1-work.png)
+
+The user starts the urgent item. "Topic 2 / Task 1" gets a `record` and waits right below.
+
+#### 5. Back to work, second urgent item arrives
+
 ![gui-day-2-5-urgent-2](gui/gui-day-2-5-urgent-2.png)
+
+The user finishes the backup and consciously starts "Topic 2 / Task 1" again.
+"Call the boss immediately" is created as `urgent`; the alert flashes.
+
+#### 6. Working on the second urgent item
+
 ![gui-day-2-6-urgent-2-work](gui/gui-day-2-6-urgent-2-work.png)
+
+#### 7. Continue
+
 ![gui-day-2-7-continue-2](gui/gui-day-2-7-continue-2.png)
+
+The user finishes the call, resumes work on "Topic 2 / Task 1" by starting it, finishes it, and starts "Topic 1 / Epic 1 / Task 2".
 
 ### Day 3
 
 ![gui-day-3-1-start](gui/gui-day-3-1-start.png)
 
-# tech requirements
-1. i want everything to be defined and implemented modularly and independently
-   a. data models, interfaces, gui, actions etc must be independent. A change in one aspect must not cause changes in others
-2. user actions must be achievable in any of the usual ways (menu, context menu, keyboard shortcut, ...), but not necessarily all of them
-3. plan in such a way, that work can start and continue in such a way that open TODOs can't break anything already defined or implemented
+The user triggers `new day`. The `active` item is stopped, the `top list` moves to `history`, finished items leave `execution` and `urgent`,
+unfinished items stay in the `bottom list`, and the `start work` alert flashes.
+
+## Known differences between mocks and text
+
+* `gui-1-layout`: expanded history dates show the collapsed triangle; an urgent `TODO` item is shown without the `urgent` alert.
+* `gui-day-2-3` to `gui-day-2-7`: some unfinished items are missing from the `bottom list`; by the text, every started and unfinished item is listed there.
+* `gui-day-3-1`: earlier history is not shown; the order of the `bottom list` may differ, by the text the most recently `active` item is first.
+
+# Future improvements
+
+1. displaying and reporting time spent on `work items`
+2. logging work to jira or other solutions
+3. `archive`: moving finished `nodes` out of the user's view
+4. new year handling: archiving the map and cleaning up the previous year's `history`
+5. alerts visible outside the `assistant`
+
+# Tech requirements
+
+Constraints for the technical specifications.
+
+1. everything is defined and implemented modularly and independently: data model, interfaces, gui, actions. A change in one aspect must not cause changes in others
+2. user actions are achievable in the usual ways (menu, context menu, keyboard shortcut, ...), but not necessarily all of them, see [Access to actions](#access-to-actions)
+3. work can start and continue so that open questions can't break anything already defined or implemented
+4. the implementation starts fresh: the unfinished `freeplane_plugin_workscheduler` on branch `feat/1.13.x_IGOR_0` is ignored
 
 # Derived specifications
 
-The requirements above have to be elaborated, through Q&A with Igor, into the following specs. Each must remain
-consistent with this file — see the status note at the top of this document for the conflict policy.
+To be elaborated from this file through Q&A with Igor. **None of them is written yet.**
 
-- [overview.md](overview.md) — index and source-of-truth policy
-- [gui.md](gui.md) — screen layout and components, TODO mockup
-- [actions.md](actions.md) — every user action, trigger, and effect
-- [data-model.md](data-model.md) — on-disk folder layout and JSON schema
-- [interface.md](interface.md) — interfaces and integrations within freeplane and with external systems
-- [tech-requirements.md](tech-requirements.md) — platform constraints and stack choice
-- [tasks.md](tasks.md) — ordered implementation milestones, checked off as work proceeds
+* `overview.md` - index and source-of-truth policy
+* `gui.md` - screen layout and components
+* `actions.md` - every user action, trigger and effect
+* `data-model.md` - data stored in the map
+* `interface.md` - interfaces and integrations within freeplane and with external systems
+* `tech-requirements.md` - platform constraints and stack choice
+* `tasks.md` - ordered implementation milestones, checked off as work proceeds
 
 # Working agreement
 
-These rules govern how every change — to the implementation or to a spec — is made, for anyone (human or AI)
-working on this project:
+These rules govern every change to the implementation or a spec, for anyone (human or AI) working on this project:
 
-1. **Specs stay in sync with implementation.** Any change that actually gets implemented (code, data model, CSS,
-   behavior) is matched by updating every spec file that describes it, as part of that same piece of work — not
-   deferred to a later catch-up pass. A change isn't done until the specs describing it are.
-2. **Before introducing any change, check it against the existing state first:**
-   1. Check whether it conflicts with anything already decided — a requirement in this file, a derived spec, or
-      already-implemented behavior.
-   2. If it does conflict, that conflict is **never resolved silently**. Stop and consult Igor before changing
-      anything, implementation or specs, to decide how it's resolved.
-3. **This file validates the other files, not the other way round.** [overview.md](overview.md),
-   [gui.md](gui.md), [actions.md](actions.md), [data-model.md](data-model.md), [interface.md](interface.md),
-   [tech-requirements.md](tech-requirements.md), and [tasks.md](tasks.md) are all derived from this file and must
-   stay consistent with it. When checking any spec for correctness, check it against this file.
-4. **Igor may add or change requirements in this file at any time.** When that happens, treat it as a trigger to
-   resolve the new/changed details through the same kind of Q&A this spec set was originally built with, then
-   update every affected spec (see rule 1).
+1. **Specs stay in sync with implementation.** Any implemented change (code, data model, styling, behavior) is matched by updating every spec that describes it, as part of the same piece of work.
+2. **Before introducing any change, check it against the existing state:** this file, derived specs and implemented behavior. A conflict is **never resolved silently**: stop and consult Igor before changing anything.
+3. **This file validates the other files, not the other way round.**
+4. **Igor may add or change requirements in this file at any time.** Resolve new or changed details through Q&A, then update every affected spec.
