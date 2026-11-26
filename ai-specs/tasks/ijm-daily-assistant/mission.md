@@ -25,31 +25,36 @@ The following terms MUST be used throughout the specifications to refer to the s
    d. `in progress` - work item the user is actually working on at the moment
    e. `blocked` - work item that can't be worked on due to something blocking its execution
    f. `DONE` - work item fully completed
-5. `board` - this is a GUI concept used to display `work items` grouped and ordered within their parent `phase`
-6. `work item` - this is a GUI concept representing a reference to the freeplane node on the `board`.
+   g. `irrelevant` - work item was found to be irrelevant, but is kept in view for historical record
+5. `active` - `work item` is being worked on in this moment.
+   Only one can be active at a time
+   active is highlighted with a red border
+6. `paused` - work on `active` `work item` being worked on is paused
+7. `board` - this is a GUI concept used to display `work items` grouped and ordered within their parent `phase`
+8. `work item` - this is a GUI concept representing a reference to the freeplane node on the `board`.
    There may be more than one `work item` per `node`, but NEVER more than one `nodes` per `work item`.
    `work item` is displayed similar to, but not necessarily identical to its referenced `node`.
-7. `phase` - this is a GUI concept used to group all the `work items` of the same phase in an ordered list
+9. `phase` - this is a GUI concept used to group all the `work items` of the same phase in an ordered list
    `work item` MUST NOT exist without its `phase`
    a. `backlog` - this is a GUI concept used to group all the `work items` the user marked as available for work sometime in the future
    b. `pending` - this is a GUI concept used to group all the `work items` the user planned for work next in order
    c. `execution` - this is a GUI concept used to group all the `work items` that were marked by the user as being worked on
    d. `urgent` - this is a GUI concept used to group all the `work items` the user marked as urgent for immediate attention
    e. `history` - this is a GUI concept used to group all the `work items` that have been worked on in the past and have been copied to history the next day. The `history` is a just a historical record.
-8. transition actions of a `work item`
-   a. `start` - start work
-   b. `stop` - stop work
-   c. `pause` - pause work - the user is off to something, will resume when he's back
-   d. `resume` - resume work - the user is back, the work continues
+10. transition actions on a `work item`
+   a. `start` - start work, `active` is set to true. If another , `work item` was active before, its `active` is set to false and loses border
+   b. `stop` - stop work, `active` is set to false, `work item` loses border
+   c. `pause` - pause work, `paused` on an `active` `work item` is set to true. The user is off to something, will resume when he's back
+   d. `resume` - resume work, `paused` on a `paused` `work item` is set to true. The user is back, the work continues
    e. `block` - the user can't continue work, will continue when possible
    f. `finish` - the user completed work
    g. `reopen` - the user finds out a finished `work item` is not finished yet
    h. `undetermine` - the user can't determine, puts `work item` to `TBD` 
-9. other user actions
+11. other user actions
    a. `create` - creates a new `work item` in (dropdown : `backlog`, `pending`)
    b. `remove` - deletes selected `work item`
    c. `goto` - selected `work item` ensures its `node` is visible and selected
-10. `archive`
+12. `archive`
 
 # Problems a solution must solve
 
@@ -88,20 +93,24 @@ An example of current workflow, color coding and icons can be seen in the screen
 5. user actions on a `work item`, not all actions are available
    a. `start` - available in all phases except `history`
    b. `stop` - stop work
-   c. `pause` - pause work - the user is off to something, will resume when he's back
        cause of the pause to be recorded, maybe dropdown with presets (lunch, call, interruption, private, other ...) with optional additional free text
-   d. `resume` - resume work - the user is back, the work continues
-   e. `block` - the user can't continue work, will continue when possible
-   f. `finish` - the user completed work
-   g. `reopen` - the user finds out a finished `work item` is not finished yet
-   h. manual moving of a `work item` between phases `backlog`, `pending`, `urgent`, `execution`
+   c. `block` - the user can't continue work, will continue when possible
+   d. `finish` - the user completed work
+   e. `reopen` - the user finds out a finished `work item` is not finished yet
+   f. manual moving of a `work item` between phases `backlog`, `pending`, `urgent`, `execution`
       for this, `status` must not be `in progress` or `DONE` and `urgent` flag must not be set
+6. user actions on a workflow
+   a. `pause` - pause work - the user is off to something, will resume when he's back
+   b. `resume` - resume work - the user is back, the work continues
+   c. `new day` - 
 6. alerting the user action is needed
-   a. there is no current work going on
+   a. `start work` - there is no current work going on
       a good enough solution is to make the application visibly irritating, impossible for the user to miss that no `work item` is currently `in progress`
-   b. `urgent` `work item` is waiting
+   b. `urgent` alert - `urgent` `work item` is waiting
       a good enough solution is to make the `urgent` and `execution` visibly irritating, impossible for the user to miss that at least one `urgent` `work item` is waiting attention
-7. when a new day starts
+   c. `paused` alert - work is paused
+      a good enough solution is to make the application visibly irritating, impossible for the user to miss that no `work item` is currently `in progress`
+7. when a new day starts, user starts with action `new day`
    a. copy everything from `execution` to `history` within its own `date` container with the date of the last user action perfomed on any `work item` from `execution`
       `history` is in this way an evidence of what the user has been working on on a given date
       TODO what happens with late work, when a new day arrives, but the user has not finished yet? perhaps it should not be automatic, but manual action
@@ -117,6 +126,111 @@ An example of current workflow, color coding and icons can be seen in the screen
 ### potential improvements in the future
 1. keeping record of all time spent on `work item`
 2. logging work to jira or other solutions
+
+# GUI mocks, layout, concepts and user flows
+
+Mocks are just for illustration purposes.
+Actual visual implemention must be as standard as possible.
+Colors are to be taken from the freeplane screenshot `current-workflow.png` mocks are mimicking the colors as closely as possible.
+
+## GUI layout
+
+Mock of GUI layout:
+![gui-1-layout](gui/gui-1-layout.png)
+
+View of tasks with 3 verically resizable subpanes :
+1. History - collapsible tree view of per day `work items`
+2. Urgent - fixed collapsible list of `work items`
+3. Work - 3 collapsible subsections of lists of `work items`
+	a. Execution - max one highlighted with border
+      top list - list of `work items` with border and overlay to make it somewhat grayed out. This is just for information purposes, not to grab user's focus.
+      the list under - list of `work items`, only top `work items` can have border indicating the `active` `work item`
+	b. Pending - no specifics
+	c. Backlog - no specifics
+
+Status bar at bottom reserved for future use
+
+## Alerts
+
+### Urgent and work alerts
+
+Mock of GUI of urgent alerts:
+![gui-2-alerts](gui/gui-2-alerts.png)
+
+Applicable only to urgent and work subpanes.
+
+Alert is two fold:
+1. flashing backround of subpane
+2. title of subpane changes back and forth in sync with flashes.
+
+### Paused alert
+
+Mock of GUI of paused alert:
+![gui-day-1-3-finish](gui/gui-day-1-3-finish.png)
+
+Applicable only to work subpane.
+
+Alert is two fold:
+1. flashing backround of subpane
+2. title of subpane changes back and forth in sync with flashes.
+
+## User flows
+
+What follows is a description of a realistic user flow and how the solution behaves.
+
+### Day 1
+
+#### 1. Start the day
+
+Mock is: ![gui-day-1-1-start](gui/gui-day-1-1-start.png)
+
+"execution" is empty. No `work item` is `active`, this triggers highly visible annoying `start work` alert to start work.
+History displays a tree view of worked on tasks for each past day
+
+yesterday's history is collapsed and not visible.
+
+all the other "phases" are collapsible lists of ordered `work items`.
+Order in `backlog` is user defined, preferably to be taken from the top.
+Order in `pending` is user defined, primarily used for daily plan, items to be taken from the top.
+
+#### 2. User has been Working for some time
+
+Mock is : ![gui-day-1-2-continue](gui/gui-day-1-2-continue.png)
+
+User `started` `work item` from the top of `pending` "Topic 1 / Epic 1 / Task 1". `work item` is moved to `execution` `status` is set to `in progress` and color is changed to reflect the `status`. `active` is set to true, red border reflects that. `start work` alert disapears.
+User later `started` `work item` "Topic 2 / Epic 1 / Task 2".  User completes the work.
+At this point 2 `work items` above are grouped at the top of `execution` in `history` group.
+`work item` "Topic 1 / Epic 1 / Task 1" is `active` again,
+
+#### 3. Continue work and finish for the day
+
+Mock is : ![gui-day-1-3-finish](gui/gui-day-1-3-finish.png)
+
+User ends the day, by `pause` action, Paused `alert` is displayed.
+Alert is two fold:
+1. flashing backround of subpane
+2. title of subpane changes back and forth in sync with flashes.
+
+### Day 2
+
+#### 1. Start the day
+
+Mock is : ![gui-day-2-1-start](gui/gui-day-2-1-start.png)
+
+The paused `alert` was on from the day before. The user `resumed`. The user then 
+Situation is very similar to start of day 1
+
+#### 2. 
+![gui-day-2-2-continue](gui/gui-day-2-2-continue.png)
+![gui-day-2-3-urgent-1](gui/gui-day-2-3-urgent-1.png)
+![gui-day-2-4-urgent-1-work](gui/gui-day-2-4-urgent-1-work.png)
+![gui-day-2-5-urgent-2](gui/gui-day-2-5-urgent-2.png)
+![gui-day-2-6-urgent-2-work](gui/gui-day-2-6-urgent-2-work.png)
+![gui-day-2-7-continue-2](gui/gui-day-2-7-continue-2.png)
+
+### Day 3
+
+![gui-day-3-1-start](gui/gui-day-3-1-start.png)
 
 # tech requirements
 1. i want everything to be defined and implemented modularly and independently
