@@ -1,6 +1,7 @@
 package org.freeplane.plugin.ijm.dailyassistant.gui;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.util.function.Consumer;
 import javax.swing.JPanel;
@@ -39,6 +40,13 @@ class SubPane extends JPanel {
 		header.setCollapsed(collapsed);
 		scrollPane.setVisible(!collapsed);
 		revalidate();
+	}
+
+	void showAlert(String alertTitle, Color alertColor) {
+		header.showAlert(alertTitle, alertColor);
+		Color background = alertColor == null ? Colors.background() : alertColor;
+		scrollPane.getViewport().setBackground(background);
+		scrollPane.getViewport().getView().setBackground(background);
 	}
 
 	int headerHeight() {

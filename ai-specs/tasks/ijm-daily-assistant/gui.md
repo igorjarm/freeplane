@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant tab.
-last_updated: 2026-11-27 15:24:10
+last_updated: 2026-11-27 15:46:16
 status: Q&A complete
 ---
 
@@ -99,5 +99,7 @@ The tree scrolls to the bottom when a board is opened and when `history` changes
 Conditions, titles and colors are in [mission.md](mission.md#alerts).
 
 * Toggles every 1 s: background between alert color and normal, title between the plain subpane name and the alert title.
-* A collapsed subpane flashes its title bar.
+* The title bar of the subpane flashes its background and title text, whether the subpane is collapsed or expanded.
 * Flashing never steals focus or changes selection or scroll position.
+* An expanded subpane flashes its content background as well.
+* The colors are `#ff00ff` for magenta and `#6d9eeb` for blue.

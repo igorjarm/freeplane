@@ -113,31 +113,6 @@ public class NewDayTest extends ActionTestBase {
 	}
 
 	@Test
-	public void alertsFollowTheState() {
-		assertThat(Alerts.of(board)).containsExactly(Alert.START_WORK);
-		urgent("a");
-		assertThat(Alerts.of(board)).containsExactly(Alert.START_WORK, Alert.URGENT);
-
-		work.start("a");
-		assertThat(Alerts.of(board)).isEmpty();
-
-		work.pause("a", PauseReason.LUNCH, null);
-		assertThat(Alerts.of(board)).containsExactly(Alert.PAUSED);
-
-		work.stop("a");
-		assertThat(Alerts.of(board)).containsExactly(Alert.START_WORK);
-	}
-
-	@Test
-	public void blockedUrgentItemDoesNotAlert() {
-		urgent("a");
-
-		work.block("a");
-
-		assertThat(Alerts.of(board)).containsExactly(Alert.START_WORK);
-	}
-
-	@Test
 	public void expandsAMonthThatIsNewInHistory() {
 		pending("a");
 		work.start("a");

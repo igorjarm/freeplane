@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-11-27 13:17:07
+last_updated: 2026-11-27 15:46:16
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -217,16 +217,18 @@ An alert is two fold, both in sync:
 1. flashing background of the subpane
 2. title of the subpane changing back and forth
 
-| Alert | Condition | Subpane | Title | Color |
-|---|---|---|---|---|
-| `start work` | nothing is `active` | `work` | `Work - START A TASK` | magenta |
-| `paused` | the `active` item is `paused` | `work` | `Work - PAUSED, RESUME WORK` | blue |
-| `urgent` | an urgent item is `TODO` and has not been started | `urgent` | `Urgent - START URGENT TASK` | magenta |
+Only one alert is shown at a time. The table lists them by precedence, highest first.
+
+| Precedence | Alert | Condition | Subpane | Title | Color |
+|---|---|---|---|---|---|
+| 1 | `paused` - nobody is here to do anything | the `active` item is `paused` | `work` | `Work - PAUSED, RESUME WORK` | blue |
+| 2 | `urgent` - urgent first | an urgent item is `TODO` or `in progress` and the `active` item is not urgent | `urgent` | `Urgent - START URGENT TASK` | magenta |
+| 3 | `start work` - normal work | nothing is `active` | `work` | `Work - START A TASK` | magenta |
 
 * The goal is to be visibly irritating, impossible to miss.
-* `urgent` can flash together with either of the other two.
+* While an urgent item is `active`, other waiting urgent items don't alert.
 * No snooze. An alert stops only when its cause is gone, or the `assistant` is hidden or closed.
-* A collapsed subpane still flashes its title bar.
+* The title bar of the subpane flashes too, whether the subpane is collapsed or expanded.
 * First version: no alert outside the `assistant` (hidden panel, freeplane in background).
 
 ## Time recording
@@ -344,6 +346,7 @@ unfinished items stay in the `bottom list`, and the `start work` alert flashes.
 ## Known differences between mocks and text
 
 * `gui-1-layout`: expanded history dates show the collapsed triangle; an urgent `TODO` item is shown without the `urgent` alert.
+* `gui-2-alerts`: two alerts are shown at once; by the text only the one with the highest precedence is shown.
 * `gui-day-2-3` to `gui-day-2-7`: some unfinished items are missing from the `bottom list`; by the text, every started and unfinished item is listed there.
 * `gui-day-3-1`: earlier history is not shown; the order of the `bottom list` may differ, by the text the most recently `active` item is first.
 

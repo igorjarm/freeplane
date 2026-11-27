@@ -1,5 +1,6 @@
 package org.freeplane.plugin.ijm.dailyassistant.gui;
 
+import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -13,6 +14,7 @@ class CollapsibleHeader extends JLabel {
 	private static final long serialVersionUID = 1L;
 
 	private final String title;
+	private String alertTitle;
 	private boolean collapsed;
 
 	CollapsibleHeader(String title, Consumer<Boolean> onToggle) {
@@ -38,7 +40,17 @@ class CollapsibleHeader extends JLabel {
 
 	void setCollapsed(boolean newCollapsed) {
 		collapsed = newCollapsed;
-		setText((collapsed ? "\u25b8 " : "\u25be ") + title);
+		showText();
+	}
+
+	void showAlert(String newAlertTitle, Color alertColor) {
+		alertTitle = newAlertTitle;
+		setBackground(alertColor != null ? alertColor : Colors.header());
+		showText();
+	}
+
+	private void showText() {
+		setText((collapsed ? "\u25b8 " : "\u25be ") + (alertTitle == null ? title : alertTitle));
 	}
 
 	@Override
