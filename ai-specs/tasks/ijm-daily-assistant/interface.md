@@ -1,6 +1,6 @@
 ---
 description: Integration points of the ijm-daily-assistant with Freeplane; there are no external integrations.
-last_updated: 2026-11-27 11:51:44
+last_updated: 2026-11-27 12:38:42
 status: Q&A complete
 ---
 
@@ -24,7 +24,7 @@ status: Q&A complete
 | Need | Freeplane mechanism |
 |---|---|
 | tab | `UITools.getFreeplaneTabbedPanel()` |
-| load and store board data | map reader and writer extension on the root node |
+| load and store board data | map reader and writer extension on the root node, registered for the mind map mode; a map extension, so it is not copied with the root node |
 | follow rename, move, icon and color changes | `INodeChangeListener`, `IMapChangeListener` |
 | node deletion | `IMapChangeListener.onPreNodeDelete` / `onNodeDeleted` |
 | map opened and removed | `IMapLifeCycleListener` |
