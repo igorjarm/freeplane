@@ -1,27 +1,41 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-27 11:51:44
+last_updated: 2026-11-27 12:02:45
 status: not started
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
 
+# Reading before and checking after
+
+* Before any milestone, read in full: [mission.md](mission.md), [overview.md](overview.md), [tech-requirements.md](tech-requirements.md) and this file.
+* Then read in full every file under the milestone's "Read first", including the mocks listed there. Follow links in them that concern the milestone.
+* The specs don't repeat each other, so one file alone is never the whole description.
+* Before a milestone is called done, check the finished work against each of those files and report any deviation.
+
 # Rules
 
 * Milestones are layered: model, persistence, actions, integration, GUI.
 * After every milestone Freeplane builds, runs, functions properly, and shows the new features that are meant to be visible.
-* Work stops after each milestone until Igor has run its manual checklist and approved it.
+* After each milestone, tell Igor explicitly whether there is something to test and see.
+    * If there is: say what, and give a manual checklist with the steps and expected results.
+    * If there is not: say so. A successful build is enough; no manual checklist.
+* Work stops after each milestone until Igor has approved it.
 * Commit per small step, when Igor has allowed committing.
-* Every milestone includes: unit tests for its logic, a manual GUI checklist, and spec updates.
+* Every milestone includes: a successful build, unit tests for its logic, and spec updates.
 
 # Milestones
 
 ## M0 - Module skeleton
 
+Read first: [interface.md](interface.md)
+
 - [ ] module `freeplane_plugin_ijm_dailyassistant` in `settings.gradle`, bundle activator
 - [ ] Freeplane starts with the plugin loaded, no visible change
 
-## M1 - Data model ([data-model.md](data-model.md))
+## M1 - Data model
+
+Read first: [data-model.md](data-model.md), [actions.md](actions.md)
 
 - [ ] board, node entry, `live item`, `record`, time log, view state
 - [ ] places and ordering rules
@@ -29,11 +43,15 @@ status: not started
 
 ## M2 - Persistence
 
+Read first: [data-model.md](data-model.md), [interface.md](interface.md)
+
 - [ ] read and write the root node extension with format version
 - [ ] automated round trip with and without the plugin's reader
 - [ ] maps without a board stay unmodified
 
-## M3 - Action logic ([actions.md](actions.md))
+## M3 - Action logic
+
+Read first: [actions.md](actions.md), [data-model.md](data-model.md)
 
 - [ ] work actions and availability
 - [ ] board actions, urgent
@@ -41,7 +59,9 @@ status: not started
 - [ ] time recording
 - [ ] alert conditions
 
-## M4 - Freeplane integration ([interface.md](interface.md))
+## M4 - Freeplane integration
+
+Read first: [interface.md](interface.md), [actions.md](actions.md), [data-model.md](data-model.md), [gui.md](gui.md), [current-workflow.png](current-workflow.png)
 
 - [ ] undo as one step per `action`
 - [ ] node appearance, reapplied on load
@@ -52,7 +72,9 @@ status: not started
 
 Visible result: all actions work from menus and hotkeys, shown by node appearance.
 
-## M5 - Board display ([gui.md](gui.md))
+## M5 - Board display
+
+Read first: [gui.md](gui.md), [data-model.md](data-model.md), [current-workflow.png](current-workflow.png), all mocks in [gui/](gui/)
 
 - [ ] side panel tab, empty states, "Add board"
 - [ ] `work` sections, `urgent`, `history` tree
@@ -61,10 +83,14 @@ Visible result: all actions work from menus and hotkeys, shown by node appearanc
 
 ## M6 - Board interaction
 
+Read first: [gui.md](gui.md), [actions.md](actions.md), [interface.md](interface.md), all mocks in [gui/](gui/)
+
 - [ ] selection, double click `goto`, context menus
 - [ ] toolbar
 - [ ] drag and drop, including from the map
 
 ## M7 - Alerts
+
+Read first: [gui.md](gui.md), [actions.md](actions.md), [current-workflow.png](current-workflow.png), [gui-2-alerts.png](gui/gui-2-alerts.png), [gui-day-1-3-finish.png](gui/gui-day-1-3-finish.png)
 
 - [ ] flashing background and title for `start work`, `paused`, `urgent`
