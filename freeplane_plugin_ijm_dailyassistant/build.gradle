@@ -1,0 +1,5 @@
+dependencies {
+    implementation project(':freeplane')
+}
+
+ext.bundleActivator = 'org.freeplane.plugin.ijm.dailyassistant.Activator'

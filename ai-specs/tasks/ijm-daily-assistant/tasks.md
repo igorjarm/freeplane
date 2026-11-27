@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-27 12:02:45
-status: not started
+last_updated: 2026-11-27 12:23:03
+status: M0 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -22,6 +22,7 @@ status: not started
     * If there is not: say so. A successful build is enough; no manual checklist.
 * Work stops after each milestone until Igor has approved it.
 * Commit per small step, when Igor has allowed committing.
+* After Igor approves a milestone, commit its changes without asking again. The message has a one-line summary and a description of what was done, written to aid someone doing a code review.
 * Every milestone includes: a successful build, unit tests for its logic, and spec updates.
 
 # Milestones
@@ -30,8 +31,8 @@ status: not started
 
 Read first: [interface.md](interface.md)
 
-- [ ] module `freeplane_plugin_ijm_dailyassistant` in `settings.gradle`, bundle activator
-- [ ] Freeplane starts with the plugin loaded, no visible change
+- [x] module `freeplane_plugin_ijm_dailyassistant` in `settings.gradle`, bundle activator
+- [x] Freeplane starts with the plugin loaded, no visible change
 
 ## M1 - Data model
 
