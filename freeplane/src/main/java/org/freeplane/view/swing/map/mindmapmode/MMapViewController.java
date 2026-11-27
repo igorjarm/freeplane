@@ -38,6 +38,7 @@ import org.freeplane.core.resources.ResourceController;
 import org.freeplane.core.ui.components.UITools;
 import org.freeplane.core.util.HtmlUtils;
 import org.freeplane.core.util.TextUtils;
+import org.freeplane.features.map.MapClosingListener;
 import org.freeplane.features.map.MapModel;
 import org.freeplane.features.map.NodeModel;
 import org.freeplane.features.mode.Controller;
@@ -198,6 +199,9 @@ public class MMapViewController extends MapViewController implements IEditBaseCr
 
     @Override
     public boolean saveModifiedIfNotCancelled(final MapModel map) {
+        final MapClosingListener closingListener = Controller.getCurrentController().getExtension(MapClosingListener.class);
+        if (closingListener != null)
+            closingListener.beforeMapClosing(map);
         if (!(map.isSaved() || map.isReadOnly())) {
             changeToMap(map);
             final MapView mapView = getMapView();

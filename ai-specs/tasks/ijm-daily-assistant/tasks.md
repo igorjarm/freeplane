@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-27 13:30:27
-status: M3 approved
+last_updated: 2026-11-27 14:01:16
+status: M4 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -66,22 +66,20 @@ Read first: [actions.md](actions.md), [data-model.md](data-model.md)
 
 Read first: [interface.md](interface.md), [actions.md](actions.md), [data-model.md](data-model.md), [gui.md](gui.md), [current-workflow.png](current-workflow.png)
 
-- [ ] undo as one step per `action`
-- [ ] node appearance, reapplied on load
-- [ ] rename, move, copy, cut, delete
-- [ ] core hook: delete confirmation
-- [ ] core hook: before close
-- [ ] registered actions, Tools submenu, `node` context menu, `new day` and `pause` dialogs, reminder
+- [x] undo as one step per `action`
+- [x] node appearance, reapplied on load
+- [x] rename, move, copy, cut, delete
+- [x] core hook: delete confirmation
+- [x] core hook: before close
+- [x] registered actions, Tools submenu, `node` context menu, `new day` and `pause` dialogs, reminder
+
+Visible result: all actions work from menus and hotkeys, shown by node appearance.
 
 Open points:
 
-* Constraint: "Add board" must not add a second board to a map whose board can't be read, see [data-model.md](data-model.md#storage).
-* Constraint: `RecordFactory` is called right after the `status` changed, so it must apply the `node` appearance before reading it.
-* Deferred: `goto` availability depends on the `node` and is not part of `Availability`.
-* Deferred: the reminder dialog calls `NewDay.isReminderDue` and `NewDay.reminderAsked`; closing calls `WorkActions.stopForClosing`.
-* Question: deleting the `node` of the `active` item - is a `record` made? Its running time log entries have to be ended either way.
-
-Visible result: all actions work from menus and hotkeys, shown by node appearance.
+* Deviation: a deletion not made through `DeleteAction` (script, move to another map) is treated like cut. The `live item` is dropped at the next load, not at once as [interface.md](interface.md#required-core-changes) says.
+* Assumption to confirm: "Add board" is not an undo step, because a board can't be removed.
+* Assumption to confirm: grey text is `#aaaaaa` for `DONE` and `#bfbfbf` for `irrelevant`, estimated from the mock.
 
 ## M5 - Board display
 
@@ -102,6 +100,7 @@ Open points:
 Read first: [gui.md](gui.md), [actions.md](actions.md), [interface.md](interface.md), all mocks in [gui/](gui/)
 
 - [ ] selection, double click `goto`, context menus
+- [ ] `create` on a `node` that has a `live item` selects it
 - [ ] toolbar
 - [ ] drag and drop, including from the map
 
@@ -124,3 +123,5 @@ Open points:
 * Question: `set TODO` on a started urgent item that was marked `irrelevant`, which shows only in `urgent`. Currently unavailable.
 * Question: `unblock` on a `node` without a `live item`. Currently `in progress` if it was blocked while `in progress`, otherwise `TODO`.
 * Question: `set TODO` on a started `TBD` item gives `TODO`, not `in progress` as `unblock` would.
+* Question: what happens to the `active` item while its `node` is cut and not yet pasted? Currently it stays `active`.
+* Question: `goto` in the context menu of a `node` only selects that `node` again.

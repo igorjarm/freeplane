@@ -40,6 +40,15 @@ public final class NodeEntries {
 			store(entryOf(nodeId).withUrgentSince(clock.instant()));
 	}
 
+	void remove(String nodeId) {
+		entries.remove(nodeId);
+	}
+
+	void replaceAll(List<NodeEntry> newEntries) {
+		entries.clear();
+		newEntries.forEach(this::store);
+	}
+
 	void unmarkUrgent(String nodeId) {
 		store(entryOf(nodeId).withUrgentSince(null));
 	}

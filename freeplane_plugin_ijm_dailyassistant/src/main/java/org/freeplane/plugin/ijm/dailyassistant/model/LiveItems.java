@@ -115,6 +115,17 @@ public final class LiveItems {
 		paused = false;
 	}
 
+	void replaceWith(LiveItems other) {
+		items.clear();
+		items.putAll(other.items);
+		for (Place place : Place.values()) {
+			places.get(place).clear();
+			places.get(place).addAll(other.places.get(place));
+		}
+		activeNodeId = other.activeNodeId;
+		paused = other.paused;
+	}
+
 	private Instant urgentSince(String nodeId) {
 		return nodeEntries.find(nodeId).flatMap(NodeEntry::urgentSince).orElseThrow(IllegalStateException::new);
 	}

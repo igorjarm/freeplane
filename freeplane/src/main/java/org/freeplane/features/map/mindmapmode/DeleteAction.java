@@ -20,6 +20,7 @@
 package org.freeplane.features.map.mindmapmode;
 
 import java.awt.event.ActionEvent;
+import java.util.List;
 
 import javax.swing.JOptionPane;
 
@@ -57,7 +58,15 @@ public class DeleteAction extends AFreeplaneAction {
 			return;
 		}
 		final MMapController mapController = (MMapController) modeController.getMapController();
-		mapController.deleteNodes(controller.getSelection().getSortedSelection(true));
-		controller.getMapViewManager().obtainFocusForSelected();
+		final List<NodeModel> nodes = controller.getSelection().getSortedSelection(true);
+		final Runnable deletion = () -> {
+			mapController.deleteNodes(nodes);
+			controller.getMapViewManager().obtainFocusForSelected();
+		};
+		final NodeDeletionInterceptor interceptor = modeController.getExtension(NodeDeletionInterceptor.class);
+		if (interceptor == null)
+			deletion.run();
+		else
+			interceptor.interceptDeletion(nodes, deletion);
 	}
 }

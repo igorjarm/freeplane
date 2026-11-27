@@ -1,6 +1,6 @@
 ---
 description: Integration points of the ijm-daily-assistant with Freeplane; there are no external integrations.
-last_updated: 2026-11-27 12:38:42
+last_updated: 2026-11-27 13:48:53
 status: Q&A complete
 ---
 
@@ -33,14 +33,14 @@ status: Q&A complete
 
 # Required core changes
 
-Both are generic and carry no `assistant` concepts.
+Both are generic and carry no `assistant` concepts. Menu entries and English texts are added to core resource files.
 
-1. **Delete confirmation hook.** `onPreNodeDelete` can't cancel a deletion. `DeleteAction` needs an extension point that can ask for confirmation or abort. Cut uses another path and is not affected.
-2. **Before-close hook.** An `active` item must be stopped before the save prompt on map close and application quit. The existing listeners (`IMapLifeCycleListener.onRemove`, `ApplicationLifecycleListener.onApplicationStopped`) run too late.
+1. **Delete confirmation hook.** `onPreNodeDelete` can't cancel a deletion. `DeleteAction` asks the `NodeDeletionInterceptor` extension of the mode controller, which runs or drops the deletion. Cut uses another path and is not affected.
+2. **Before-close hook.** An `active` item must be stopped before the save prompt on map close and application quit. The existing listeners (`IMapLifeCycleListener.onRemove`, `ApplicationLifecycleListener.onApplicationStopped`) run too late. `MMapViewController.saveModifiedIfNotCancelled` calls the `MapClosingListener` extension of the controller.
 
 Deletions not made through `DeleteAction` (for example by scripts) remove the `live item` without a warning.
 
 # Cut and paste
 
 Data of a cut `node` is hidden, not deleted, so a later paste restores it. Deleting removes the `live item` at once.
-Entries of still missing `nodes` are dropped when the map is next loaded.
+Entries of still missing `nodes` are dropped when the map is next loaded, unless the map has locked encrypted `nodes`, which would look missing.

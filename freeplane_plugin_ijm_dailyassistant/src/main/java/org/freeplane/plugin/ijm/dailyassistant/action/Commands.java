@@ -1,0 +1,104 @@
+package org.freeplane.plugin.ijm.dailyassistant.action;
+
+import java.time.Clock;
+
+import org.freeplane.plugin.ijm.dailyassistant.model.Board;
+import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
+import org.freeplane.plugin.ijm.dailyassistant.model.Place;
+
+public final class Commands {
+	private final Board board;
+	private final Availability availability;
+	private final WorkActions work;
+	private final BoardActions boardActions;
+
+	public Commands(Board board, Clock clock, RecordFactory records) {
+		this.board = board;
+		this.availability = new Availability(board);
+		this.work = new WorkActions(board, clock, records);
+		this.boardActions = new BoardActions(board, clock);
+	}
+
+	public boolean isAvailable(Command command, String nodeId) {
+		if (command == Command.GOTO)
+			return board.liveItems().find(nodeId).isPresent();
+		return availability.isAvailable(command.action(), nodeId);
+	}
+
+	public boolean changesNothing(Command command, String nodeId) {
+		return command.action() == BoardAction.CREATE && board.liveItems().find(nodeId).isPresent();
+	}
+
+	public void execute(Command command, String nodeId) {
+		switch (command) {
+		case START:
+			work.start(nodeId);
+			break;
+		case RESUME:
+			work.resume(nodeId);
+			break;
+		case STOP:
+			work.stop(nodeId);
+			break;
+		case BLOCK:
+			work.block(nodeId);
+			break;
+		case UNBLOCK:
+			work.unblock(nodeId);
+			break;
+		case FINISH:
+			work.finish(nodeId);
+			break;
+		case REOPEN:
+			work.reopen(nodeId);
+			break;
+		case UNDETERMINE:
+			work.undetermine(nodeId);
+			break;
+		case SET_TODO:
+			work.setTodo(nodeId);
+			break;
+		case MARK_IRRELEVANT:
+			work.markIrrelevant(nodeId);
+			break;
+		case SET_INFORMATION:
+			work.setInformation(nodeId);
+			break;
+		case CREATE_PENDING:
+			boardActions.create(nodeId, CreateTarget.PENDING);
+			break;
+		case CREATE_BACKLOG:
+			boardActions.create(nodeId, CreateTarget.BACKLOG);
+			break;
+		case CREATE_URGENT:
+			boardActions.create(nodeId, CreateTarget.URGENT);
+			break;
+		case MOVE_TO_PENDING:
+			moveToEnd(nodeId, Place.PENDING);
+			break;
+		case MOVE_TO_BACKLOG:
+			moveToEnd(nodeId, Place.BACKLOG);
+			break;
+		case MARK_URGENT:
+			boardActions.markUrgent(nodeId);
+			break;
+		case UNMARK_URGENT:
+			boardActions.unmarkUrgent(nodeId);
+			break;
+		case REMOVE:
+			boardActions.remove(nodeId);
+			break;
+		default:
+			throw new IllegalArgumentException("not a board change: " + command);
+		}
+	}
+
+	public void pause(String nodeId, PauseReason reason, String note) {
+		work.pause(nodeId, reason, note);
+	}
+
+	private void moveToEnd(String nodeId, Place place) {
+		int others = (int) board.liveItems().in(place).stream().filter(id -> !id.equals(nodeId)).count();
+		boardActions.move(nodeId, place, others);
+	}
+}

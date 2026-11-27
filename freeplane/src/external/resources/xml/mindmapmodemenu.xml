@@ -651,6 +651,35 @@
 				<Entry builder="ai_prompt_actions" />
 			</Entry>
 			<Entry builder="separator" />
+			<Entry name="ijmDailyAssistantMenu" textKey="ijm.dailyassistant.menu" plugin="org.freeplane.plugin.ijm_dailyassistant">
+				<Entry name="IjmDailyAssistant.addBoard" />
+				<Entry name="IjmDailyAssistant.newDay" />
+				<Entry builder="separator" />
+				<Entry name="IjmDailyAssistant.node.start" />
+				<Entry name="IjmDailyAssistant.active.pause" />
+				<Entry name="IjmDailyAssistant.active.resume" />
+				<Entry name="IjmDailyAssistant.active.stop" />
+				<Entry name="IjmDailyAssistant.active.finish" />
+				<Entry name="IjmDailyAssistant.active.goto" />
+				<Entry builder="separator" />
+				<Entry name="IjmDailyAssistant.node.block" />
+				<Entry name="IjmDailyAssistant.node.unblock" />
+				<Entry name="IjmDailyAssistant.node.undetermine" />
+				<Entry name="IjmDailyAssistant.node.set_todo" />
+				<Entry name="IjmDailyAssistant.node.mark_irrelevant" />
+				<Entry name="IjmDailyAssistant.node.reopen" />
+				<Entry name="IjmDailyAssistant.node.set_information" />
+				<Entry builder="separator" />
+				<Entry name="IjmDailyAssistant.node.create_pending" />
+				<Entry name="IjmDailyAssistant.node.create_backlog" />
+				<Entry name="IjmDailyAssistant.node.create_urgent" />
+				<Entry name="IjmDailyAssistant.node.move_to_pending" />
+				<Entry name="IjmDailyAssistant.node.move_to_backlog" />
+				<Entry name="IjmDailyAssistant.node.mark_urgent" />
+				<Entry name="IjmDailyAssistant.node.unmark_urgent" />
+				<Entry name="IjmDailyAssistant.node.remove" />
+			</Entry>
+			<Entry builder="separator" />
 			<Entry name="SetAcceleratorOnNextClickAction" />
 			<Entry name="acceleratorPresets">
 				<Entry name="load_accelerator_presets" >
@@ -798,6 +827,32 @@
 							<Entry builder="ai_prompt_actions" />
 						</Entry>
 				</Entry>
+		<Entry builder="separator" />
+		<Entry name="ijmDailyAssistantNodeMenu" textKey="ijm.dailyassistant.menu" plugin="org.freeplane.plugin.ijm_dailyassistant">
+			<Entry name="IjmDailyAssistant.node.start" />
+			<Entry name="IjmDailyAssistant.node.pause" />
+			<Entry name="IjmDailyAssistant.node.resume" />
+			<Entry name="IjmDailyAssistant.node.stop" />
+			<Entry name="IjmDailyAssistant.node.finish" />
+			<Entry name="IjmDailyAssistant.node.goto" />
+			<Entry builder="separator" />
+			<Entry name="IjmDailyAssistant.node.block" />
+			<Entry name="IjmDailyAssistant.node.unblock" />
+			<Entry name="IjmDailyAssistant.node.undetermine" />
+			<Entry name="IjmDailyAssistant.node.set_todo" />
+			<Entry name="IjmDailyAssistant.node.mark_irrelevant" />
+			<Entry name="IjmDailyAssistant.node.reopen" />
+			<Entry name="IjmDailyAssistant.node.set_information" />
+			<Entry builder="separator" />
+			<Entry name="IjmDailyAssistant.node.create_pending" />
+			<Entry name="IjmDailyAssistant.node.create_backlog" />
+			<Entry name="IjmDailyAssistant.node.create_urgent" />
+			<Entry name="IjmDailyAssistant.node.move_to_pending" />
+			<Entry name="IjmDailyAssistant.node.move_to_backlog" />
+			<Entry name="IjmDailyAssistant.node.mark_urgent" />
+			<Entry name="IjmDailyAssistant.node.unmark_urgent" />
+			<Entry name="IjmDailyAssistant.node.remove" />
+		</Entry>
 		<Entry builder="separator" />
 		<Entry name="AlwaysUnfoldedNodeAction" usedBy = "EDITOR" />
 		<Entry name="FreeNodeAction" usedBy = "EDITOR" />
