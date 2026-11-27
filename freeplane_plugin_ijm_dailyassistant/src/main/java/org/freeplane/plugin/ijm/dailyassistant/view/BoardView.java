@@ -1,0 +1,67 @@
+package org.freeplane.plugin.ijm.dailyassistant.view;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import org.freeplane.plugin.ijm.dailyassistant.model.Board;
+import org.freeplane.plugin.ijm.dailyassistant.model.Place;
+import org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord;
+
+public final class BoardView {
+	private final List<ItemView> topList;
+	private final List<ItemView> bottomList;
+	private final List<ItemView> pending;
+	private final List<ItemView> backlog;
+	private final List<ItemView> urgent;
+
+	private BoardView(Board board, Function<String, Optional<ItemView>> nodes) {
+		topList = board.records().topList().stream().map(BoardView::of).collect(Collectors.toList());
+		bottomList = liveItems(board, board.liveItems().in(Place.BOTTOM_LIST), nodes);
+		pending = liveItems(board, board.liveItems().in(Place.PENDING), nodes);
+		backlog = liveItems(board, board.liveItems().in(Place.BACKLOG), nodes);
+		urgent = liveItems(board, board.liveItems().urgent(), nodes);
+	}
+
+	public static BoardView of(Board board, Function<String, Optional<ItemView>> nodes) {
+		return new BoardView(board, nodes);
+	}
+
+	public static ItemView of(WorkRecord record) {
+		return new ItemView(record.nodeId(), record.title(), record.icons(), record.backgroundColor().orElse(null),
+				record.textColor().orElse(null), false);
+	}
+
+	public List<ItemView> topList() {
+		return topList;
+	}
+
+	public List<ItemView> bottomList() {
+		return bottomList;
+	}
+
+	public List<ItemView> pending() {
+		return pending;
+	}
+
+	public List<ItemView> backlog() {
+		return backlog;
+	}
+
+	public List<ItemView> urgent() {
+		return urgent;
+	}
+
+	private static List<ItemView> liveItems(Board board, List<String> nodeIds,
+			Function<String, Optional<ItemView>> nodes) {
+		String activeNodeId = board.liveItems().activeNodeId().orElse(null);
+		return nodeIds.stream()
+				.map(nodes)
+				.filter(Optional::isPresent)
+				.map(Optional::get)
+				.map(item -> Objects.equals(item.nodeId(), activeNodeId) ? item.asActive() : item)
+				.collect(Collectors.toList());
+	}
+}

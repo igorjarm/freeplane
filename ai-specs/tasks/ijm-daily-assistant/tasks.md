@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-27 14:01:16
-status: M4 approved
+last_updated: 2026-11-27 14:37:38
+status: M5 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -85,15 +85,10 @@ Open points:
 
 Read first: [gui.md](gui.md), [data-model.md](data-model.md), [current-workflow.png](current-workflow.png), all mocks in [gui/](gui/)
 
-- [ ] side panel tab, empty states, "Add board"
-- [ ] `work` sections, `urgent`, `history` tree
-- [ ] item appearance, `active` border, top list overlay
-- [ ] view state
-
-Open points:
-
-* Question: does a `history` year or month that starts after the first opening appear expanded or collapsed? The model currently leaves it collapsed.
-* Assumption to confirm: the `history` subpane itself starts expanded.
+- [x] side panel tab, empty states, "Add board"
+- [x] `work` sections, `urgent`, `history` tree
+- [x] item appearance, `active` border, top list overlay
+- [x] view state
 
 ## M6 - Board interaction
 
@@ -125,3 +120,15 @@ Open points:
 * Question: `set TODO` on a started `TBD` item gives `TODO`, not `in progress` as `unblock` would.
 * Question: what happens to the `active` item while its `node` is cut and not yet pasted? Currently it stays `active`.
 * Question: `goto` in the context menu of a `node` only selects that `node` again.
+
+## M9 - Followup improvements
+
+Read first: [gui.md](gui.md), [interface.md](interface.md), [mission.md](mission.md#where-the-assistant-lives)
+
+- [ ] move the board to the left of the map
+
+Open points:
+
+* Question: how to move the board? It is a tab in Freeplane's side panel, which Freeplane places on the right; no setting for it was found. Either way it changes the spec and needs core changes.
+    * Option 1: move the whole side panel left. Smaller change, but the Format and other tabs move too.
+    * Option 2 (recommended): give the board its own panel left of the map, the other tabs stay right. Larger change, as it is no longer a side panel tab; how it fits with the outline view and the icon toolbar on that side has to be checked.

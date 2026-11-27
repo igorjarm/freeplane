@@ -136,4 +136,20 @@ public class NewDayTest extends ActionTestBase {
 
 		assertThat(Alerts.of(board)).containsExactly(Alert.START_WORK);
 	}
+
+	@Test
+	public void expandsAMonthThatIsNewInHistory() {
+		pending("a");
+		work.start("a");
+		newDay.run(LocalDate.of(2027, 1, 4));
+
+		assertThat(board.viewState().expandedYears()).contains(java.time.Year.of(2027));
+		assertThat(board.viewState().expandedMonths()).contains(java.time.YearMonth.of(2027, 1));
+
+		board.viewState().expandedMonths().clear();
+		work.start("a");
+		newDay.run(LocalDate.of(2027, 1, 5));
+
+		assertThat(board.viewState().expandedMonths()).isEmpty();
+	}
 }

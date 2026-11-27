@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant tab.
-last_updated: 2026-11-27 11:41:42
+last_updated: 2026-11-27 14:22:25
 status: Q&A complete
 ---
 
@@ -14,6 +14,10 @@ A tab in Freeplane's side panel, standard Freeplane look. Top to bottom:
 1. toolbar
 2. `history`, `urgent` and `work` subpanes, vertically resizable, see [mission.md](mission.md#gui-layout)
 3. status bar, empty, reserved
+
+Dragging the dividers between the subpanes changes their heights. The heights are kept in Freeplane's settings, the same for every map.
+A click on a title bar collapses or expands a subpane or section. The `history` subpane starts expanded.
+A `live item` whose `node` is not in the map, for example while cut, is not shown.
 
 ## Toolbar
 
@@ -36,7 +40,9 @@ Buttons are disabled when the `action` is unavailable, see [actions.md](actions.
 | no `board map` is open, current map has no board | short explanation and an "Add board" button for the current map |
 | no map is open | short explanation only |
 
-No alerts in either case.
+If the board of the current map can't be read, a short explanation says so, without the button.
+
+No alerts in any of these cases.
 
 # Work items
 
@@ -57,6 +63,9 @@ Ordered by the time of flagging, newest at the bottom. Not reorderable.
 ## History
 
 Read-only tree as in [mission.md](mission.md#history). Its `records` offer selection and `goto` only, without the grey overlay.
+
+A year or month that `new day` adds to `history` appears expanded; its dates are collapsed.
+The tree scrolls to the bottom when a board is opened and when `history` changes.
 
 # Drag and drop
 

@@ -1,5 +1,6 @@
 package org.freeplane.plugin.ijm.dailyassistant.integration;
 
+import java.awt.GraphicsEnvironment;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -9,6 +10,11 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
+import javax.swing.SwingUtilities;
+
+import org.freeplane.core.resources.ResourceController;
+import org.freeplane.core.ui.components.UITools;
+import org.freeplane.core.util.TextUtils;
 import org.freeplane.features.map.IMapChangeListener;
 import org.freeplane.features.map.IMapLifeCycleListener;
 import org.freeplane.features.map.IMapSelection;
@@ -19,6 +25,7 @@ import org.freeplane.features.map.MapController;
 import org.freeplane.features.map.MapModel;
 import org.freeplane.features.map.NodeDeletionEvent;
 import org.freeplane.features.map.NodeModel;
+import org.freeplane.features.map.NodeMoveEvent;
 import org.freeplane.features.map.mindmapmode.NodeDeletionInterceptor;
 import org.freeplane.features.mode.Controller;
 import org.freeplane.features.mode.ModeController;
@@ -28,9 +35,11 @@ import org.freeplane.plugin.ijm.dailyassistant.action.NewDay;
 import org.freeplane.plugin.ijm.dailyassistant.action.NodeRemoval;
 import org.freeplane.plugin.ijm.dailyassistant.action.RecordFactory;
 import org.freeplane.plugin.ijm.dailyassistant.action.WorkActions;
+import org.freeplane.plugin.ijm.dailyassistant.gui.AssistantPanel;
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.BoardSnapshot;
 import org.freeplane.plugin.ijm.dailyassistant.persistence.BoardExtension;
+import org.freeplane.plugin.ijm.dailyassistant.view.BoardView;
 
 public final class Assistant {
 	private static final String KEY_PREFIX = "IjmDailyAssistant.";
@@ -43,12 +52,14 @@ public final class Assistant {
 	private final Dialogs dialogs = new Dialogs();
 	private final List<AssistantAction> actions = new ArrayList<>();
 	private boolean deletingByUser;
+	private AssistantPanel panel;
+	private boolean panelRefreshPending;
 
 	public Assistant(ModeController modeController, Clock clock) {
 		this.modeController = modeController;
 		this.clock = clock;
 		this.looks = new NodeLooks(modeController);
-		this.transaction = new BoardTransaction(modeController, this::refreshActions);
+		this.transaction = new BoardTransaction(modeController, this::boardChanged);
 	}
 
 	public void install() {
@@ -61,11 +72,63 @@ public final class Assistant {
 		controller.getMapViewManager().addMapSelectionListener(new IMapSelectionListener() {
 			@Override
 			public void afterMapChange(MapModel oldMap, MapModel newMap) {
-				refreshActions();
+				boardChanged();
 			}
 		});
 		modeController.addExtension(NodeDeletionInterceptor.class, (NodeDeletionInterceptor) this::interceptDeletion);
 		controller.addExtension(MapClosingListener.class, (MapClosingListener) this::beforeMapClosing);
+		mapController.addNodeChangeListener(event -> boardMapChanged(event.getNode().getMap()));
+		if (!GraphicsEnvironment.isHeadless())
+			installPanel();
+	}
+
+	private void installPanel() {
+		panel = new AssistantPanel(() -> {
+			if (canAddBoard())
+				addBoard();
+		});
+		UITools.getFreeplaneTabbedPanel().addTab("",
+				ResourceController.getResourceController()
+						.getIcon("/images/panelTabs/ijmDailyAssistantTab.svg?useAccentColor=true"),
+				panel, TextUtils.getText("ijm.dailyassistant.menu"));
+		boardChanged();
+	}
+
+	private void boardMapChanged(MapModel map) {
+		if (boardMaps.isBoardMap(map))
+			schedulePanelRefresh();
+	}
+
+	private void boardChanged() {
+		refreshActions();
+		schedulePanelRefresh();
+	}
+
+	private void schedulePanelRefresh() {
+		if (panel == null || panelRefreshPending)
+			return;
+		panelRefreshPending = true;
+		SwingUtilities.invokeLater(() -> {
+			panelRefreshPending = false;
+			refreshPanel();
+		});
+	}
+
+	private void refreshPanel() {
+		Optional<MapModel> boardMap = boardMaps.boardMap();
+		if (boardMap.isPresent()) {
+			MapModel map = boardMap.get();
+			Board board = boardMaps.board().get();
+			panel.showBoard(board, BoardView.of(board, nodeId -> looks.itemOf(map, nodeId)));
+			return;
+		}
+		MapModel map = currentMap();
+		if (map == null)
+			panel.showEmpty(AssistantPanel.EmptyState.NO_MAP, false);
+		else if (map.getRootNode().getExtension(BoardExtension.class) != null)
+			panel.showEmpty(AssistantPanel.EmptyState.UNREADABLE_BOARD, false);
+		else
+			panel.showEmpty(AssistantPanel.EmptyState.NO_BOARD, canAddBoard());
 	}
 
 	private void registerActions() {
@@ -101,7 +164,7 @@ public final class Assistant {
 		map.getRootNode().addExtension(BoardExtension.of(new Board(clock)));
 		boardMaps.add(map);
 		modeController.getMapController().mapSaved(map, false);
-		refreshActions();
+		boardChanged();
 	}
 
 	private boolean canStartNewDay() {
@@ -242,7 +305,7 @@ public final class Assistant {
 			@Override
 			public void onRemove(MapModel map) {
 				boardMaps.remove(map);
-				refreshActions();
+				boardChanged();
 			}
 		};
 	}
@@ -257,7 +320,7 @@ public final class Assistant {
 					.forgetMissing(nodeId -> map.getNodeForID(nodeId) != null);
 		looks.applyOnLoad(map, board);
 		boardMaps.add(map);
-		refreshActions();
+		boardChanged();
 	}
 
 	private INodeSelectionListener selectionListener() {
@@ -299,6 +362,21 @@ public final class Assistant {
 			@Override
 			public void onPreNodeDelete(NodeDeletionEvent event) {
 				beforeNodeDeletion(event.node);
+			}
+
+			@Override
+			public void onNodeDeleted(NodeDeletionEvent event) {
+				boardMapChanged(event.parent.getMap());
+			}
+
+			@Override
+			public void onNodeInserted(NodeModel parent, NodeModel child, int newIndex) {
+				boardMapChanged(parent.getMap());
+			}
+
+			@Override
+			public void onNodeMoved(NodeMoveEvent event) {
+				boardMapChanged(event.child.getMap());
 			}
 		};
 	}
