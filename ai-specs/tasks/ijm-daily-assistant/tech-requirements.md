@@ -1,6 +1,6 @@
 ---
 description: Platform constraints and stack choices for the ijm-daily-assistant.
-last_updated: 2026-11-27 11:46:47
+last_updated: 2026-11-27 12:02:45
 status: Q&A complete
 ---
 
@@ -62,7 +62,7 @@ As in `CLAUDE.md`: no comments or Javadoc, self-documenting names, single respon
 
 * JUnit 4 with AssertJ and Mockito.
 * Business logic is extracted from UI handlers and unit tested: model, actions, alerts, persistence.
-* Each milestone has a written manual GUI checklist. No automated GUI tests.
+* Milestones with something to see have a written manual GUI checklist, see [tasks.md](tasks.md#rules). No automated GUI tests.
 * Before committing: compile and test the affected modules.
 
 # Open points
