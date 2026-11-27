@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-11-27 11:51:44
+last_updated: 2026-11-27 13:25:35
 status: Q&A complete
 ---
 
@@ -43,7 +43,7 @@ status: Q&A complete
 | `finish` | `live item`, not `DONE` or `irrelevant` |
 | `reopen` | `DONE` `node`, with or without a `live item` |
 | `undetermine` | `live item`, not `TBD`, `DONE` or `irrelevant` |
-| `set TODO` | `TBD` or `irrelevant` |
+| `set TODO` | `TBD` or `irrelevant`; not on a started `irrelevant` item that shows only in `urgent` (see [tasks.md](tasks.md#m8---rare-and-unmapped-action-combinations)) |
 | `mark irrelevant` | `live item`, not `DONE` or `irrelevant` |
 | `set information` | `node` without a `live item` |
 | `create` | any `node` |
@@ -65,9 +65,9 @@ status: Q&A complete
 
 | Item | Effect |
 |---|---|
-| started, non urgent | leaves the `bottom list` at once; no `live item` remains |
-| never started, in `backlog` or `pending` | stays in place, shown as `DONE` or `irrelevant`, removed at `new day` |
-| urgent | stays in `urgent` until `new day`; if started, it leaves the `bottom list` at once |
+| in the `bottom list`, non urgent | leaves it at once; no `live item` remains |
+| in `backlog` or `pending`, started or not | stays in place, shown as `DONE` or `irrelevant`, removed at `new day` |
+| urgent | stays in `urgent` until `new day`; if in the `bottom list`, it leaves that at once |
 
 A `record` is made only if the item was `active`.
 
@@ -80,16 +80,19 @@ A `record` is made only if the item was `active`.
 
 * `mark urgent` on a `node` without a `live item` only sets the flag and color; nothing appears on the board.
 * `unmark urgent` on a started item removes the flag only; the item stays where it is.
+* `unmark urgent` on a finished, started item that shows only in `urgent` removes its `live item`. Its `records` stay.
 * The flag survives `remove` and `new day`.
 
 ## new day
 
 * The proposed date is the calendar day with the largest `active`, not `paused`, time of the sessions behind the `top list`.
+  The session of a still `active` item counts up to now. A session across midnight counts for each day with its share. On a tie the later day is proposed.
 
 ### Reminder
 
 On the first `action` of a calendar day later than the last action date, a dialog asks to run `new day` now.
 Yes runs `new day`, then the `action` if still available. No runs the `action`. It is asked once per calendar day.
+`goto` only navigates: it never triggers the reminder and does not update the last action date.
 
 ## Deleting nodes
 

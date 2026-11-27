@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-11-27 11:51:44
+last_updated: 2026-11-27 13:17:07
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -172,7 +172,7 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 
 Cancelling the date dialog aborts the whole `new day`, including step 1.
 
-If the user forgot to run it, the `assistant` reminds them on the first `action` of a later calendar day, but never runs it by itself.
+If the user forgot to run it, the `assistant` reminds them on the first `action` of a later calendar day, but never runs it by itself. `goto` doesn't count for this reminder.
 
 ## History
 

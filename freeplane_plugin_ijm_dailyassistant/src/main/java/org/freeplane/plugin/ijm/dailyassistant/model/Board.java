@@ -1,6 +1,7 @@
 package org.freeplane.plugin.ijm.dailyassistant.model;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -44,6 +45,19 @@ public final class Board {
 
 	public void addTimeLogEntry(TimeLogEntry entry) {
 		timeLog.add(Objects.requireNonNull(entry));
+	}
+
+	public void endRunningWork(String nodeId, Instant end) {
+		endRunning(nodeId, false, end);
+	}
+
+	public void endRunningPause(String nodeId, Instant end) {
+		endRunning(nodeId, true, end);
+	}
+
+	private void endRunning(String nodeId, boolean pause, Instant end) {
+		timeLog.replaceAll(entry -> entry.nodeId().equals(nodeId) && entry.isPause() == pause
+				&& !entry.end().isPresent() ? entry.endedAt(end) : entry);
 	}
 
 	public Optional<LocalDate> lastActionDate() {
