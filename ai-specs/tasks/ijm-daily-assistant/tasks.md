@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-27 15:30:17
-status: M6 approved
+last_updated: 2026-11-27 15:57:49
+status: M7 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -103,7 +103,7 @@ Read first: [gui.md](gui.md), [actions.md](actions.md), [interface.md](interface
 
 Read first: [gui.md](gui.md), [actions.md](actions.md), [current-workflow.png](current-workflow.png), [gui-2-alerts.png](gui/gui-2-alerts.png), [gui-day-1-3-finish.png](gui/gui-day-1-3-finish.png)
 
-- [ ] flashing background and title for `start work`, `paused`, `urgent`
+- [x] flashing background and title for `start work`, `paused`, `urgent`
 
 ## M8 - Rare and unmapped action combinations
 
@@ -120,6 +120,7 @@ Open points:
 * Question: `set TODO` on a started `TBD` item gives `TODO`, not `in progress` as `unblock` would.
 * Question: what happens to the `active` item while its `node` is cut and not yet pasted? Currently it stays `active`.
 * Question: `goto` in the context menu of a `node` only selects that `node` again.
+* Question: a never started urgent item whose `node` is cut is not shown, but the `urgent` alert still flashes.
 
 ## M9 - Followup improvements
 

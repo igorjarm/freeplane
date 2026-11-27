@@ -5,6 +5,7 @@ import java.awt.CardLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Rectangle;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +21,7 @@ import javax.swing.SwingUtilities;
 
 import org.freeplane.core.resources.ResourceController;
 import org.freeplane.core.util.TextUtils;
+import org.freeplane.plugin.ijm.dailyassistant.action.Alerts;
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.Section;
 import org.freeplane.plugin.ijm.dailyassistant.view.Area;
@@ -53,6 +55,7 @@ public class AssistantPanel extends JPanel {
 	private final SubPane urgentPane;
 	private final SubPane workPane;
 	private transient ItemRef selected;
+	private final transient AlertFlasher flasher;
 	private transient Board shownBoard;
 	private transient List<Object> shownHistory;
 
@@ -76,6 +79,7 @@ public class AssistantPanel extends JPanel {
 		work.add(pending);
 		work.add(backlog);
 		workPane = new SubPane(text("work"), work, c -> remember(Section.WORK, c));
+		flasher = new AlertFlasher(this, urgentPane, workPane);
 		addBoard.addActionListener(event -> listener.addBoard());
 		add(boardCard(), BOARD_CARD);
 		add(emptyCard(), EMPTY_CARD);
@@ -130,6 +134,8 @@ public class AssistantPanel extends JPanel {
 	}
 
 	public void showEmpty(EmptyState state, boolean canAddBoard) {
+		if (flasher != null)
+			flasher.show(Collections.emptySet());
 		selected = null;
 		shownBoard = null;
 		shownHistory = null;
@@ -158,6 +164,7 @@ public class AssistantPanel extends JPanel {
 		rows.highlight(selected);
 		showHistory(board, opened);
 		cards.show(this, BOARD_CARD);
+		flasher.show(Alerts.of(board));
 		revalidate();
 		repaint();
 	}
@@ -215,6 +222,7 @@ public class AssistantPanel extends JPanel {
 	}
 
 	private void remember(Section section, boolean collapsed) {
+		flasher.update();
 		if (shownBoard == null)
 			return;
 		if (collapsed)
