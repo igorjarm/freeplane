@@ -29,6 +29,15 @@ public final class TimeLogEntry {
 		return new TimeLogEntry(nodeId, start, end, Objects.requireNonNull(reason), note);
 	}
 
+	TimeLogEntry endedAt(Instant newEnd) {
+		Instant notBeforeStart = newEnd.isBefore(start) ? start : newEnd;
+		return new TimeLogEntry(nodeId, start, notBeforeStart, pauseReason, pauseNote);
+	}
+
+	public boolean isPause() {
+		return pauseReason != null;
+	}
+
 	public String nodeId() {
 		return nodeId;
 	}

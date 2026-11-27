@@ -1,0 +1,196 @@
+package org.freeplane.plugin.ijm.dailyassistant.action;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
+import org.freeplane.plugin.ijm.dailyassistant.model.Place;
+import org.freeplane.plugin.ijm.dailyassistant.model.Status;
+import org.freeplane.plugin.ijm.dailyassistant.model.TimeLogEntry;
+import org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord;
+import org.junit.Test;
+
+public class WorkActionsTest extends ActionTestBase {
+
+	@Test
+	public void startingAnotherItemRecordsAndKeepsTheInterruptedOne() {
+		pending("a", "b");
+		work.start("a");
+		work.pause("a", PauseReason.LUNCH, null);
+
+		work.start("b");
+
+		assertThat(items.in(Place.BOTTOM_LIST)).containsExactly("b", "a");
+		assertThat(items.isPaused()).isFalse();
+		assertThat(status("b")).isEqualTo(Status.IN_PROGRESS);
+		assertThat(board.records().topList()).extracting(WorkRecord::nodeId).containsExactly("a");
+		assertThat(board.timeLog()).filteredOn(entry -> !entry.end().isPresent())
+				.extracting(TimeLogEntry::nodeId).containsExactly("b");
+	}
+
+	@Test
+	public void recordsSessionAndPauseTimes() {
+		pending("a");
+		work.start("a");
+		hours(1);
+		work.pause("a", PauseReason.CALL, "boss");
+		hours(1);
+		work.resume("a");
+		hours(1);
+
+		work.stop("a");
+
+		TimeLogEntry session = board.timeLog().get(0);
+		TimeLogEntry pause = board.timeLog().get(1);
+		assertThat(session.end().get()).isEqualTo(session.start().plusSeconds(3 * 3600));
+		assertThat(pause.end().get()).isEqualTo(pause.start().plusSeconds(3600));
+		assertThat(pause.pauseReason()).contains(PauseReason.CALL);
+		assertThat(pause.pauseNote()).contains("boss");
+		assertThat(items.activeNodeId()).isEmpty();
+		assertThat(board.records().topList()).hasSize(1);
+	}
+
+	@Test
+	public void closingStopsOnlyAnItemThatIsNotPaused() {
+		pending("a");
+		work.start("a");
+		work.pause("a", PauseReason.OTHER, null);
+
+		work.stopForClosing();
+		assertThat(items.activeNodeId()).contains("a");
+
+		work.resume("a");
+		work.stopForClosing();
+		assertThat(items.activeNodeId()).isEmpty();
+		assertThat(board.records().topList()).hasSize(1);
+	}
+
+	@Test
+	public void finishingTheActiveItemRecordsItAsDoneAndRemovesIt() {
+		pending("a");
+		work.start("a");
+
+		work.finish("a");
+
+		assertThat(items.find("a")).isEmpty();
+		assertThat(status("a")).isEqualTo(Status.DONE);
+		assertThat(board.records().topList()).extracting(WorkRecord::status).containsExactly(Status.DONE);
+	}
+
+	@Test
+	public void finishingAnInterruptedItemMakesNoRecord() {
+		pending("a", "b");
+		work.start("a");
+		work.start("b");
+
+		work.finish("a");
+
+		assertThat(items.find("a")).isEmpty();
+		assertThat(board.records().topList()).extracting(WorkRecord::status).containsExactly(Status.IN_PROGRESS);
+	}
+
+	@Test
+	public void finishedItemStaysInPendingWhetherStartedOrNot() {
+		pending("a", "b");
+		work.start("a");
+		moveBack("a");
+
+		work.finish("a");
+		work.markIrrelevant("b");
+
+		assertThat(items.in(Place.PENDING)).containsExactly("a", "b");
+	}
+
+	@Test
+	public void finishedUrgentItemStaysOnlyInUrgent() {
+		urgent("a");
+		work.start("a");
+
+		work.finish("a");
+
+		assertThat(items.urgent()).containsExactly("a");
+		assertThat(items.placeOf("a")).isEmpty();
+	}
+
+	@Test
+	public void blockedItemStaysAndReturnsToItsStateWhenUnblocked() {
+		pending("a", "b");
+		work.start("a");
+
+		work.block("a");
+		work.block("b");
+
+		assertThat(items.activeNodeId()).isEmpty();
+		assertThat(board.records().topList()).extracting(WorkRecord::status).containsExactly(Status.BLOCKED);
+		assertThat(availability.isAvailable(BoardAction.START, "a")).isFalse();
+
+		work.unblock("a");
+		work.unblock("b");
+
+		assertThat(status("a")).isEqualTo(Status.IN_PROGRESS);
+		assertThat(status("b")).isEqualTo(Status.TODO);
+		assertThat(items.in(Place.PENDING)).containsExactly("b");
+	}
+
+	@Test
+	public void undeterminedItemNeedsSetTodoBeforeStarting() {
+		pending("a");
+		work.undetermine("a");
+		assertThatThrownBy(() -> work.start("a")).isInstanceOf(IllegalStateException.class);
+
+		work.setTodo("a");
+
+		assertThat(availability.isAvailable(BoardAction.START, "a")).isTrue();
+	}
+
+	@Test
+	public void reopenedItemIsNeverStartedAndOnTopOfPending() {
+		pending("a", "b");
+		work.start("a");
+		work.finish("a");
+
+		work.reopen("a");
+
+		assertThat(items.in(Place.PENDING)).containsExactly("a", "b");
+		assertThat(items.find("a").get().isStarted()).isFalse();
+		assertThat(status("a")).isEqualTo(Status.TODO);
+	}
+
+	@Test
+	public void setTodoIsNotOfferedForStartedIrrelevantItemShownOnlyInUrgent() {
+		urgent("a");
+		urgent("b");
+		work.start("a");
+		work.markIrrelevant("a");
+		work.markIrrelevant("b");
+
+		assertThat(availability.isAvailable(BoardAction.SET_TODO, "a")).isFalse();
+		assertThat(availability.isAvailable(BoardAction.SET_TODO, "b")).isTrue();
+	}
+
+	@Test
+	public void informationNeedsANodeWithoutAnItem() {
+		pending("a");
+		assertThatThrownBy(() -> work.setInformation("a")).isInstanceOf(IllegalStateException.class);
+
+		work.setInformation("b");
+
+		assertThat(status("b")).isEqualTo(Status.INFORMATION);
+	}
+
+	@Test
+	public void offersActionsByState() {
+		pending("a");
+		assertThat(availability.availableFor("a")).containsExactlyInAnyOrder(BoardAction.START, BoardAction.BLOCK,
+				BoardAction.FINISH, BoardAction.UNDETERMINE, BoardAction.MARK_IRRELEVANT, BoardAction.CREATE,
+				BoardAction.MOVE, BoardAction.MARK_URGENT, BoardAction.REMOVE);
+
+		work.start("a");
+		assertThat(availability.availableFor("a")).containsExactlyInAnyOrder(BoardAction.PAUSE, BoardAction.STOP,
+				BoardAction.BLOCK, BoardAction.FINISH, BoardAction.UNDETERMINE, BoardAction.MARK_IRRELEVANT,
+				BoardAction.CREATE, BoardAction.MARK_URGENT);
+
+		assertThat(availability.availableFor("unknown")).containsExactlyInAnyOrder(BoardAction.SET_INFORMATION,
+				BoardAction.CREATE, BoardAction.MARK_URGENT);
+	}
+}

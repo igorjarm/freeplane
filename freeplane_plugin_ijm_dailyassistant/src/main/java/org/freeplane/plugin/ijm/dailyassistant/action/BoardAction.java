@@ -1,0 +1,6 @@
+package org.freeplane.plugin.ijm.dailyassistant.action;
+
+public enum BoardAction {
+	START, PAUSE, RESUME, STOP, BLOCK, UNBLOCK, FINISH, REOPEN, UNDETERMINE, SET_TODO, MARK_IRRELEVANT,
+	SET_INFORMATION, CREATE, MOVE, MARK_URGENT, UNMARK_URGENT, REMOVE
+}

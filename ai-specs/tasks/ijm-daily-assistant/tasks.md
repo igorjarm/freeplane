@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-27 12:48:23
-status: M2 approved
+last_updated: 2026-11-27 13:30:27
+status: M3 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -56,15 +56,11 @@ Read first: [data-model.md](data-model.md), [interface.md](interface.md)
 
 Read first: [actions.md](actions.md), [data-model.md](data-model.md)
 
-- [ ] work actions and availability
-- [ ] board actions, urgent
-- [ ] `new day`, proposed date, reminder condition
-- [ ] time recording
-- [ ] alert conditions
-
-Open points:
-
-* Question: what happens when a finished, started urgent item is unmarked? It is only in `urgent`, so it would be left without a place, which the model refuses. Suggestion: remove its `live item`.
+- [x] work actions and availability
+- [x] board actions, urgent
+- [x] `new day`, proposed date, reminder condition
+- [x] time recording
+- [x] alert conditions
 
 ## M4 - Freeplane integration
 
@@ -80,6 +76,10 @@ Read first: [interface.md](interface.md), [actions.md](actions.md), [data-model.
 Open points:
 
 * Constraint: "Add board" must not add a second board to a map whose board can't be read, see [data-model.md](data-model.md#storage).
+* Constraint: `RecordFactory` is called right after the `status` changed, so it must apply the `node` appearance before reading it.
+* Deferred: `goto` availability depends on the `node` and is not part of `Availability`.
+* Deferred: the reminder dialog calls `NewDay.isReminderDue` and `NewDay.reminderAsked`; closing calls `WorkActions.stopForClosing`.
+* Question: deleting the `node` of the `active` item - is a `record` made? Its running time log entries have to be ended either way.
 
 Visible result: all actions work from menus and hotkeys, shown by node appearance.
 
@@ -110,3 +110,17 @@ Read first: [gui.md](gui.md), [actions.md](actions.md), [interface.md](interface
 Read first: [gui.md](gui.md), [actions.md](actions.md), [current-workflow.png](current-workflow.png), [gui-2-alerts.png](gui/gui-2-alerts.png), [gui-day-1-3-finish.png](gui/gui-day-1-3-finish.png)
 
 - [ ] flashing background and title for `start work`, `paused`, `urgent`
+
+## M8 - Rare and unmapped action combinations
+
+Read first: [actions.md](actions.md), [data-model.md](data-model.md), [gui.md](gui.md)
+
+- [ ] list every `action` and item state combination that the specs don't cover or that is not useful
+- [ ] decide each one with Igor; expectation: such combinations are unavailable to the user
+- [ ] apply the decisions to specs, availability and tests
+
+Open points:
+
+* Question: `set TODO` on a started urgent item that was marked `irrelevant`, which shows only in `urgent`. Currently unavailable.
+* Question: `unblock` on a `node` without a `live item`. Currently `in progress` if it was blocked while `in progress`, otherwise `TODO`.
+* Question: `set TODO` on a started `TBD` item gives `TODO`, not `in progress` as `unblock` would.
