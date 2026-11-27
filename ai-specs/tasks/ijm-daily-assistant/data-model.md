@@ -1,0 +1,101 @@
+---
+description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
+last_updated: 2026-11-27 11:24:08
+status: Q&A complete
+---
+
+> Derived from [mission.md](mission.md), which defines the terms used here. On conflict, `mission.md` wins; conflicts are never resolved silently.
+
+# Storage
+
+* All data is stored inside the `board map` file, as an extension of the root node. It is plain XML.
+* All data is keyed by node ID. Nothing is stored on the individual `nodes` except their appearance.
+* The data carries a format version.
+* A save by a Freeplane without the `assistant` keeps it unchanged (see [tech-requirements.md](tech-requirements.md#compatibility)).
+
+# Entities
+
+## Board
+
+| Content | Notes |
+|---|---|
+| format version | |
+| node entries | by node ID |
+| `live items` | |
+| `top list` | `records`, oldest first |
+| `history` | `records` grouped by date |
+| time log | |
+| last action date | for the `new day` reminder |
+| view state | see [View state](#view-state) |
+
+## Node entry
+
+Exists for every `node` that has a `status` or an urgent flag.
+
+| Field | Notes |
+|---|---|
+| node ID | |
+| `status` | optional: a `node` can be flagged urgent without having a `status` |
+| urgent flag | set on `nodes` with or without a `work item`; only removed by `unmark urgent`; survives `remove` and `new day` |
+| status before block | present while `blocked`; determines the color kept under the stop sign |
+
+## Live item
+
+At most one per `node`.
+
+| Field | Notes |
+|---|---|
+| node ID | title, color and icons are read from the `node` |
+| places | position in `backlog`, `pending` or `bottom list`; urgent items also show in `urgent` |
+| started | whether it was ever started, decides the result of `unblock` |
+| created as urgent | for `unmark urgent` on a never started item |
+| active, paused | at most one item is `active`; `paused` applies only to it |
+
+## Record
+
+A frozen snapshot. Never changed after creation.
+
+| Field | Notes |
+|---|---|
+| node ID | for `goto` and grouping |
+| title | full `node` path without the map root |
+| `status` | the state **after** the `action` that made the `record`, e.g. `finish` gives a `DONE` record |
+| urgent flag | |
+| icons | all of them: stop sign and hand-set `meeting`, `call`, `message`, `chore items` |
+| color | as it looked |
+
+A `record` belongs to the `top list` or to one `history` date. Its date is the one confirmed at `new day`.
+
+## Time log
+
+* One entry per work session (node ID, start, end) and per pause (node ID, start, end, reason, optional free text).
+* Never displayed in the first version, never deleted.
+
+## View state
+
+* Collapsed state of sections and subpanes, expanded state of the `history` tree.
+* Stored in the map. Changing it does not mark the map as modified; it is written with the next save.
+
+# Rules
+
+## Copy, move, delete
+
+* A copied `node` gets no `status`, no urgent flag, no `work item` and no `records`. It keeps only the visual appearance.
+* Cut and paste within the `board map` keeps all data linked.
+* Moving a `node` to another map counts as deleting it.
+* A deleted `node` loses its `live item`. Its `records` and time log entries stay, with `goto` disabled.
+
+## Appearance
+
+* The `assistant` sets background and text color as direct formatting on the `node`, overwriting manual colors.
+* Manual changes of color or stop sign do not change the stored `status`. They stay until the next `action` on the `node` or the next time the map is loaded.
+* Loading the map reapplies color and stop sign from the node entry. It only adds what is missing and does not mark the map as modified.
+* Hand-set icons are never changed by the `assistant`.
+
+## Undo
+
+* One undo step reverts the whole `action`: board data, `node` appearance and time log.
+
+# Open points
+
+None.
