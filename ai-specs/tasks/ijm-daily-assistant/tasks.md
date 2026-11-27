@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-27 12:23:03
-status: M0 approved
+last_updated: 2026-11-27 12:29:06
+status: M1 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -38,9 +38,9 @@ Read first: [interface.md](interface.md)
 
 Read first: [data-model.md](data-model.md), [actions.md](actions.md)
 
-- [ ] board, node entry, `live item`, `record`, time log, view state
-- [ ] places and ordering rules
-- [ ] injected clock
+- [x] board, node entry, `live item`, `record`, time log, view state
+- [x] places and ordering rules
+- [x] injected clock
 
 ## M2 - Persistence
 

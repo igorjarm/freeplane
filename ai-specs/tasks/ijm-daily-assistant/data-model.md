@@ -1,6 +1,6 @@
 ---
 description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
-last_updated: 2026-11-27 11:24:08
+last_updated: 2026-11-27 12:25:50
 status: Q&A complete
 ---
 
@@ -36,7 +36,7 @@ Exists for every `node` that has a `status` or an urgent flag.
 |---|---|
 | node ID | |
 | `status` | optional: a `node` can be flagged urgent without having a `status` |
-| urgent flag | set on `nodes` with or without a `work item`; only removed by `unmark urgent`; survives `remove` and `new day` |
+| urgent flag | set on `nodes` with or without a `work item`; only removed by `unmark urgent`; survives `remove` and `new day`; stored as the time of flagging, which orders the `urgent` subpane |
 | status before block | present while `blocked`; determines the color kept under the stop sign |
 
 ## Live item
@@ -62,13 +62,14 @@ A frozen snapshot. Never changed after creation.
 | `status` | the state **after** the `action` that made the `record`, e.g. `finish` gives a `DONE` record |
 | urgent flag | |
 | icons | all of them: stop sign and hand-set `meeting`, `call`, `message`, `chore items` |
-| color | as it looked |
+| color | background and text color, as it looked |
 
 A `record` belongs to the `top list` or to one `history` date. Its date is the one confirmed at `new day`.
 
 ## Time log
 
 * One entry per work session (node ID, start, end) and per pause (node ID, start, end, reason, optional free text).
+* A running session or pause has no end yet.
 * Never displayed in the first version, never deleted.
 
 ## View state

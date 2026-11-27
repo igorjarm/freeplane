@@ -1,0 +1,43 @@
+package org.freeplane.plugin.ijm.dailyassistant.model;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.NavigableMap;
+import java.util.Objects;
+import java.util.TreeMap;
+
+public final class Records {
+	private final List<WorkRecord> topList = new ArrayList<>();
+	private final NavigableMap<LocalDate, List<WorkRecord>> history = new TreeMap<>();
+
+	Records() {
+	}
+
+	public List<WorkRecord> topList() {
+		return Collections.unmodifiableList(new ArrayList<>(topList));
+	}
+
+	public List<LocalDate> historyDates() {
+		return new ArrayList<>(history.keySet());
+	}
+
+	public List<WorkRecord> historyOf(LocalDate date) {
+		return Collections.unmodifiableList(new ArrayList<>(history.getOrDefault(date, Collections.emptyList())));
+	}
+
+	public void addToTopList(WorkRecord record) {
+		topList.add(Objects.requireNonNull(record));
+	}
+
+	public void addToHistory(LocalDate date, WorkRecord record) {
+		Objects.requireNonNull(record);
+		history.computeIfAbsent(Objects.requireNonNull(date), key -> new ArrayList<>()).add(record);
+	}
+
+	public void moveTopListToHistory(LocalDate date) {
+		topList.forEach(record -> addToHistory(date, record));
+		topList.clear();
+	}
+}
