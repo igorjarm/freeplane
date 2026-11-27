@@ -6,15 +6,21 @@ import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 
+import org.freeplane.plugin.ijm.dailyassistant.view.Area;
+import org.freeplane.plugin.ijm.dailyassistant.view.ItemRef;
 import org.freeplane.plugin.ijm.dailyassistant.view.ItemView;
 
 class ItemSection extends JPanel {
 	private static final long serialVersionUID = 1L;
 
 	private final CollapsibleHeader header;
-	private final JPanel content = new JPanel();
+	private final RowPanel content = new RowPanel();
+	private final transient Area area;
+	private final transient RowRegistry rows;
 
-	ItemSection(String title, Consumer<Boolean> onToggle) {
+	ItemSection(String title, Area area, RowRegistry rows, PanelListener listener, Consumer<Boolean> onToggle) {
+		this.area = area;
+		this.rows = rows;
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 		setBorder(BorderFactory.createEmptyBorder(0, 8, 10, 8));
 		setOpaque(false);
@@ -24,11 +30,11 @@ class ItemSection extends JPanel {
 			revalidate();
 		});
 		header.setAlignmentX(CENTER_ALIGNMENT);
-		content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-		content.setOpaque(false);
 		content.setAlignmentX(CENTER_ALIGNMENT);
 		add(header);
 		add(content);
+		if (area != Area.EXECUTION)
+			DropArea.install(this, content, area, listener, content::showInsertionAt);
 	}
 
 	void setCollapsed(boolean collapsed) {
@@ -38,7 +44,7 @@ class ItemSection extends JPanel {
 
 	void show(List<ItemView> items) {
 		content.removeAll();
-		items.forEach(item -> content.add(new ItemRow(item, false)));
+		items.forEach(item -> content.add(rows.row(ItemRef.live(area, item.nodeId()), item)));
 		content.revalidate();
 	}
 
@@ -49,10 +55,11 @@ class ItemSection extends JPanel {
 			frame.setLayout(new BoxLayout(frame, BoxLayout.Y_AXIS));
 			frame.setBorder(BorderFactory.createLineBorder(Colors.text()));
 			frame.setOpaque(false);
-			log.forEach(item -> frame.add(new ItemRow(item, true)));
+			for (int i = 0; i < log.size(); i++)
+				frame.add(rows.row(ItemRef.record(Area.TOP_LIST, log.get(i).nodeId(), i), log.get(i)));
 			content.add(frame);
 		}
-		items.forEach(item -> content.add(new ItemRow(item, false)));
+		items.forEach(item -> content.add(rows.row(ItemRef.live(area, item.nodeId()), item)));
 		content.revalidate();
 	}
 }

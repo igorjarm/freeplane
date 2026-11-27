@@ -2,12 +2,13 @@ package org.freeplane.plugin.ijm.dailyassistant.gui;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Component;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Rectangle;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
@@ -21,8 +22,11 @@ import org.freeplane.core.resources.ResourceController;
 import org.freeplane.core.util.TextUtils;
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.Section;
+import org.freeplane.plugin.ijm.dailyassistant.view.Area;
 import org.freeplane.plugin.ijm.dailyassistant.view.BoardView;
+import org.freeplane.plugin.ijm.dailyassistant.view.ItemRef;
 import org.freeplane.plugin.ijm.dailyassistant.view.PaneHeights;
+import org.freeplane.plugin.ijm.dailyassistant.view.Selection;
 
 public class AssistantPanel extends JPanel {
 	public enum EmptyState {
@@ -37,31 +41,96 @@ public class AssistantPanel extends JPanel {
 	private final CardLayout cards = new CardLayout();
 	private final JLabel explanation = new JLabel();
 	private final JButton addBoard = new JButton(text("add_board"));
-	private final HistoryTree history = new HistoryTree();
-	private final WidthTrackingPanel urgent = new WidthTrackingPanel();
-	private final ItemSection execution = new ItemSection(text("execution"), c -> remember(Section.EXECUTION, c));
-	private final ItemSection pending = new ItemSection(text("pending"), c -> remember(Section.PENDING, c));
-	private final ItemSection backlog = new ItemSection(text("backlog"), c -> remember(Section.BACKLOG, c));
-	private final SubPane historyPane = new SubPane(text("history"), history, c -> remember(Section.HISTORY, c));
-	private final SubPane urgentPane = new SubPane(text("urgent"), urgent, c -> remember(Section.URGENT, c));
+	private final transient PanelListener listener;
+	private final transient RowRegistry rows;
+	private final AssistantToolBar toolBar;
+	private final HistoryTree history;
+	private final RowPanel urgent = new RowPanel();
+	private final ItemSection execution;
+	private final ItemSection pending;
+	private final ItemSection backlog;
+	private final SubPane historyPane;
+	private final SubPane urgentPane;
 	private final SubPane workPane;
+	private transient ItemRef selected;
 	private transient Board shownBoard;
 	private transient List<Object> shownHistory;
 
-	public AssistantPanel(Runnable onAddBoard) {
+	public AssistantPanel(PanelListener listener) {
+		this.listener = listener;
+		rows = new RowRegistry(listener, this::select);
+		toolBar = new AssistantToolBar(listener::use);
+		history = new HistoryTree(this::select, listener);
+		execution = section("execution", Area.EXECUTION, Section.EXECUTION);
+		pending = section("pending", Area.PENDING, Section.PENDING);
+		backlog = section("backlog", Area.BACKLOG, Section.BACKLOG);
+		historyPane = new SubPane(text("history"), history, c -> remember(Section.HISTORY, c));
+		WidthTrackingPanel urgentRows = new WidthTrackingPanel();
+		urgent.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
+		urgentRows.add(urgent);
+		urgentPane = new SubPane(text("urgent"), urgentRows, c -> remember(Section.URGENT, c));
+		DropArea.install(urgentPane, urgent, Area.URGENT, listener, urgent::showInsertionAt);
 		setLayout(cards);
 		WidthTrackingPanel work = new WidthTrackingPanel();
 		work.add(execution);
 		work.add(pending);
 		work.add(backlog);
 		workPane = new SubPane(text("work"), work, c -> remember(Section.WORK, c));
-		addBoard.addActionListener(event -> onAddBoard.run());
+		addBoard.addActionListener(event -> listener.addBoard());
 		add(boardCard(), BOARD_CARD);
 		add(emptyCard(), EMPTY_CARD);
 		showEmpty(EmptyState.NO_MAP, false);
 	}
 
+	public Optional<ItemRef> selectedItem() {
+		return isShowing() ? Optional.ofNullable(selected) : Optional.empty();
+	}
+
+	public void clearSelection() {
+		if (selected != null) {
+			history.clearSelection();
+			select(null);
+		}
+	}
+
+	public void showTools(Set<ToolButton> enabled, boolean paused) {
+		toolBar.show(enabled, paused);
+	}
+
+	public void reveal(ItemRef item) {
+		if (shownBoard == null)
+			return;
+		Set<Section> collapsed = shownBoard.viewState().collapsedSections();
+		if (item.area() == Area.URGENT)
+			collapsed.remove(Section.URGENT);
+		else {
+			collapsed.remove(Section.WORK);
+			collapsed.remove(Section.valueOf(item.area().name()));
+		}
+		applyCollapsedSections(collapsed);
+		revalidate();
+		select(item);
+		SwingUtilities.invokeLater(() -> {
+			validate();
+			rows.find(item)
+					.ifPresent(row -> row.scrollRectToVisible(new Rectangle(0, 0, row.getWidth(), row.getHeight())));
+		});
+	}
+
+	private void select(ItemRef item) {
+		selected = item;
+		rows.highlight(item);
+		if (item != null && item.area() != Area.HISTORY)
+			history.clearSelection();
+		listener.selectionChanged();
+	}
+
+	private ItemSection section(String name, Area area, Section section) {
+		return new ItemSection(text(name), area, rows, listener, c -> remember(section, c));
+	}
+
 	public void showEmpty(EmptyState state, boolean canAddBoard) {
+		selected = null;
 		shownBoard = null;
 		shownHistory = null;
 		explanation.setText("<html><div style='text-align:center;width:180px'>"
@@ -75,17 +144,18 @@ public class AssistantPanel extends JPanel {
 		boolean opened = board != shownBoard;
 		shownBoard = board;
 		applyCollapsedSections(board.viewState().collapsedSections());
+		if (opened)
+			selected = null;
+		rows.clear();
 		urgent.removeAll();
-		view.urgent().forEach(item -> {
-			ItemRow row = new ItemRow(item, false);
-			row.setAlignmentX(Component.CENTER_ALIGNMENT);
-			urgent.add(row);
-		});
-		urgent.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
+		view.urgent().forEach(item -> urgent.add(rows.row(ItemRef.live(Area.URGENT, item.nodeId()), item)));
 		urgent.revalidate();
 		execution.show(view.topList(), view.bottomList());
 		pending.show(view.pending());
 		backlog.show(view.backlog());
+		if (selected != null && selected.area() != Area.HISTORY)
+			selected = Selection.follow(selected, view).orElse(null);
+		rows.highlight(selected);
 		showHistory(board, opened);
 		cards.show(this, BOARD_CARD);
 		revalidate();
@@ -99,6 +169,8 @@ public class AssistantPanel extends JPanel {
 		if (!opened && content.equals(shownHistory))
 			return;
 		shownHistory = content;
+		if (selected != null && selected.area() == Area.HISTORY)
+			selected = null;
 		history.show(board.records(), board.viewState());
 		SwingUtilities.invokeLater(() -> {
 			JScrollBar scrollBar = historyPane.scrollPane().getVerticalScrollBar();
@@ -116,6 +188,7 @@ public class AssistantPanel extends JPanel {
 		JLabel statusBar = new JLabel(" ");
 		statusBar.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));
 		JPanel card = new JPanel(new BorderLayout());
+		card.add(toolBar, BorderLayout.NORTH);
 		card.add(panes, BorderLayout.CENTER);
 		card.add(statusBar, BorderLayout.SOUTH);
 		return card;

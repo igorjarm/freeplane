@@ -97,6 +97,14 @@ public final class Commands {
 		work.pause(nodeId, reason, note);
 	}
 
+	public void move(String nodeId, Place place, int index) {
+		boardActions.move(nodeId, place, index);
+	}
+
+	public void create(String nodeId, Place place, int index) {
+		boardActions.create(nodeId, place, index);
+	}
+
 	private void moveToEnd(String nodeId, Place place) {
 		int others = (int) board.liveItems().in(place).stream().filter(id -> !id.equals(nodeId)).count();
 		boardActions.move(nodeId, place, others);

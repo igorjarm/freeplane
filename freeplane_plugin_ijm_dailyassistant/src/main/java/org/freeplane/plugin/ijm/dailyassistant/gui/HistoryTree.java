@@ -1,14 +1,20 @@
 package org.freeplane.plugin.ijm.dailyassistant.gui;
 
 import java.awt.Component;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.time.LocalDate;
 import java.time.Year;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import javax.swing.JLabel;
+import javax.swing.JPopupMenu;
 import javax.swing.JTree;
+import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
 import javax.swing.event.TreeExpansionEvent;
 import javax.swing.event.TreeExpansionListener;
@@ -18,11 +24,14 @@ import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreeCellRenderer;
 import javax.swing.tree.TreePath;
+import javax.swing.tree.TreeSelectionModel;
 
 import org.freeplane.plugin.ijm.dailyassistant.model.Records;
 import org.freeplane.plugin.ijm.dailyassistant.model.ViewState;
+import org.freeplane.plugin.ijm.dailyassistant.view.Area;
 import org.freeplane.plugin.ijm.dailyassistant.view.BoardView;
 import org.freeplane.plugin.ijm.dailyassistant.view.HistoryView;
+import org.freeplane.plugin.ijm.dailyassistant.view.ItemRef;
 import org.freeplane.plugin.ijm.dailyassistant.view.ItemView;
 
 class HistoryTree extends JTree {
@@ -32,13 +41,14 @@ class HistoryTree extends JTree {
 	private transient ViewState viewState;
 	private boolean restoring;
 
-	HistoryTree() {
+	HistoryTree(Consumer<ItemRef> onSelect, PanelListener listener) {
 		super(new DefaultTreeModel(new DefaultMutableTreeNode()));
 		setRootVisible(false);
 		setShowsRootHandles(true);
 		setRowHeight(0);
 		setCellRenderer(new Renderer());
 		ToolTipManager.sharedInstance().registerComponent(this);
+		installSelection(onSelect, listener);
 		addTreeExpansionListener(new TreeExpansionListener() {
 			@Override
 			public void treeExpanded(TreeExpansionEvent event) {
@@ -50,6 +60,52 @@ class HistoryTree extends JTree {
 				remember(event.getPath(), false);
 			}
 		});
+	}
+
+	private void installSelection(Consumer<ItemRef> onSelect, PanelListener listener) {
+		getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
+		addTreeSelectionListener(event -> {
+			if (event.isAddedPath())
+				onSelect.accept(refOf(event.getPath()).orElse(null));
+		});
+		addMouseListener(new MouseAdapter() {
+			@Override
+			public void mousePressed(MouseEvent e) {
+				showMenu(e);
+			}
+
+			@Override
+			public void mouseReleased(MouseEvent e) {
+				showMenu(e);
+			}
+
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				TreePath path = getPathForLocation(e.getX(), e.getY());
+				if (path != null && e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e))
+					refOf(path).ifPresent(listener::goTo);
+			}
+
+			private void showMenu(MouseEvent e) {
+				TreePath path = getPathForLocation(e.getX(), e.getY());
+				if (path == null || !e.isPopupTrigger())
+					return;
+				setSelectionPath(path);
+				refOf(path).ifPresent(ref -> {
+					JPopupMenu menu = listener.menuFor(ref);
+					if (menu.getComponentCount() > 0)
+						menu.show(HistoryTree.this, e.getX(), e.getY());
+				});
+			}
+		});
+	}
+
+	private Optional<ItemRef> refOf(TreePath path) {
+		DefaultMutableTreeNode node = (DefaultMutableTreeNode) path.getLastPathComponent();
+		if (!(node.getUserObject() instanceof ItemView))
+			return Optional.empty();
+		ItemView item = (ItemView) node.getUserObject();
+		return Optional.of(ItemRef.record(Area.HISTORY, item.nodeId(), getRowForPath(path)));
 	}
 
 	void show(Records records, ViewState shownViewState) {
@@ -127,6 +183,7 @@ class HistoryTree extends JTree {
 			if (node.getUserObject() instanceof ItemView) {
 				record.show((ItemView) node.getUserObject(), false);
 				record.level = node.getLevel();
+				record.setSelected(selected);
 				return record;
 			}
 			JLabel label = (JLabel) periods.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row,

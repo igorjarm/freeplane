@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-11-27 13:48:53
+last_updated: 2026-11-27 14:59:51
 status: Q&A complete
 ---
 
@@ -30,7 +30,7 @@ status: Q&A complete
 
 `records` offer `goto` only.
 
-A selected map `node` is not a selected `work item`: shortcuts and Tools entries for `stop`, `pause`, `resume`, `finish` and `goto` act on the `active` item. The `node` context menu acts on the `node`. Until the board display exists, no `work item` can be selected.
+A selected map `node` is not a selected `work item`: shortcuts and Tools entries for `stop`, `pause`, `resume`, `finish` and `goto` act on the `active` item. The `node` context menu acts on the `node`. Shortcut and Tools `start` act on the selected `work item`, otherwise on the selected map `node`.
 
 The context menu offers `move` as "Move to pending" and "Move to backlog". Both, and `create`, place the item at the end of the list.
 
