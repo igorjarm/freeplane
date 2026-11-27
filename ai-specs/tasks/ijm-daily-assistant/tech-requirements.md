@@ -1,6 +1,6 @@
 ---
 description: Platform constraints and stack choices for the ijm-daily-assistant.
-last_updated: 2026-11-27 12:02:45
+last_updated: 2026-11-27 12:12:03
 status: Q&A complete
 ---
 
@@ -25,6 +25,7 @@ status: Q&A complete
 # Code location
 
 * A new plugin module `freeplane_plugin_ijm_dailyassistant`, base package `org.freeplane.plugin.ijm.dailyassistant`, included in `settings.gradle`, depending on `freeplane`.
+* Bundle symbolic name and plugin directory follow the build convention: `org.freeplane.plugin.ijm_dailyassistant`.
 * Core changes only where a spec requirement can't be met from the plugin. Each one is small, generic (no `assistant` concepts in core) and listed in [Core changes](#core-changes).
 * The side panel tab is added to `UITools.getFreeplaneTabbedPanel()`.
 * The unfinished `freeplane_plugin_workscheduler` is ignored; nothing is copied from it.
