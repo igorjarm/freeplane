@@ -36,6 +36,13 @@ public final class Records {
 		history.computeIfAbsent(Objects.requireNonNull(date), key -> new ArrayList<>()).add(record);
 	}
 
+	void replaceWith(Records other) {
+		topList.clear();
+		topList.addAll(other.topList);
+		history.clear();
+		other.history.forEach((date, records) -> history.put(date, new ArrayList<>(records)));
+	}
+
 	public void moveTopListToHistory(LocalDate date) {
 		topList.forEach(record -> addToHistory(date, record));
 		topList.clear();

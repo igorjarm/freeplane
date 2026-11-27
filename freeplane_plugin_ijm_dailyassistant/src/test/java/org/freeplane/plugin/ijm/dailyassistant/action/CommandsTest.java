@@ -1,0 +1,72 @@
+package org.freeplane.plugin.ijm.dailyassistant.action;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.freeplane.plugin.ijm.dailyassistant.model.Place;
+import org.junit.Test;
+
+public class CommandsTest extends ActionTestBase {
+	private final Commands commands = new Commands(board, clock, recordFactory);
+
+	@Test
+	public void creatingAnExistingItemChangesNothing() {
+		assertThat(commands.changesNothing(Command.CREATE_URGENT, "a")).isFalse();
+
+		commands.execute(Command.CREATE_PENDING, "a");
+
+		assertThat(commands.changesNothing(Command.CREATE_URGENT, "a")).isTrue();
+	}
+
+	@Test
+	public void movesToTheEndOfTheTarget() {
+		pending("a", "b");
+
+		commands.execute(Command.MOVE_TO_PENDING, "a");
+
+		assertThat(items.in(Place.PENDING)).containsExactly("b", "a");
+	}
+
+	@Test
+	public void gotoNeedsAnItem() {
+		assertThat(commands.isAvailable(Command.GOTO, "a")).isFalse();
+		pending("a");
+
+		assertThat(commands.isAvailable(Command.GOTO, "a")).isTrue();
+	}
+
+	@Test
+	public void everyBoardChangingCommandCanBeExecuted() {
+		for (Command command : Command.values()) {
+			if (command == Command.GOTO || command == Command.PAUSE)
+				continue;
+			ActionTestBase fresh = new ActionTestBase();
+			Commands freshCommands = new Commands(fresh.board, fresh.clock, fresh.recordFactory);
+			prepare(fresh, command);
+
+			assertThat(freshCommands.isAvailable(command, "a")).as(command.name()).isTrue();
+			freshCommands.execute(command, "a");
+		}
+	}
+
+	private static void prepare(ActionTestBase fixture, Command command) {
+		if (command == Command.SET_INFORMATION || command.name().startsWith("CREATE") || command == Command.MARK_URGENT)
+			return;
+		if (command == Command.UNMARK_URGENT) {
+			fixture.urgent("a");
+			return;
+		}
+		fixture.pending("a");
+		if (command == Command.RESUME) {
+			fixture.work.start("a");
+			fixture.work.pause("a", org.freeplane.plugin.ijm.dailyassistant.model.PauseReason.OTHER, null);
+		}
+		else if (command == Command.STOP)
+			fixture.work.start("a");
+		else if (command == Command.UNBLOCK)
+			fixture.work.block("a");
+		else if (command == Command.REOPEN)
+			fixture.work.finish("a");
+		else if (command == Command.SET_TODO)
+			fixture.work.undetermine("a");
+	}
+}

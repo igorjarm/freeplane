@@ -68,6 +68,31 @@ public final class Board {
 		lastActionDate = date;
 	}
 
+	public BoardSnapshot snapshot() {
+		LiveItems itemsCopy = new LiveItems(nodeEntries);
+		itemsCopy.replaceWith(liveItems);
+		Records recordsCopy = new Records();
+		recordsCopy.replaceWith(records);
+		return new BoardSnapshot(nodeEntries.all(), itemsCopy, recordsCopy, timeLog(), lastActionDate);
+	}
+
+	public void restore(BoardSnapshot snapshot) {
+		nodeEntries.replaceAll(snapshot.nodeEntries);
+		liveItems.replaceWith(snapshot.liveItems);
+		records.replaceWith(snapshot.records);
+		timeLog.clear();
+		timeLog.addAll(snapshot.timeLog);
+		lastActionDate = snapshot.lastActionDate;
+	}
+
+	public void forgetNode(String nodeId) {
+		if (liveItems.activeNodeId().filter(nodeId::equals).isPresent())
+			liveItems.deactivate();
+		if (liveItems.find(nodeId).isPresent())
+			liveItems.remove(nodeId);
+		nodeEntries.remove(nodeId);
+	}
+
 	public void unmarkUrgent(String nodeId) {
 		if (liveItems.find(nodeId).isPresent() && !liveItems.placeOf(nodeId).isPresent())
 			throw new IllegalStateException("the item would be left without a place: " + nodeId);

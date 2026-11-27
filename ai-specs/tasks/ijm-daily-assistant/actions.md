@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-11-27 13:25:35
+last_updated: 2026-11-27 13:48:53
 status: Q&A complete
 ---
 
@@ -29,6 +29,10 @@ status: Q&A complete
 | shortcut | `stop`, `pause`, `resume`, `finish`, `goto` | the selection if it is a `work item`, otherwise the `active` item |
 
 `records` offer `goto` only.
+
+A selected map `node` is not a selected `work item`: shortcuts and Tools entries for `stop`, `pause`, `resume`, `finish` and `goto` act on the `active` item. The `node` context menu acts on the `node`. Until the board display exists, no `work item` can be selected.
+
+The context menu offers `move` as "Move to pending" and "Move to backlog". Both, and `create`, place the item at the end of the list.
 
 # Availability
 
@@ -79,6 +83,7 @@ A `record` is made only if the item was `active`.
 ## urgent
 
 * `mark urgent` on a `node` without a `live item` only sets the flag and color; nothing appears on the board.
+* A `node` without a `status` keeps its look when flagged; the urgent color appears once it has a `status`.
 * `unmark urgent` on a started item removes the flag only; the item stays where it is.
 * `unmark urgent` on a finished, started item that shows only in `urgent` removes its `live item`. Its `records` stay.
 * The flag survives `remove` and `new day`.
@@ -98,9 +103,12 @@ Yes runs `new day`, then the `action` if still available. No runs the `action`. 
 
 * Deleting a `node` that has a `live item`, or an ancestor of such a `node`, asks for confirmation first.
 * Cut never warns. If the `node` is not pasted back into the `board map`, its `live item` is dropped without a message.
+* Deleting the `node` of the `active` item stops it first, so it gets a `record`.
+* A confirmed deletion also removes the node entry. Undo restores the `node` and the board in one step.
 
 ## Closing and loading
 
 * Closing the `board map` or freeplane stops an `active`, not `paused` item **before** the save prompt, so the map counts as modified.
   If the user discards, the map stays as last saved.
+  If the user cancels the save prompt, the item stays stopped; it can be undone or started again.
 * Loading the map reapplies appearance without marking the map as modified. It only adds what is missing; icons added by hand are not removed and `nodes` without `status` are not touched.
