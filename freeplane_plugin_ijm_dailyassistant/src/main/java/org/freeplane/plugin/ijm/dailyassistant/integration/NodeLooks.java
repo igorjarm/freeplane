@@ -25,6 +25,7 @@ import org.freeplane.plugin.ijm.dailyassistant.appearance.Appearance;
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.NodeEntry;
 import org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord;
+import org.freeplane.plugin.ijm.dailyassistant.view.ItemView;
 
 final class NodeLooks {
 	private final ModeController modeController;
@@ -43,6 +44,15 @@ final class NodeLooks {
 			return new WorkRecord(nodeId, snapshot.title, status, urgent, snapshot.icons, snapshot.backgroundColor,
 					snapshot.textColor);
 		};
+	}
+
+	Optional<ItemView> itemOf(MapModel map, String nodeId) {
+		NodeModel node = map.getNodeForID(nodeId);
+		if (node == null)
+			return Optional.empty();
+		Snapshot snapshot = snapshotOf(node);
+		return Optional.of(new ItemView(nodeId, snapshot.title, snapshot.icons, snapshot.backgroundColor,
+				snapshot.textColor, false));
 	}
 
 	void remember(NodeModel node) {

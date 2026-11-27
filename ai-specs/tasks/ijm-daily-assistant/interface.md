@@ -1,6 +1,6 @@
 ---
 description: Integration points of the ijm-daily-assistant with Freeplane; there are no external integrations.
-last_updated: 2026-11-27 13:48:53
+last_updated: 2026-11-27 14:22:25
 status: Q&A complete
 ---
 
@@ -33,7 +33,7 @@ status: Q&A complete
 
 # Required core changes
 
-Both are generic and carry no `assistant` concepts. Menu entries and English texts are added to core resource files.
+Both are generic and carry no `assistant` concepts. Menu entries, the tab icon and English texts are added to core resource files.
 
 1. **Delete confirmation hook.** `onPreNodeDelete` can't cancel a deletion. `DeleteAction` asks the `NodeDeletionInterceptor` extension of the mode controller, which runs or drops the deletion. Cut uses another path and is not affected.
 2. **Before-close hook.** An `active` item must be stopped before the save prompt on map close and application quit. The existing listeners (`IMapLifeCycleListener.onRemove`, `ApplicationLifecycleListener.onApplicationStopped`) run too late. `MMapViewController.saveModifiedIfNotCancelled` calls the `MapClosingListener` extension of the controller.

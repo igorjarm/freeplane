@@ -2,6 +2,9 @@ package org.freeplane.plugin.ijm.dailyassistant.action;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.Year;
+import java.time.YearMonth;
+import java.util.List;
 import java.util.Optional;
 
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
@@ -41,12 +44,22 @@ public final class NewDay {
 		Actions.markActionDate(board, clock);
 		if (board.liveItems().activeNodeId().isPresent())
 			sessions.endActive();
-		if (!board.records().topList().isEmpty())
+		if (!board.records().topList().isEmpty()) {
+			expandNewPeriods(date);
 			board.records().moveTopListToHistory(date);
+		}
 		board.liveItems().all().stream()
 				.map(LiveItem::nodeId)
 				.filter(this::isFinished)
 				.forEach(board.liveItems()::remove);
+	}
+
+	private void expandNewPeriods(LocalDate date) {
+		List<LocalDate> existing = board.records().historyDates();
+		if (existing.stream().noneMatch(other -> Year.from(other).equals(Year.from(date))))
+			board.viewState().expandedYears().add(Year.from(date));
+		if (existing.stream().noneMatch(other -> YearMonth.from(other).equals(YearMonth.from(date))))
+			board.viewState().expandedMonths().add(YearMonth.from(date));
 	}
 
 	private boolean isFinished(String nodeId) {
