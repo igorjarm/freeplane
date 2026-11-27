@@ -1,8 +1,8 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-11-26 01:51:17
-status: functional Q&A complete
-followup: derive the technical specifications
+last_updated: 2026-11-27 11:51:44
+status: functional Q&A complete, technical specifications derived
+followup: implement along tasks.md
 ---
 
 > **Status: authoritative.** This file is the source of truth for the project.
@@ -32,7 +32,7 @@ The following terms MUST be used throughout the specifications and always mean t
 
 | `status` | Meaning |
 |---|---|
-| `information` | just useful information; such a node can't become a `work item` |
+| `information` | just useful information; while `information`, such a node has no `work item`. `create` turns it into `TODO` |
 | `TBD` | to be determined, possible candidate for `TODO`, has to be looked at and decided |
 | `TODO` | work waiting for the user's execution |
 | `in progress` | work that has been started and is not finished. Several `work items` can be `in progress`, only one can be `active` |
@@ -126,14 +126,15 @@ Concepts currently missing in freeplane:
 Nothing is ever started automatically. After the `active` item is finished, blocked or stopped, nothing is `active`;
 an interrupted item waits in the `bottom list` until the user consciously starts it.
 
-* `block`, `finish`, `undetermine` and `mark irrelevant` work on any `live item`. On the `active` item they also stop it and make a `record`; on other items no `record` is made.
+* `block`, `finish`, `undetermine` and `mark irrelevant` work on any `live item` that is not `DONE` or `irrelevant`. On the `active` item they also stop it and make a `record`; on other items no `record` is made.
+* `finish` and `mark irrelevant` remove a started item from the `bottom list` at once. A never started item in `backlog` or `pending` stays there until `new day`.
 * `start` on another item while the `active` one is `paused` ends the pause and treats the paused item as interrupted.
 
 ### Board actions
 
 | Action | Effect |
 |---|---|
-| `create` | Creates a `work item` for the selected `node`, with a target: `backlog`, `pending` or `urgent`. `status` becomes `TODO`. If the `node` already has a `live item`, the existing one is selected instead. |
+| `create` | Creates a `work item` for the selected `node`, with a target: `backlog`, `pending` or `urgent`. `status` becomes `TODO`, whatever it was before. If the `node` already has a `live item`, the existing one is selected instead. |
 | `move` | Move between `backlog` and `pending`, and reorder within either. A not yet finished item that is not `active` can be sent from `execution` back to either, keeping its `status`. Items flagged urgent can't be moved until the flag is removed. |
 | `mark urgent` | Sets the urgent flag on an existing `node` or `work item`. |
 | `unmark urgent` | Removes the urgent flag. Only ever done manually. A never started item that was created as `urgent` moves to the top of `pending`. |
@@ -145,7 +146,7 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 
 * Every `action` is available from a context menu, on the `work item` or the `node`.
 * `start`, `stop`, `pause`, `resume`, `finish` and `goto` can also have keyboard shortcuts.
-* Drag and drop moves and reorders items.
+* Drag and drop moves and reorders items. Dragging a map `node` onto `pending`, `backlog` or `urgent` is `create`.
 * The `top list` and `history` are read-only; `goto` is their only `action`.
 
 ## Urgent
@@ -165,9 +166,11 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 1. The `active` item, if any (`paused` or not), is stopped. Its `record` goes to the bottom of the `top list`.
 2. A confirmation dialog proposes a date the user can change. The proposed date is the day on which most of the work in the `top list` was done, so working yesterday and triggering at 2 a.m. proposes yesterday.
 3. The `top list` is copied to `history` under that date and emptied. The `bottom list` is not copied. With an empty `top list`, nothing is added to `history` and no date is asked for.
-4. `DONE` and `irrelevant` items are removed from `execution` and `urgent`.
+4. `DONE` and `irrelevant` items are removed from `execution`, `urgent`, `pending` and `backlog`.
 5. Unfinished items, including `blocked` and `TBD`, stay in the `bottom list`.
 6. Nothing is `active`.
+
+Cancelling the date dialog aborts the whole `new day`, including step 1.
 
 If the user forgot to run it, the `assistant` reminds them on the first `action` of a later calendar day, but never runs it by itself.
 
@@ -184,12 +187,13 @@ If the user forgot to run it, the `assistant` reminds them on the first `action`
 * Title: the `node` path without the map root, for example `Topic 1 / Epic 1 / Task 1`. Long paths are shortened from the left, a tooltip shows the full path.
 * `live items` follow the `node` when it is renamed or moved.
 * `records` keep the title and color they had when made. A task finished later doesn't turn earlier days green.
+* Cutting a `node` never warns. Pasting it back into the `board map` keeps its data; otherwise its `live item` is dropped.
 * Deleting a `node` that has a `live item`: the `assistant` warns first. If confirmed, the `live item` is removed. `records` keep their text, `goto` is disabled for them.
 
 ## Colors and icons
 
 The `assistant` sets the `node` appearance when its `status` changes, replacing manual coloring.
-Coloring a `node` by hand does not change its `status`. Parent `nodes` never change automatically.
+Coloring a `node` by hand does not change its `status`. Loading the map reapplies the `status` appearance. Parent `nodes` never change automatically.
 Colors are taken from [current-workflow.png](current-workflow.png).
 
 | `status` | Normal | Urgent |
@@ -362,7 +366,7 @@ Constraints for the technical specifications.
 
 # Derived specifications
 
-To be elaborated from this file through Q&A with Igor. **None of them is written yet.**
+Elaborated from this file through Q&A with Igor.
 
 * `overview.md` - index and source-of-truth policy
 * `gui.md` - screen layout and components

@@ -1,0 +1,46 @@
+---
+description: Integration points of the ijm-daily-assistant with Freeplane; there are no external integrations.
+last_updated: 2026-11-27 11:51:44
+status: Q&A complete
+---
+
+> Derived from [mission.md](mission.md), which defines the terms used here. On conflict, `mission.md` wins; conflicts are never resolved silently.
+
+# Scope
+
+* No external integrations and no placeholders for them. Jira logging is designed when its time comes, on top of the time log.
+* No public API for scripts or other plugins.
+
+# User-facing integration
+
+* Side panel tab, see [gui.md](gui.md#tab).
+* Every `action` is a registered Freeplane action, so hotkeys can be assigned.
+* A "Daily assistant" submenu under Tools: add board, `new day`, work and board `actions`.
+* Entries in the `node` context menu.
+* All texts are translation keys, see [tech-requirements.md](tech-requirements.md#language).
+
+# Freeplane integration points
+
+| Need | Freeplane mechanism |
+|---|---|
+| tab | `UITools.getFreeplaneTabbedPanel()` |
+| load and store board data | map reader and writer extension on the root node |
+| follow rename, move, icon and color changes | `INodeChangeListener`, `IMapChangeListener` |
+| node deletion | `IMapChangeListener.onPreNodeDelete` / `onNodeDeleted` |
+| map opened and removed | `IMapLifeCycleListener` |
+| current map | map selection listener |
+| undo | the mode controller's undoable actors |
+
+# Required core changes
+
+Both are generic and carry no `assistant` concepts.
+
+1. **Delete confirmation hook.** `onPreNodeDelete` can't cancel a deletion. `DeleteAction` needs an extension point that can ask for confirmation or abort. Cut uses another path and is not affected.
+2. **Before-close hook.** An `active` item must be stopped before the save prompt on map close and application quit. The existing listeners (`IMapLifeCycleListener.onRemove`, `ApplicationLifecycleListener.onApplicationStopped`) run too late.
+
+Deletions not made through `DeleteAction` (for example by scripts) remove the `live item` without a warning.
+
+# Cut and paste
+
+Data of a cut `node` is hidden, not deleted, so a later paste restores it. Deleting removes the `live item` at once.
+Entries of still missing `nodes` are dropped when the map is next loaded.
