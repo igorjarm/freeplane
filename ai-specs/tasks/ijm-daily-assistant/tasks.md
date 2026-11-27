@@ -1,6 +1,6 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-27 15:57:49
+last_updated: 2026-11-27 17:04:50
 status: M7 approved
 ---
 
@@ -124,6 +124,10 @@ Open points:
 
 ## M9 - Followup improvements
 
+Independent improvements, each with its own reading list and open points. The open points of an improvement are resolved before it is started.
+
+### M9.1 - Move the board left of the map
+
 Read first: [gui.md](gui.md), [interface.md](interface.md), [mission.md](mission.md#where-the-assistant-lives)
 
 - [ ] move the board to the left of the map
@@ -133,3 +137,43 @@ Open points:
 * Question: how to move the board? It is a tab in Freeplane's side panel, which Freeplane places on the right; no setting for it was found. Either way it changes the spec and needs core changes.
     * Option 1: move the whole side panel left. Smaller change, but the Format and other tabs move too.
     * Option 2 (recommended): give the board its own panel left of the map, the other tabs stay right. Larger change, as it is no longer a side panel tab; how it fits with the outline view and the icon toolbar on that side has to be checked.
+
+### M9.2 - Active item in the `work` title
+
+Read first: [gui.md](gui.md), [mission.md](mission.md#alerts)
+
+- [ ] the title bar of the `work` subpane also shows the title of the `active` item
+
+Open points:
+
+* Question: what does the title look like, for example `Work - Topic 1 / Epic 1 / Task 1`, and what shows when nothing is `active`?
+* Question: how does it combine with the `paused` alert, which alternates the title between `Work` and `Work - PAUSED, RESUME WORK`?
+* Question: how is a long title shortened? Proposal: from the left with a tooltip, as for `work items`.
+
+### M9.3 - Start from the `node` context menu without a `live item`
+
+Read first: [actions.md](actions.md), [data-model.md](data-model.md), [mission.md](mission.md#actions)
+
+- [ ] `start` in the `node` context menu works on a `node` without a `live item`
+
+Open points:
+
+* Conflict: [mission.md](mission.md#work-actions) offers `start` only from `backlog`, `pending`, `urgent` and the `bottom list`, and [actions.md](actions.md#availability) only for a `live item`. Both change.
+* Question: on which `nodes` is it offered? `create` takes any `status` and sets `TODO`, while `start` refuses `blocked` and `TBD` items. Is a `node` without a `live item` that is `blocked`, `TBD`, `DONE`, `irrelevant` or `information` startable?
+* Question: only in the `node` context menu, or also by shortcut, Tools submenu and toolbar `start` on a selected map `node`?
+* Assumption to confirm: the new item goes straight to the top of the `bottom list`, an urgent `node` also shows in `urgent`, and all of it is one undo step.
+
+### M9.4 - Create from multiple selected `nodes`
+
+Read first: [actions.md](actions.md), [data-model.md](data-model.md), [gui.md](gui.md#drag-and-drop), [mission.md](mission.md#board-actions)
+
+- [ ] `create` in the `node` context menu creates a `work item` for every selected `node`
+
+Open points:
+
+* Conflict: [actions.md](actions.md#general-rules) says every `action` handles exactly one `node` or `work item`, with no multi-selection, and [mission.md](mission.md#board-actions) describes `create` for one `node`. Both change.
+* Question: only the `node` context menu, or also Tools submenu, shortcuts, toolbar and drag and drop?
+* Question: in which order are the items placed? Proposal: top to bottom as in the map.
+* Question: what happens with selected `nodes` that already have a `live item`? Proposal: they are skipped without a message; if all have one, the first is selected.
+* Question: what do the other `actions` in the `node` context menu do with several `nodes` selected?
+* Assumption to confirm: one undo step for all created items, and all three targets (`backlog`, `pending`, `urgent`).
