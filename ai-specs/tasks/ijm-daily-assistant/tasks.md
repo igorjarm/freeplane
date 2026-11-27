@@ -1,6 +1,6 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-27 12:45:39
+last_updated: 2026-11-27 12:48:23
 status: M2 approved
 ---
 
@@ -24,6 +24,8 @@ status: M2 approved
 * Commit per small step, when Igor has allowed committing.
 * After Igor approves a milestone, commit its changes without asking again. The message has a one-line summary and a description of what was done, written to aid someone doing a code review.
 * Every milestone includes: a successful build, unit tests for its logic, and spec updates.
+* Always record open points (unanswered questions, assumptions to confirm, work or constraints deferred) in the most appropriate location, so a new session finds them: those that block or concern a milestone under that milestone here, others in the spec they belong to.
+* Before starting a milestone, put its open points to Igor and resolve them. Once resolved, update the affected specs and remove the point.
 
 # Milestones
 
@@ -60,6 +62,10 @@ Read first: [actions.md](actions.md), [data-model.md](data-model.md)
 - [ ] time recording
 - [ ] alert conditions
 
+Open points:
+
+* Question: what happens when a finished, started urgent item is unmarked? It is only in `urgent`, so it would be left without a place, which the model refuses. Suggestion: remove its `live item`.
+
 ## M4 - Freeplane integration
 
 Read first: [interface.md](interface.md), [actions.md](actions.md), [data-model.md](data-model.md), [gui.md](gui.md), [current-workflow.png](current-workflow.png)
@@ -71,6 +77,10 @@ Read first: [interface.md](interface.md), [actions.md](actions.md), [data-model.
 - [ ] core hook: before close
 - [ ] registered actions, Tools submenu, `node` context menu, `new day` and `pause` dialogs, reminder
 
+Open points:
+
+* Constraint: "Add board" must not add a second board to a map whose board can't be read, see [data-model.md](data-model.md#storage).
+
 Visible result: all actions work from menus and hotkeys, shown by node appearance.
 
 ## M5 - Board display
@@ -81,6 +91,11 @@ Read first: [gui.md](gui.md), [data-model.md](data-model.md), [current-workflow.
 - [ ] `work` sections, `urgent`, `history` tree
 - [ ] item appearance, `active` border, top list overlay
 - [ ] view state
+
+Open points:
+
+* Question: does a `history` year or month that starts after the first opening appear expanded or collapsed? The model currently leaves it collapsed.
+* Assumption to confirm: the `history` subpane itself starts expanded.
 
 ## M6 - Board interaction
 
