@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-27 14:37:38
-status: M5 approved
+last_updated: 2026-11-27 15:30:17
+status: M6 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -94,10 +94,10 @@ Read first: [gui.md](gui.md), [data-model.md](data-model.md), [current-workflow.
 
 Read first: [gui.md](gui.md), [actions.md](actions.md), [interface.md](interface.md), all mocks in [gui/](gui/)
 
-- [ ] selection, double click `goto`, context menus
-- [ ] `create` on a `node` that has a `live item` selects it
-- [ ] toolbar
-- [ ] drag and drop, including from the map
+- [x] selection, double click `goto`, context menus
+- [x] `create` on a `node` that has a `live item` selects it
+- [x] toolbar
+- [x] drag and drop, including from the map
 
 ## M7 - Alerts
 

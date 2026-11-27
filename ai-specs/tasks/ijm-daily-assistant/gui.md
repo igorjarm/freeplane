@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant tab.
-last_updated: 2026-11-27 14:22:25
+last_updated: 2026-11-27 15:24:10
 status: Q&A complete
 ---
 
@@ -25,13 +25,14 @@ A small icon toolbar like the one in the notes panel, with tooltips:
 
 | Button | Acts on |
 |---|---|
+| `start` | selection |
 | `pause` / `resume` (one toggle) | `active` item |
 | `stop` | `active` item |
 | `finish`, `goto` | selection, otherwise `active` item |
 | `new day` | board |
 | `create` in `backlog`, `pending`, `urgent` | selected map `node` |
 
-Buttons are disabled when the `action` is unavailable, see [actions.md](actions.md#availability). There is no `start` button.
+Buttons are disabled when the `action` is unavailable, see [actions.md](actions.md#availability).
 
 ## Empty states
 
@@ -50,7 +51,10 @@ No alerts in any of these cases.
 * Title is the `node` path without the map root, shortened from the left; tooltip shows the full path.
 * The `active` item has a red border.
 * Click selects. Double click is `goto`. Nothing is started by clicking.
-* Right click opens the context menu with the available `actions`.
+* Right click selects the item and opens the context menu with the available `actions`. `create` is left out of it.
+* At most one item is selected. A click in the map clears the selection, and a selection counts only while the tab is visible.
+* A selected item that moves to another place stays selected.
+* When `create` finds an existing item, its section is expanded, and the item is scrolled to and selected.
 
 ## Top list
 
@@ -77,6 +81,8 @@ The tree scrolls to the bottom when a board is opened and when `history` changes
 | map `node` | `urgent` | `create` with target `urgent` |
 
 * If the dragged `node` already has a `live item`, it is selected and nothing changes.
+* A drop on the title bar of a section adds the item at the end, also when it is collapsed. A collapsed section stays collapsed.
+* A line shows where the item will be inserted.
 * All other drops are rejected. Dragging never starts an item.
 
 # Dialogs

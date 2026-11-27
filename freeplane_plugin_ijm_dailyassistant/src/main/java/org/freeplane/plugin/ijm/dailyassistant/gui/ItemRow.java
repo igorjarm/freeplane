@@ -26,6 +26,7 @@ class ItemRow extends JComponent {
 	private transient ItemView item;
 	private transient List<Icon> icons = new ArrayList<>();
 	private boolean grayedOut;
+	private boolean selected;
 
 	ItemRow() {
 		setFont(UIManager.getFont("Label.font"));
@@ -49,6 +50,11 @@ class ItemRow extends JComponent {
 		setToolTipText(shown.title());
 		setBorder(shown.isActive() ? BorderFactory.createLineBorder(Color.RED, ACTIVE_BORDER)
 				: BorderFactory.createEmptyBorder(ACTIVE_BORDER, ACTIVE_BORDER, ACTIVE_BORDER, ACTIVE_BORDER));
+	}
+
+	void setSelected(boolean newSelected) {
+		selected = newSelected;
+		repaint();
 	}
 
 	int fullWidth() {
@@ -89,6 +95,16 @@ class ItemRow extends JComponent {
 			g.setColor(OVERLAY);
 			g.fillRect(0, 0, width, getHeight());
 		}
+		if (selected)
+			paintSelection(g, width);
+	}
+
+	private void paintSelection(Graphics g, int width) {
+		Color color = UIManager.getColor("List.selectionBackground");
+		g.setColor(color == null ? Color.BLUE : color);
+		int inset = item.isActive() ? ACTIVE_BORDER : 0;
+		for (int line = inset; line < inset + ACTIVE_BORDER; line++)
+			g.drawRect(line, line, width - 1 - 2 * line, getHeight() - 1 - 2 * line);
 	}
 
 	int paintedWidth() {

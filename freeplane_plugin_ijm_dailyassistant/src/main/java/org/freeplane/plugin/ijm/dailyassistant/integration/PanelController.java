@@ -1,0 +1,136 @@
+package org.freeplane.plugin.ijm.dailyassistant.integration;
+
+import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.Transferable;
+import java.awt.datatransfer.UnsupportedFlavorException;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
+import javax.swing.SwingUtilities;
+
+import org.freeplane.core.util.TextUtils;
+import org.freeplane.features.map.NodeModel;
+import org.freeplane.features.map.clipboard.MindMapNodesSelection;
+import org.freeplane.plugin.ijm.dailyassistant.action.Command;
+import org.freeplane.plugin.ijm.dailyassistant.gui.ItemDrag;
+import org.freeplane.plugin.ijm.dailyassistant.gui.PanelListener;
+import org.freeplane.plugin.ijm.dailyassistant.gui.ToolButton;
+import org.freeplane.plugin.ijm.dailyassistant.model.Place;
+import org.freeplane.plugin.ijm.dailyassistant.view.Area;
+import org.freeplane.plugin.ijm.dailyassistant.view.DropRules;
+import org.freeplane.plugin.ijm.dailyassistant.view.ItemRef;
+
+final class PanelController implements PanelListener {
+	private final Assistant assistant;
+
+	PanelController(Assistant assistant) {
+		this.assistant = assistant;
+	}
+
+	@Override
+	public void addBoard() {
+		assistant.addBoardIfPossible();
+	}
+
+	@Override
+	public void selectionChanged() {
+		assistant.refreshActions();
+	}
+
+	@Override
+	public void goTo(ItemRef item) {
+		if (assistant.nodeExists(item.nodeId()))
+			assistant.run(Command.GOTO, item.nodeId());
+	}
+
+	@Override
+	public JPopupMenu menuFor(ItemRef item) {
+		JPopupMenu menu = new JPopupMenu();
+		for (Command command : assistant.commandsFor(item)) {
+			JMenuItem entry = new JMenuItem(
+					TextUtils.getText("IjmDailyAssistant.node." + command.name().toLowerCase(Locale.ROOT) + ".text"));
+			entry.addActionListener(event -> assistant.run(command, item.nodeId()));
+			menu.add(entry);
+		}
+		return menu;
+	}
+
+	@Override
+	public boolean canDrop(Transferable dropped, Area target) {
+		return effectOf(dropped, target) != DropRules.Effect.REJECT;
+	}
+
+	@Override
+	public void drop(Transferable dropped, Area target, int shownIndex) {
+		DropRules.Effect effect = effectOf(dropped, target);
+		Optional<String> nodeId = draggedItem(dropped).map(ItemRef::nodeId);
+		if (!nodeId.isPresent())
+			nodeId = draggedNode(dropped).map(NodeModel::createID);
+		if (effect == DropRules.Effect.REJECT || !nodeId.isPresent())
+			return;
+		String id = nodeId.get();
+		SwingUtilities.invokeLater(() -> perform(effect, id, target, shownIndex));
+	}
+
+	@Override
+	public void use(ToolButton button) {
+		assistant.use(button);
+	}
+
+	private void perform(DropRules.Effect effect, String nodeId, Area target, int shownIndex) {
+		if (effect == DropRules.Effect.SELECT)
+			assistant.reveal(nodeId);
+		else if (target == Area.URGENT)
+			assistant.run(Command.CREATE_URGENT, nodeId);
+		else {
+			Place place = target == Area.PENDING ? Place.PENDING : Place.BACKLOG;
+			List<String> list = assistant.board().liveItems().in(place);
+			List<String> shown = new ArrayList<>(list);
+			shown.removeIf(id -> !assistant.nodeExists(id));
+			int index = DropRules.insertionIndex(list, shown, shownIndex, nodeId);
+			if (effect == DropRules.Effect.CREATE)
+				assistant.create(nodeId, place, index);
+			else
+				assistant.move(nodeId, place, index);
+		}
+	}
+
+	private DropRules.Effect effectOf(Transferable dropped, Area target) {
+		Optional<ItemRef> item = draggedItem(dropped);
+		if (item.isPresent())
+			return DropRules.forItem(item.get().area(), target, assistant.canMove(item.get().nodeId()));
+		return draggedNode(dropped)
+				.map(node -> DropRules.forNode(target, assistant.hasLiveItem(node.getID())))
+				.orElse(DropRules.Effect.REJECT);
+	}
+
+	private static Optional<ItemRef> draggedItem(Transferable dropped) {
+		return data(dropped, ItemDrag.FLAVOR).map(ItemRef.class::cast);
+	}
+
+	private Optional<NodeModel> draggedNode(Transferable dropped) {
+		Optional<Object> nodes = data(dropped, MindMapNodesSelection.mindMapNodeObjectsFlavor);
+		if (!nodes.isPresent())
+			nodes = data(dropped, MindMapNodesSelection.mindMapNodeSingleObjectsFlavor);
+		return nodes.map(Collection.class::cast)
+				.filter(collection -> collection.size() == 1)
+				.map(collection -> (NodeModel) collection.iterator().next())
+				.filter(assistant::isEditableBoardNode);
+	}
+
+	private static Optional<Object> data(Transferable dropped, DataFlavor flavor) {
+		if (!dropped.isDataFlavorSupported(flavor))
+			return Optional.empty();
+		try {
+			return Optional.ofNullable(dropped.getTransferData(flavor));
+		}
+		catch (UnsupportedFlavorException | IOException e) {
+			return Optional.empty();
+		}
+	}
+}

@@ -1,6 +1,10 @@
 package org.freeplane.plugin.ijm.dailyassistant.integration;
 
+import java.awt.AWTEvent;
+import java.awt.Component;
 import java.awt.GraphicsEnvironment;
+import java.awt.Toolkit;
+import java.awt.event.MouseEvent;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -8,7 +12,10 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import javax.swing.SwingUtilities;
 
@@ -29,6 +36,8 @@ import org.freeplane.features.map.NodeMoveEvent;
 import org.freeplane.features.map.mindmapmode.NodeDeletionInterceptor;
 import org.freeplane.features.mode.Controller;
 import org.freeplane.features.mode.ModeController;
+import org.freeplane.plugin.ijm.dailyassistant.action.Availability;
+import org.freeplane.plugin.ijm.dailyassistant.action.BoardAction;
 import org.freeplane.plugin.ijm.dailyassistant.action.Command;
 import org.freeplane.plugin.ijm.dailyassistant.action.Commands;
 import org.freeplane.plugin.ijm.dailyassistant.action.NewDay;
@@ -36,10 +45,14 @@ import org.freeplane.plugin.ijm.dailyassistant.action.NodeRemoval;
 import org.freeplane.plugin.ijm.dailyassistant.action.RecordFactory;
 import org.freeplane.plugin.ijm.dailyassistant.action.WorkActions;
 import org.freeplane.plugin.ijm.dailyassistant.gui.AssistantPanel;
+import org.freeplane.plugin.ijm.dailyassistant.gui.ToolButton;
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.BoardSnapshot;
+import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 import org.freeplane.plugin.ijm.dailyassistant.persistence.BoardExtension;
 import org.freeplane.plugin.ijm.dailyassistant.view.BoardView;
+import org.freeplane.plugin.ijm.dailyassistant.view.ItemRef;
+import org.freeplane.plugin.ijm.dailyassistant.view.Selection;
 
 public final class Assistant {
 	private static final String KEY_PREFIX = "IjmDailyAssistant.";
@@ -83,10 +96,8 @@ public final class Assistant {
 	}
 
 	private void installPanel() {
-		panel = new AssistantPanel(() -> {
-			if (canAddBoard())
-				addBoard();
-		});
+		panel = new AssistantPanel(new PanelController(this));
+		Toolkit.getDefaultToolkit().addAWTEventListener(this::forgetSelectionOnMapClick, AWTEvent.MOUSE_EVENT_MASK);
 		UITools.getFreeplaneTabbedPanel().addTab("",
 				ResourceController.getResourceController()
 						.getIcon("/images/panelTabs/ijmDailyAssistantTab.svg?useAccentColor=true"),
@@ -150,8 +161,154 @@ public final class Assistant {
 		return command.name().toLowerCase(Locale.ROOT);
 	}
 
-	private void refreshActions() {
+	void refreshActions() {
 		actions.forEach(AssistantAction::refresh);
+		refreshTools();
+	}
+
+	void addBoardIfPossible() {
+		if (canAddBoard())
+			addBoard();
+	}
+
+	Board board() {
+		return boardMaps.board().get();
+	}
+
+	boolean nodeExists(String nodeId) {
+		return boardMaps.boardMap().filter(map -> map.getNodeForID(nodeId) != null).isPresent();
+	}
+
+	boolean hasLiveItem(String nodeId) {
+		return nodeId != null
+				&& boardMaps.board().filter(board -> board.liveItems().find(nodeId).isPresent()).isPresent();
+	}
+
+	boolean canMove(String nodeId) {
+		return editableBoardMap().isPresent() && new Availability(board()).isAvailable(BoardAction.MOVE, nodeId);
+	}
+
+	boolean isEditableBoardNode(NodeModel node) {
+		return editableBoardMap().filter(map -> map == node.getMap()).isPresent();
+	}
+
+	List<Command> commandsFor(ItemRef item) {
+		List<Command> available = new ArrayList<>();
+		if (!item.isRecord() && editableBoardMap().isPresent()) {
+			Commands commands = commands();
+			for (Command command : Command.values())
+				if (command != Command.GOTO && !command.name().startsWith("CREATE")
+						&& commands.isAvailable(command, item.nodeId()))
+					available.add(command);
+		}
+		if (nodeExists(item.nodeId()))
+			available.add(Command.GOTO);
+		return available;
+	}
+
+	void reveal(String nodeId) {
+		if (panel == null)
+			return;
+		MapModel map = boardMaps.boardMap().get();
+		Selection.liveItem(BoardView.of(board(), id -> looks.itemOf(map, id)), nodeId).ifPresent(item -> {
+			refreshPanel();
+			panel.reveal(item);
+		});
+	}
+
+	void move(String nodeId, Place place, int index) {
+		if (board().liveItems().placeOf(nodeId).filter(place::equals).isPresent()
+				&& board().liveItems().in(place).indexOf(nodeId) == index)
+			return;
+		change(nodeId, commands -> commands.isAvailable(Command.MOVE_TO_PENDING, nodeId),
+				commands -> commands.move(nodeId, place, withinList(index, nodeId, place)));
+	}
+
+	void create(String nodeId, Place place, int index) {
+		change(nodeId, commands -> !commands.changesNothing(Command.CREATE_PENDING, nodeId),
+				commands -> commands.create(nodeId, place, withinList(index, nodeId, place)));
+	}
+
+	private int withinList(int index, String nodeId, Place place) {
+		long others = board().liveItems().in(place).stream().filter(id -> !id.equals(nodeId)).count();
+		return (int) Math.min(index, others);
+	}
+
+	void use(ToolButton button) {
+		if (!enabledTools().contains(button))
+			return;
+		switch (button) {
+		case START:
+			run(Command.START, selectedItem().get().nodeId());
+			break;
+		case PAUSE_RESUME:
+			run(board().liveItems().isPaused() ? Command.RESUME : Command.PAUSE, activeNodeId().get());
+			break;
+		case STOP:
+			run(Command.STOP, activeNodeId().get());
+			break;
+		case FINISH:
+			runForActive(Command.FINISH);
+			break;
+		case GOTO:
+			runForActive(Command.GOTO);
+			break;
+		case NEW_DAY:
+			startNewDay();
+			break;
+		case CREATE_PENDING:
+			runForSelectedNode(Command.CREATE_PENDING);
+			break;
+		case CREATE_BACKLOG:
+			runForSelectedNode(Command.CREATE_BACKLOG);
+			break;
+		case CREATE_URGENT:
+			runForSelectedNode(Command.CREATE_URGENT);
+			break;
+		default:
+			throw new IllegalArgumentException("unknown button " + button);
+		}
+	}
+
+	private Set<ToolButton> enabledTools() {
+		Set<ToolButton> enabled = EnumSet.noneOf(ToolButton.class);
+		if (!editableBoardMap().isPresent())
+			return enabled;
+		enabled.add(ToolButton.NEW_DAY);
+		if (selectedItem().filter(item -> isAvailableForItem(Command.START, item)).isPresent())
+			enabled.add(ToolButton.START);
+		if (activeNodeId().isPresent()) {
+			enabled.add(ToolButton.PAUSE_RESUME);
+			enabled.add(ToolButton.STOP);
+		}
+		if (isAvailableForActive(Command.FINISH))
+			enabled.add(ToolButton.FINISH);
+		if (isAvailableForActive(Command.GOTO))
+			enabled.add(ToolButton.GOTO);
+		if (selectedBoardNode().isPresent()) {
+			enabled.add(ToolButton.CREATE_PENDING);
+			enabled.add(ToolButton.CREATE_BACKLOG);
+			enabled.add(ToolButton.CREATE_URGENT);
+		}
+		return enabled;
+	}
+
+	private void refreshTools() {
+		if (panel != null)
+			panel.showTools(enabledTools(),
+					boardMaps.board().filter(board -> board.liveItems().isPaused()).isPresent());
+	}
+
+	private void forgetSelectionOnMapClick(AWTEvent event) {
+		if (event.getID() != MouseEvent.MOUSE_PRESSED || !(event.getSource() instanceof Component))
+			return;
+		Component map = modeController.getController().getMapViewManager().getMapViewComponent();
+		if (map != null && SwingUtilities.isDescendingFrom((Component) event.getSource(), map))
+			panel.clearSelection();
+	}
+
+	private Optional<ItemRef> selectedItem() {
+		return panel == null ? Optional.empty() : panel.selectedItem();
 	}
 
 	private boolean canAddBoard() {
@@ -193,47 +350,81 @@ public final class Assistant {
 	}
 
 	private boolean isAvailableForSelection(Command command) {
+		if (command == Command.START && selectedItem().isPresent())
+			return isAvailableForItem(command, selectedItem().get());
 		Optional<NodeModel> node = selectedBoardNode();
 		return node.isPresent() && commands().isAvailable(command, idOf(node.get()));
 	}
 
 	private void runForSelection(Command command) {
+		if (command == Command.START && selectedItem().isPresent())
+			run(command, selectedItem().get().nodeId());
+		else
+			runForSelectedNode(command);
+	}
+
+	private void runForSelectedNode(Command command) {
 		selectedBoardNode().ifPresent(node -> run(command, node.createID()));
 	}
 
 	private boolean isAvailableForActive(Command command) {
+		Optional<ItemRef> item = selectedItem();
+		if (item.isPresent())
+			return isAvailableForItem(command, item.get());
 		Optional<String> activeNodeId = activeNodeId();
 		if (!activeNodeId.isPresent())
 			return false;
 		if (command == Command.GOTO)
-			return boardMaps.boardMap().get().getNodeForID(activeNodeId.get()) != null;
+			return nodeExists(activeNodeId.get());
 		return editableBoardMap().isPresent() && commands().isAvailable(command, activeNodeId.get());
 	}
 
-	private void runForActive(Command command) {
-		activeNodeId().ifPresent(nodeId -> run(command, nodeId));
+	private boolean isAvailableForItem(Command command, ItemRef item) {
+		if (command == Command.GOTO)
+			return nodeExists(item.nodeId());
+		return !item.isRecord() && editableBoardMap().isPresent() && commands().isAvailable(command, item.nodeId());
 	}
 
-	private void run(Command command, String nodeId) {
+	private void runForActive(Command command) {
+		Optional<String> target = selectedItem().map(ItemRef::nodeId);
+		if (!target.isPresent())
+			target = activeNodeId();
+		target.ifPresent(nodeId -> run(command, nodeId));
+	}
+
+	void run(Command command, String nodeId) {
 		if (command == Command.GOTO) {
 			goTo(nodeId);
 			return;
 		}
-		MapModel map = editableBoardMap().get();
-		Board board = boardMaps.board().get();
-		remindOfNewDay(map, board);
-		Commands commands = commands();
-		if (!commands.isAvailable(command, nodeId) || commands.changesNothing(command, nodeId))
+		if (command != Command.PAUSE) {
+			change(nodeId, commands -> {
+				if (commands.changesNothing(command, nodeId)) {
+					reveal(nodeId);
+					return false;
+				}
+				return commands.isAvailable(command, nodeId);
+			}, commands -> commands.execute(command, nodeId));
 			return;
-		Runnable change;
-		if (command == Command.PAUSE) {
-			Optional<Dialogs.Pause> pause = dialogs.askPause();
-			if (!pause.isPresent())
-				return;
-			change = () -> commands.pause(nodeId, pause.get().reason, pause.get().note);
 		}
-		else
-			change = () -> commands.execute(command, nodeId);
+		MapModel map = editableBoardMap().get();
+		remindOfNewDay(map, board());
+		if (!commands().isAvailable(command, nodeId))
+			return;
+		dialogs.askPause().ifPresent(pause -> perform(map, nodeId,
+				() -> commands().pause(nodeId, pause.reason, pause.note)));
+	}
+
+	private void change(String nodeId, Predicate<Commands> possible, Consumer<Commands> change) {
+		MapModel map = editableBoardMap().get();
+		remindOfNewDay(map, board());
+		Commands commands = commands();
+		if (possible.test(commands))
+			perform(map, nodeId, () -> change.accept(commands));
+	}
+
+	private void perform(MapModel map, String nodeId, Runnable change) {
+		Board board = board();
 		transaction.perform(map, board, () -> {
 			change.run();
 			looks.apply(map, board, nodeId);
