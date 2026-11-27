@@ -1,6 +1,6 @@
 ---
 description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
-last_updated: 2026-11-27 12:25:50
+last_updated: 2026-11-27 12:38:42
 status: Q&A complete
 ---
 
@@ -12,6 +12,21 @@ status: Q&A complete
 * All data is keyed by node ID. Nothing is stored on the individual `nodes` except their appearance.
 * The data carries a format version.
 * A save by a Freeplane without the `assistant` keeps it unchanged (see [tech-requirements.md](tech-requirements.md#compatibility)).
+* Data that can't be read (another format version or damaged) is kept unchanged in the file and offers no `board`.
+
+## XML layout, format version 1
+
+On the root node: `<hook NAME="plugins/ijm_dailyassistant/Board">` with the single child `<ijm_daily_assistant_board format_version="1">`.
+That child name must stay unique, because Freeplane's own readers would otherwise claim it.
+
+| Where | Content |
+|---|---|
+| board attributes | `last_action_date`, `active` (node ID), `paused` |
+| `node_entries` | `node_entry`: `node_id`, `status`, `status_before_block`, `urgent_since` |
+| `backlog`, `pending`, `bottom_list`, `without_place` | `live_item` in order: `node_id`, `started`, `created_as_urgent` |
+| `top_list`, `history/day[date]` | `record`: `node_id`, `title`, `status`, `urgent`, `background_color`, `text_color`, child `icon[name]` |
+| `time_log` | `work` and `pause`: `node_id`, `start`, `end`; `pause` also `reason`, `note` |
+| `view_state` | `collapsed_section`, `expanded_year`, `expanded_month`, `expanded_date`, each with `value` |
 
 # Entities
 

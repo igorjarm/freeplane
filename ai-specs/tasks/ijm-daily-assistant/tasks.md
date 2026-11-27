@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-27 12:29:06
-status: M1 approved
+last_updated: 2026-11-27 12:45:39
+status: M2 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -46,9 +46,9 @@ Read first: [data-model.md](data-model.md), [actions.md](actions.md)
 
 Read first: [data-model.md](data-model.md), [interface.md](interface.md)
 
-- [ ] read and write the root node extension with format version
-- [ ] automated round trip with and without the plugin's reader
-- [ ] maps without a board stay unmodified
+- [x] read and write the root node extension with format version
+- [x] automated round trip with and without the plugin's reader
+- [x] maps without a board stay unmodified
 
 ## M3 - Action logic
 
