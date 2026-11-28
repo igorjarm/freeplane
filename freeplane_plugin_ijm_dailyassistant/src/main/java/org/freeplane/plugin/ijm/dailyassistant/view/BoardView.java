@@ -42,6 +42,10 @@ public final class BoardView {
 		return bottomList;
 	}
 
+	public Optional<String> activeTitle() {
+		return bottomList.stream().filter(ItemView::isActive).map(ItemView::title).findFirst();
+	}
+
 	public List<ItemView> pending() {
 		return pending;
 	}

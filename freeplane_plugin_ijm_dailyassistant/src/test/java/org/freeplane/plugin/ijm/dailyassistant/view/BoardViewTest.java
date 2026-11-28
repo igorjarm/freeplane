@@ -45,6 +45,18 @@ public class BoardViewTest {
 	}
 
 	@Test
+	public void namesTheActiveItemOnlyWhileOneIsShown() {
+		board.liveItems().add(new LiveItem("a", false, false), Place.PENDING, 0);
+		board.liveItems().add(new LiveItem("cut", false, false), Place.PENDING, 1);
+
+		assertThat(BoardView.of(board, BoardViewTest::node).activeTitle()).isEmpty();
+		board.liveItems().activate("a");
+		assertThat(BoardView.of(board, BoardViewTest::node).activeTitle()).contains("title a");
+		board.liveItems().activate("cut");
+		assertThat(BoardView.of(board, BoardViewTest::node).activeTitle()).isEmpty();
+	}
+
+	@Test
 	public void groupsHistoryByYearAndMonthOldestFirst() {
 		board.records().addToHistory(LocalDate.of(2027, 1, 4), record("a"));
 		board.records().addToHistory(LocalDate.of(2026, 12, 30), record("a"));

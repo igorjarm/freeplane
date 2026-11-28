@@ -4,17 +4,24 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Insets;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 
+import org.freeplane.plugin.ijm.dailyassistant.view.HeaderTitle;
+
 class CollapsibleHeader extends JLabel {
 	private static final long serialVersionUID = 1L;
 
 	private final String title;
 	private String alertTitle;
+	private String detail;
 	private boolean collapsed;
 
 	CollapsibleHeader(String title, Consumer<Boolean> onToggle) {
@@ -29,6 +36,12 @@ class CollapsibleHeader extends JLabel {
 			public void mousePressed(MouseEvent e) {
 				setCollapsed(!collapsed);
 				onToggle.accept(collapsed);
+			}
+		});
+		addComponentListener(new ComponentAdapter() {
+			@Override
+			public void componentResized(ComponentEvent e) {
+				showText();
 			}
 		});
 		setCollapsed(false);
@@ -49,8 +62,21 @@ class CollapsibleHeader extends JLabel {
 		showText();
 	}
 
+	void showDetail(String newDetail) {
+		detail = newDetail;
+		setToolTipText(newDetail == null || newDetail.isEmpty() ? null : newDetail);
+		showText();
+	}
+
 	private void showText() {
-		setText((collapsed ? "\u25b8 " : "\u25be ") + (alertTitle == null ? title : alertTitle));
+		String marker = collapsed ? "\u25b8 " : "\u25be ";
+		if (alertTitle != null) {
+			setText(marker + alertTitle);
+			return;
+		}
+		FontMetrics metrics = getFontMetrics(getFont());
+		Insets insets = getInsets();
+		setText(HeaderTitle.of(marker + title, detail, getWidth() - insets.left - insets.right, metrics::stringWidth));
 	}
 
 	@Override
