@@ -24,6 +24,8 @@ public final class WorkActions {
 		begin(BoardAction.START, nodeId);
 		if (board.liveItems().activeNodeId().isPresent())
 			sessions.endActive();
+		if (!board.liveItems().find(nodeId).isPresent())
+			board.liveItems().add(new LiveItem(nodeId, false, false), Place.BOTTOM_LIST, 0);
 		setStatus(nodeId, Status.IN_PROGRESS);
 		sessions.begin(nodeId);
 	}

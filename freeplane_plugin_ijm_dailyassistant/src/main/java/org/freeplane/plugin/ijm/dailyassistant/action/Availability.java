@@ -24,7 +24,7 @@ public final class Availability {
 		boolean unfinished = status != Status.DONE && status != Status.IRRELEVANT;
 		switch (action) {
 		case START:
-			return item.isPresent() && !active && unfinished && status != Status.BLOCKED && status != Status.TBD;
+			return !item.isPresent() || !active && unfinished && status != Status.BLOCKED && status != Status.TBD;
 		case PAUSE:
 			return active && !board.liveItems().isPaused();
 		case RESUME:

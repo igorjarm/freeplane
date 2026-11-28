@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-11-28 13:53:03
+last_updated: 2026-11-28 15:00:19
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -32,7 +32,7 @@ The following terms MUST be used throughout the specifications and always mean t
 
 | `status` | Meaning |
 |---|---|
-| `information` | just useful information; while `information`, such a node has no `work item`. `create` turns it into `TODO` |
+| `information` | just useful information; while `information`, such a node has no `work item`. `create` turns it into `TODO`, `start` into `in progress` |
 | `TBD` | to be determined, possible candidate for `TODO`, has to be looked at and decided |
 | `TODO` | work waiting for the user's execution |
 | `in progress` | work that has been started and is not finished. Several `work items` can be `in progress`, only one can be `active` |
@@ -111,7 +111,7 @@ Concepts currently missing in freeplane:
 
 | Action | Effect | Resulting `status` |
 |---|---|---|
-| `start` | The `work item` becomes `active` and the first entry of the `bottom list`. A previously `active` item stops being `active`, gets a `record` in the `top list` and stays in the `bottom list` right below. Available from `backlog`, `pending`, `urgent` and the `bottom list`. Not available for `blocked` or `TBD` items. | `in progress` |
+| `start` | The `work item` becomes `active` and the first entry of the `bottom list`. A previously `active` item stops being `active`, gets a `record` in the `top list` and stays in the `bottom list` right below. Available from `backlog`, `pending`, `urgent` and the `bottom list`, not for `blocked` or `TBD` items. Also available on a `node` without a `live item`, whatever its `status`: the new item goes straight to the top of the `bottom list`. | `in progress` |
 | `pause` | The `active` item stays `active` and is marked `paused`. The user picks a reason (lunch, call, interruption, private, other), with optional free text. | `in progress` |
 | `resume` | Removes `paused`; work on the same item continues. | `in progress` |
 | `stop` | The user puts the item down to continue later. Nothing is `active`. The item gets a `record` and stays in the `bottom list`. | `in progress` |

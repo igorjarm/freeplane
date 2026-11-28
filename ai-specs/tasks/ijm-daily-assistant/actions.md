@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-11-28 11:30:43
+last_updated: 2026-11-28 15:00:19
 status: Q&A complete
 ---
 
@@ -38,7 +38,7 @@ The context menu offers `move` as "Move to pending" and "Move to backlog". Both,
 
 | Action | Available when |
 |---|---|
-| `start` | `live item`, not `active`, not `blocked`, `TBD`, `DONE` or `irrelevant` |
+| `start` | `node` without a `live item`, whatever its `status`; or a `live item`, not `active`, not `blocked`, `TBD`, `DONE` or `irrelevant` |
 | `pause` | the `active` item, not `paused` |
 | `resume` | the `active` item, `paused` |
 | `stop` | the `active` item, `paused` or not |
@@ -58,6 +58,16 @@ The context menu offers `move` as "Move to pending" and "Move to backlog". Both,
 | `new day` | the board exists |
 
 # Details
+
+## start
+
+On a `node` without a `live item`:
+
+* The new `live item` goes straight to the top of the `bottom list`, never through `pending` or `backlog`. A previously `active` item gets a `record` as usual.
+* `status` becomes `in progress` whatever it was before; the stop sign is removed.
+* A `node` flagged urgent gets an urgent item, which also shows in `urgent`.
+* Offered in the `node` context menu, and by shortcut and Tools submenu when no `work item` is selected. The toolbar `start` acts on a selected `work item` only.
+* All of it is one undo step.
 
 ## create
 
