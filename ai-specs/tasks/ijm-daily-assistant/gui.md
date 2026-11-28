@@ -1,15 +1,21 @@
 ---
-description: Screen layout, components and interaction of the ijm-daily-assistant tab.
-last_updated: 2026-11-28 11:08:36
+description: Screen layout, components and interaction of the ijm-daily-assistant panel.
+last_updated: 2026-11-28 13:53:03
 status: Q&A complete
 ---
 
 > Derived from [mission.md](mission.md), which defines the terms used here. On conflict, `mission.md` wins; conflicts are never resolved silently.
 > Mocks are in [gui/](gui/). Where text and mock disagree, the text wins.
 
-# Tab
+# Panel
 
-A tab in Freeplane's side panel, standard Freeplane look. Top to bottom:
+A panel of its own left of the map, standard Freeplane look. From left to right: icon toolbar, `board`, outline, map.
+
+* The handle on its right edge resizes it by dragging and collapses or expands it by clicking.
+* `Tools > Daily assistant > Show board` does the same and can get a keyboard shortcut.
+* Visibility and width are kept in Freeplane's settings, visibility separately for full screen. On first start it is open.
+
+Content, top to bottom:
 
 1. toolbar
 2. `history`, `urgent` and `work` subpanes, vertically resizable, see [mission.md](mission.md#gui-layout)
@@ -52,7 +58,7 @@ No alerts in any of these cases.
 * The `active` item has a red border.
 * Click selects. Double click is `goto`. Nothing is started by clicking.
 * Right click selects the item and opens the context menu with the available `actions`. `create` is left out of it.
-* At most one item is selected. A click in the map clears the selection, and a selection counts only while the tab is visible.
+* At most one item is selected. A click in the map clears the selection, and a selection counts only while the panel is visible.
 * A selected item that moves to another place stays selected.
 * When `create` finds an existing item, its section is expanded, and the item is scrolled to and selected.
 

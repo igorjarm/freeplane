@@ -1,6 +1,6 @@
 ---
 description: Module map of Freeplane's Gradle subprojects and links to per-module deep dives
-last_updated: 2026-11-28 10:08:12
+last_updated: 2026-11-28 13:53:03
 ---
 
 # Building Blocks — Module Map
@@ -19,7 +19,7 @@ Other modules not in the table: `freeplane_ant`, `freeplane_debughelper`.
 | `freeplane_api` | Public API for plugin development | 🔴 not yet documented |
 | `freeplane_framework` | OSGi framework and launcher | 🔴 not yet documented |
 | `freeplane_plugin_*` | Feature plugins (script, latex, markdown, etc.) | 🔴 not yet documented |
-| `freeplane_plugin_ijm_dailyassistant` | Daily task board stored in a map, with side panel and menu actions; specs in `ai-specs/tasks/ijm-daily-assistant/` | 🔴 not yet documented |
+| `freeplane_plugin_ijm_dailyassistant` | Daily task board stored in a map, with its own left panel and menu actions; specs in `ai-specs/tasks/ijm-daily-assistant/` | 🔴 not yet documented |
 | `freeplane_mac` | macOS-specific functionality | 🔴 not yet documented |
 | `JOrtho_0.4_freeplane` | Spell checking component | 🔴 not yet documented |
 

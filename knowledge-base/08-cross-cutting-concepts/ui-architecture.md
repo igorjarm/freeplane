@@ -1,6 +1,6 @@
 ---
 description: Swing-based MVC/MVP architecture for Freeplane's UI, plus the main-window composition tree (docking, toolbars, side panels) and how views are registered/toggled
-last_updated: 2026-11-28 10:08:12
+last_updated: 2026-11-28 13:53:03
 ---
 
 # UI Architecture
@@ -61,12 +61,26 @@ Standard toolbars/panels for mind-map mode are registered in one place:
 | `/filter_toolbar` | `FilterController.TOOLBAR_SIDE` | `FilterController.getFilterToolbar()` | `filter_toolbar_visible` (action `ShowFilterToolbarAction`) |
 | `/status` | BOTTOM | `FrameController.getStatusBar()` (statusPanel) | `statusVisible` |
 | `/format` | RIGHT | `JTabbedPane` in a `CollapseableBoxBuilder` box — tabs: **Format Panel** (`StyleEditorPanel`) and **Attributes and Tags** (`AttributePanelManager` + `TagPanelManager`, combined in `createAttributesPanel()`). Further tabs are added to the same pane, see below | `styleScrollPaneVisible` |
-| `/icon_toolbar` | LEFT | `MIconController.getIconToolBarScrollPane()` | toggled via `ToggleLeftToolbarAction` |
+| `/icon_toolbar` | LEFT | `MIconController.getIconToolBarScrollPane()` | `leftToolbarVisible` (`CollapseableBoxBuilder` box, toggled via `ToggleLeftToolbarAction`) |
 
 The `/format` tabbed pane is the shared `UITools.getFreeplaneTabbedPanel()`. Besides the two tabs
 above, tabs are added by `PresentationController.install()` (presentation), `ReminderHook`
-(calendar), `freeplane_plugin_ai` (AI chat) and `freeplane_plugin_ijm_dailyassistant` (daily
-assistant board).
+(calendar) and `freeplane_plugin_ai` (AI chat).
+
+### Side areas
+
+- `addToolBar` accepts any `JComponent`, not only toolbars (`/format` is a tabbed pane in a box).
+- `FrameController` keeps one container per side and puts them around the content pane
+  (`FrameController.java:219-222,252-255`): LEFT is a horizontal box, RIGHT and BOTTOM are vertical
+  boxes, TOP is a `HorizontalToolbarPanel`. LEFT and RIGHT are outside the split panes that hold the
+  outline and notes.
+- Components are placed when `FrameController.selectMode()` (`FrameController.java:409`) runs, per side
+  in registration order. It also reapplies the visibility of components that have a
+  `UIComponentVisibilityDispatcher`.
+- `CollapseableBoxBuilder(propertyName).createBox(component, direction)` wraps a component in a
+  resizable, collapsible box. Visibility is stored in `propertyName` (`propertyName.fullscreen` in full
+  screen, visible if unset), the size in `propertyName.size`. Core exports its package
+  (`org.freeplane.core.ui.components.resizer`), so plugins can use it.
 
 The **Status Bar** (`FrameController.java:162,192-196,245-247`) is a shared registry — many unrelated
 features call `addStatusInfo()` / `addStatusComponent()` to inject their own widgets (update-check,
@@ -98,8 +112,8 @@ core changes:
   Script Editor) plus menu entries gated by `plugin="org.freeplane.plugin.xxx"` attributes in the
   menu XML (shown only if the bundle is present).
 - `freeplane_plugin_ai` — adds a persistent AI chat tab to the shared side panel.
-- `freeplane_plugin_ijm_dailyassistant` — adds a tab to the shared side panel (with its own toolbar
-  inside the panel), plus main-menu and node-popup submenus gated by
+- `freeplane_plugin_ijm_dailyassistant` — adds its own collapsible panel on the LEFT side (with its own
+  toolbar inside the panel, visibility property `ijmDailyAssistantVisible`), plus main-menu and node-popup submenus gated by
   `plugin="org.freeplane.plugin.ijm_dailyassistant"`. The panel is skipped in headless mode.
 - `freeplane_plugin_latex`, `_formula`, `_markdown`, `_svg`, `_jsyntaxpane` — inline node-content
   rendering hooks, no persistent panels.

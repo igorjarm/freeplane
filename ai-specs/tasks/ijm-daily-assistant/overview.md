@@ -1,12 +1,12 @@
 ---
 description: Index of the ijm-daily-assistant specifications and their source-of-truth policy.
-last_updated: 2026-11-27 11:51:44
+last_updated: 2026-11-28 13:53:03
 status: current
 ---
 
 # ijm-daily-assistant
 
-A side panel tab in Freeplane with a `board` of `work items` linked to map `nodes`: planning, execution, daily history and alerts.
+A panel left of the map in Freeplane with a `board` of `work items` linked to map `nodes`: planning, execution, daily history and alerts.
 
 # Specifications
 

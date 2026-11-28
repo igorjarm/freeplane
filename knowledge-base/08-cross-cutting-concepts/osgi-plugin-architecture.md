@@ -1,6 +1,6 @@
 ---
 description: OSGi bundle lifecycle, activators, and extension point architecture in Freeplane
-last_updated: 2026-11-28 01:12:20
+last_updated: 2026-11-28 13:53:07
 ---
 
 # OSGi Plugin Architecture
@@ -43,6 +43,6 @@ TODO: `Require-Bundle: org.freeplane.core`, `Bundle-ClassPath` externalization (
 4. The default activator is `{plugin.id}.Activator`. This plugin's package is `...plugin.ijm.dailyassistant`,
    so it overrides `ext.bundleActivator`.
 5. `freeplane_plugin_ijm_dailyassistant/src/main/java/org/freeplane/plugin/ijm/dailyassistant/Activator.java` registers the provider for
-   mind-map mode, which registers map persistence and installs actions, listeners and the side panel.
+   mind-map mode, which registers map persistence and installs actions, listeners and the board panel.
 6. Menu entries go in `mindmapmodemenu.xml` with a `plugin=` attribute; English texts go in
    `freeplane/src/viewer/resources/translations/Resources_en.properties`.

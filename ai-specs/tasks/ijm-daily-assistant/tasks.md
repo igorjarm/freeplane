@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-27 17:04:50
-status: M7 approved
+last_updated: 2026-11-28 14:23:31
+status: M7 and M9.1 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -130,13 +130,7 @@ Independent improvements, each with its own reading list and open points. The op
 
 Read first: [gui.md](gui.md), [interface.md](interface.md), [mission.md](mission.md#where-the-assistant-lives)
 
-- [ ] move the board to the left of the map
-
-Open points:
-
-* Question: how to move the board? It is a tab in Freeplane's side panel, which Freeplane places on the right; no setting for it was found. Either way it changes the spec and needs core changes.
-    * Option 1: move the whole side panel left. Smaller change, but the Format and other tabs move too.
-    * Option 2 (recommended): give the board its own panel left of the map, the other tabs stay right. Larger change, as it is no longer a side panel tab; how it fits with the outline view and the icon toolbar on that side has to be checked.
+- [x] move the board to the left of the map
 
 ### M9.2 - Active item in the `work` title
 
