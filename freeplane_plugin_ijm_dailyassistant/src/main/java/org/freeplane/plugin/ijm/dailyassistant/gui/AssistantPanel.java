@@ -159,6 +159,7 @@ public class AssistantPanel extends JPanel {
 		execution.show(view.topList(), view.bottomList());
 		pending.show(view.pending());
 		backlog.show(view.backlog());
+		workPane.showDetail(view.activeTitle().orElse(null));
 		if (selected != null && selected.area() != Area.HISTORY)
 			selected = Selection.follow(selected, view).orElse(null);
 		rows.highlight(selected);

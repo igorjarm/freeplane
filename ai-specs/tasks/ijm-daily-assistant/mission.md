@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-11-28 15:00:19
+last_updated: 2026-11-28 15:33:39
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -216,7 +216,9 @@ Colors are taken from [current-workflow.png](current-workflow.png).
 An alert is two fold, both in sync:
 
 1. flashing background of the subpane
-2. title of the subpane changing back and forth
+2. title of the subpane changing back and forth, between its normal title and the alert title
+
+The normal title of the `work` subpane names the `active` item, see [GUI layout](#gui-layout).
 
 Only one alert is shown at a time. The table lists them by precedence, highest first.
 
@@ -254,6 +256,8 @@ Three vertically resizable subpanes:
    * `execution` - `top list` and `bottom list`
    * `pending`
    * `backlog`
+
+The title of the `work` subpane is `Work - ` followed by the title of the `active` item, for example `Work - Topic 1 / Epic 1 / Task 1`, and `Work` while nothing is `active`. A long item title is shortened as on `work items`, a tooltip shows the full path.
 
 All sections are collapsible. On first opening `backlog` is collapsed and `urgent`, `work`, `execution` and `pending` are expanded; for `history` see [History](#history).
 

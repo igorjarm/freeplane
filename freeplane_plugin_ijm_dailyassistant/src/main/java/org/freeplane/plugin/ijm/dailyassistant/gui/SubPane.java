@@ -42,6 +42,10 @@ class SubPane extends JPanel {
 		revalidate();
 	}
 
+	void showDetail(String detail) {
+		header.showDetail(detail);
+	}
+
 	void showAlert(String alertTitle, Color alertColor) {
 		header.showAlert(alertTitle, alertColor);
 		Color background = alertColor == null ? Colors.background() : alertColor;

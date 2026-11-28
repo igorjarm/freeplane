@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-28 15:20:44
-status: M7, M9.1, M9.3 and M9.5 approved
+last_updated: 2026-11-28 17:36:34
+status: M7, M9.1, M9.2, M9.3 and M9.5 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -136,13 +136,7 @@ Read first: [gui.md](gui.md), [interface.md](interface.md), [mission.md](mission
 
 Read first: [gui.md](gui.md), [mission.md](mission.md#alerts)
 
-- [ ] the title bar of the `work` subpane also shows the title of the `active` item
-
-Open points:
-
-* Question: what does the title look like, for example `Work - Topic 1 / Epic 1 / Task 1`, and what shows when nothing is `active`?
-* Question: how does it combine with the `paused` alert, which alternates the title between `Work` and `Work - PAUSED, RESUME WORK`?
-* Question: how is a long title shortened? Proposal: from the left with a tooltip, as for `work items`.
+- [x] the title bar of the `work` subpane also shows the title of the `active` item
 
 ### M9.3 - Start from the `node` context menu without a `live item`
 

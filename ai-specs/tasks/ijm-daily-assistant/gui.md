@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-11-28 15:18:35
+last_updated: 2026-11-28 15:33:39
 status: Q&A complete
 ---
 
@@ -22,6 +22,7 @@ Content, top to bottom:
 3. status bar, empty, reserved
 
 Dragging the dividers between the subpanes changes their heights. The heights are kept in Freeplane's settings, the same for every map.
+The title bar of the `work` subpane reads `Work - <title of the active item>`, text only, and `Work` while nothing is `active` or the `active` item's `node` is not in the map. Only the item title is shortened, by the same method as on the rows. The tooltip of the title bar shows the full path.
 A click on a title bar collapses or expands a subpane or section. The `history` subpane starts expanded.
 A `live item` whose `node` is not in the map, for example while cut, is not shown.
 
@@ -105,7 +106,7 @@ The tree scrolls to the bottom when a board is opened and when `history` changes
 
 Conditions, titles and colors are in [mission.md](mission.md#alerts).
 
-* Toggles every 1 s: background between alert color and normal, title between the plain subpane name and the alert title.
+* Toggles every 1 s: background between alert color and normal, title between the normal title and the alert title. The alert title does not name the `active` item, so the `paused` alert alternates `Work - <title>` and `Work - PAUSED, RESUME WORK`.
 * The title bar of the subpane flashes its background and title text, whether the subpane is collapsed or expanded.
 * Flashing never steals focus or changes selection or scroll position.
 * An expanded subpane flashes its content background as well.
