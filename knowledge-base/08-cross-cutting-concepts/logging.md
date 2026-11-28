@@ -1,16 +1,19 @@
 ---
-description: Freeplane's proprietary logging utilities and when to use them vs standard Java logging
-last_updated: 2026-06-12 01:06:27
+description: Freeplane's LogUtils wrapper around java.util.logging and where log output is configured
+last_updated: 2026-11-28 10:08:12
 ---
 
 # Logging
 
-**Status:** 🔴 Not started
+**Status:** 🟡 Draft — relation to `java.util.logging` verified; levels and plugin usage still TODO
 
-## Proprietary Logging (documented in root CLAUDE.md)
+## `LogUtils`
 
-- Freeplane uses proprietary logging utilities, not standard `java.util.logging` directly for app code
-- `logging.properties` only configures Swing/other Java log records — not Freeplane's own logging
-- Use `LogUtils.warn()` and similar for Freeplane-specific logging
+- `LogUtils` (`freeplane/src/main/java/org/freeplane/core/util/LogUtils.java`) is a thin wrapper around the
+  `java.util.logging` logger named `org.freeplane`
+- Use `LogUtils.info()`, `warn()` and `severe()` in application code
+- `LogInitializer` (`core/util/logging/internal/`) adds a file handler writing to `logs/` in the Freeplane
+  user directory
+- The only `logging.properties` in the repository is `freeplane_debughelper/logging.properties`
 
-TODO: enumerate `LogUtils` methods, log levels, output destinations (console/file), and how plugins should log.
+TODO: log levels, console output, and how plugins should log.

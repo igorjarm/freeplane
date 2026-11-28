@@ -1,15 +1,16 @@
 ---
 description: Technical and organizational constraints shaping Freeplane's architecture
-last_updated: 2026-06-12 01:06:27
+last_updated: 2026-11-28 10:08:12
 ---
 
 # Architectural Constraints
 
-**Status:** 🔴 Not started
+**Status:** 🟡 Draft — Java targets verified; other constraints not checked
 
 ## Technical Constraints
 
-- Java 8 baseline — avoid Java 9+ features (per root CLAUDE.md)
+- Java 8 is the default target (root `build.gradle`) — avoid Java 9+ features there. Exceptions:
+  `freeplane_plugin_ai` targets 17 (its bootstrap source set 8), `freeplane_mac` targets 15
 - Swing UI toolkit
 - OSGi (Knopflerfish framework) module system
 - Multi-module Gradle build (17+ subprojects)

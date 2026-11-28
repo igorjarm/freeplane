@@ -1,11 +1,11 @@
 ---
 description: Key architecture and technology decisions for Freeplane and their rationale
-last_updated: 2026-06-12 01:06:27
+last_updated: 2026-11-28 10:08:12
 ---
 
 # Solution Strategy
 
-**Status:** 🔴 Not started
+**Status:** 🟡 Draft — Java target row corrected; rationale not yet researched
 
 ## Key Decisions
 
@@ -15,7 +15,7 @@ last_updated: 2026-06-12 01:06:27
 | Plugin-based feature architecture | TODO | TODO |
 | Swing for UI | TODO | TODO |
 | Multi-module Gradle layout | TODO | TODO |
-| Java 8 target | TODO | TODO |
+| Java 8 default target (`freeplane_plugin_ai`: 17, `freeplane_mac`: 15) | TODO | TODO |
 
 TODO: research each row against actual code/build files and fill in rationale + trade-offs. Link to relevant ADRs in [10 - Decisions](10-decisions/README.md) once written.
 
