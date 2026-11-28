@@ -196,6 +196,44 @@ public class WorkActionsTest extends ActionTestBase {
 	}
 
 	@Test
+	public void startCreatesTheMissingItemOnTopOfTheBottomList() {
+		pending("a");
+		work.start("a");
+
+		work.start("b");
+
+		assertThat(items.in(Place.BOTTOM_LIST)).containsExactly("b", "a");
+		assertThat(items.in(Place.PENDING)).isEmpty();
+		assertThat(items.activeNodeId()).contains("b");
+		assertThat(items.find("b").get().isStarted()).isTrue();
+		assertThat(status("b")).isEqualTo(Status.IN_PROGRESS);
+		assertThat(board.records().topList()).extracting(WorkRecord::nodeId).containsExactly("a");
+	}
+
+	@Test
+	public void startWithoutAnItemTakesAnyStatus() {
+		for (Status previous : Status.values()) {
+			String nodeId = previous.name();
+			board.nodeEntries().setStatus(nodeId, previous);
+
+			work.start(nodeId);
+
+			assertThat(status(nodeId)).as(nodeId).isEqualTo(Status.IN_PROGRESS);
+			assertThat(board.nodeEntries().find(nodeId).get().statusBeforeBlock()).as(nodeId).isEmpty();
+		}
+	}
+
+	@Test
+	public void startedUrgentNodeWithoutAnItemShowsInUrgentToo() {
+		board.nodeEntries().markUrgent("a");
+
+		work.start("a");
+
+		assertThat(items.urgent()).containsExactly("a");
+		assertThat(items.in(Place.BOTTOM_LIST)).containsExactly("a");
+	}
+
+	@Test
 	public void offersActionsByState() {
 		pending("a");
 		assertThat(availability.availableFor("a")).containsExactlyInAnyOrder(BoardAction.START, BoardAction.BLOCK,
@@ -207,7 +245,7 @@ public class WorkActionsTest extends ActionTestBase {
 				BoardAction.BLOCK, BoardAction.FINISH, BoardAction.UNDETERMINE, BoardAction.MARK_IRRELEVANT,
 				BoardAction.CREATE, BoardAction.MARK_URGENT);
 
-		assertThat(availability.availableFor("unknown")).containsExactlyInAnyOrder(BoardAction.SET_INFORMATION,
-				BoardAction.CREATE, BoardAction.MARK_URGENT);
+		assertThat(availability.availableFor("unknown")).containsExactlyInAnyOrder(BoardAction.START,
+				BoardAction.SET_INFORMATION, BoardAction.CREATE, BoardAction.MARK_URGENT);
 	}
 }

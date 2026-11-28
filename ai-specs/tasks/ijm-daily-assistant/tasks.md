@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-28 14:23:31
-status: M7 and M9.1 approved
+last_updated: 2026-11-28 15:04:11
+status: M7, M9.1 and M9.3 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -148,14 +148,7 @@ Open points:
 
 Read first: [actions.md](actions.md), [data-model.md](data-model.md), [mission.md](mission.md#actions)
 
-- [ ] `start` in the `node` context menu works on a `node` without a `live item`
-
-Open points:
-
-* Conflict: [mission.md](mission.md#work-actions) offers `start` only from `backlog`, `pending`, `urgent` and the `bottom list`, and [actions.md](actions.md#availability) only for a `live item`. Both change.
-* Question: on which `nodes` is it offered? `create` takes any `status` and sets `TODO`, while `start` refuses `blocked` and `TBD` items. Is a `node` without a `live item` that is `blocked`, `TBD`, `DONE`, `irrelevant` or `information` startable?
-* Question: only in the `node` context menu, or also by shortcut, Tools submenu and toolbar `start` on a selected map `node`?
-* Assumption to confirm: the new item goes straight to the top of the `bottom list`, an urgent `node` also shows in `urgent`, and all of it is one undo step.
+- [x] `start` in the `node` context menu works on a `node` without a `live item`
 
 ### M9.4 - Create from multiple selected `nodes`
 
