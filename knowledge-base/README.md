@@ -1,11 +1,11 @@
 ---
 description: Index, navigation, and conventions for the Freeplane architecture and technical knowledge base
-last_updated: 2026-06-12 14:30:00
+last_updated: 2026-11-28 01:12:20
 ---
 
 # Freeplane Knowledge Base
 
-Local, gitignored technical/architectural reference for the Freeplane codebase. Referenced from root `CLAUDE.md`.
+Technical/architectural reference, tracked in git, for the Freeplane codebase. Referenced from root `CLAUDE.md`.
 
 ## When to use this
 
@@ -30,9 +30,9 @@ Do **not** load this proactively for routine single-file edits, isolated bug fix
 | [02 - Constraints](02-constraints.md) | 🔴 | Technical & organizational constraints |
 | [03 - Context & Scope](03-context-and-scope.md) | 🔴 | External systems, interfaces, context diagram |
 | [04 - Solution Strategy](04-solution-strategy.md) | 🔴 | Key technology/architecture decisions & rationale |
-| [05 - Building Blocks](05-building-blocks/README.md) | 🔴 | Module map; deep dive on `freeplane` core |
-| [06 - Runtime View](06-runtime-view.md) | 🔴 | Key scenarios as sequence diagrams |
-| [07 - Deployment View](07-deployment-view.md) | 🔴 | Build pipeline, packaging per platform |
+| [05 - Building Blocks](05-building-blocks/README.md) | 🟡 | Module map; deep dive on `freeplane` core |
+| [06 - Runtime View](06-runtime-view.md) | 🟡 | Key scenarios as sequence diagrams |
+| [07 - Deployment View](07-deployment-view.md) | 🟡 | Build pipeline, packaging per platform |
 | [08 - Cross-Cutting Concepts](08-cross-cutting-concepts/README.md) | 🟡 | OSGi, UI, events, persistence, i18n, scripting, logging, filters |
 | [09 - Design Patterns](09-design-patterns.md) | 🔴 | Pattern catalog with file references |
 | [10 - Decisions (ADRs)](10-decisions/README.md) | 🔴 | Architecture decision records |

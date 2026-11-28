@@ -1,15 +1,17 @@
 ---
 description: Module map of Freeplane's Gradle subprojects and links to per-module deep dives
-last_updated: 2026-06-12 01:06:27
+last_updated: 2026-11-28 01:12:20
 ---
 
 # Building Blocks — Module Map
 
-**Status:** 🔴 Not started
+**Status:** 🟡 Draft — module list checked against `settings.gradle`; module purposes and dependencies mostly undocumented
 
 ## Overview
 
-TODO: verify the full module list against `settings.gradle` (root CLAUDE.md lists these as of last documentation pass):
+Plugin modules in `settings.gradle`: `bugreport`, `formula`, `ijm_dailyassistant`, `latex`, `markdown`,
+`openmaps`, `script`, `svg`, `jsyntaxpane`, `codeexplorer`, `ai` (each prefixed `freeplane_plugin_`).
+Other modules not in the table: `freeplane_ant`, `freeplane_debughelper`.
 
 | Module | Purpose | Status |
 |---|---|---|
@@ -17,6 +19,7 @@ TODO: verify the full module list against `settings.gradle` (root CLAUDE.md list
 | `freeplane_api` | Public API for plugin development | 🔴 not yet documented |
 | `freeplane_framework` | OSGi framework and launcher | 🔴 not yet documented |
 | `freeplane_plugin_*` | Feature plugins (script, latex, markdown, etc.) | 🔴 not yet documented |
+| `freeplane_plugin_ijm_dailyassistant` | Daily task board stored in a map, with side panel and menu actions; specs in `ai-specs/tasks/ijm-daily-assistant/` | 🔴 not yet documented |
 | `freeplane_mac` | macOS-specific functionality | 🔴 not yet documented |
 | `JOrtho_0.4_freeplane` | Spell checking component | 🔴 not yet documented |
 
