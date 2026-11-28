@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-11-28 11:30:43
+last_updated: 2026-11-28 13:53:03
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -99,7 +99,8 @@ Concepts currently missing in freeplane:
 
 ## Where the assistant lives
 
-* A tab in freeplane's side panel.
+* Its own panel left of the map, next to the icon toolbar. The other tabs stay in freeplane's side panel on the right.
+* The panel is resizable, and can be collapsed by its handle or a menu `action`. It is open on first start; the choice is remembered.
 * `paused` (with its `active` item), ordering and collapsed sections survive saving the map and restarting freeplane.
 * `board` changes mark the map as modified and are saved when the map is saved.
 * Freeplane's undo reverts an `action` as one step, including the `board` and the `node` appearance.

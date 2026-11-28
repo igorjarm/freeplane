@@ -1,6 +1,6 @@
 ---
 description: Platform constraints and stack choices for the ijm-daily-assistant.
-last_updated: 2026-11-27 14:22:25
+last_updated: 2026-11-28 13:53:03
 status: Q&A complete
 ---
 
@@ -27,7 +27,7 @@ status: Q&A complete
 * A new plugin module `freeplane_plugin_ijm_dailyassistant`, base package `org.freeplane.plugin.ijm.dailyassistant`, included in `settings.gradle`, depending on `freeplane`.
 * Bundle symbolic name and plugin directory follow the build convention: `org.freeplane.plugin.ijm_dailyassistant`.
 * Core changes only where a spec requirement can't be met from the plugin. Each one is small, generic (no `assistant` concepts in core) and listed in [Core changes](#core-changes).
-* The side panel tab is added to `UITools.getFreeplaneTabbedPanel()`.
+* The panel is added left of the map through the mode's `UserInputListenerFactory`, see [interface.md](interface.md#freeplane-integration-points).
 * The unfinished `freeplane_plugin_workscheduler` is ignored; nothing is copied from it.
 
 ## Core changes
@@ -41,7 +41,7 @@ Data model, interfaces, GUI and actions are separate modules with explicit inter
 * The data model is the package `model`, with `Board` as its entry point and `java.time.Clock` as the injected clock. The `record` class is `WorkRecord`, to avoid the clash with `java.lang.Record`.
 * Persistence is the package `persistence`. It uses only the public interface of the model.
 * Action logic is the package `action`: `WorkActions`, `BoardActions`, `NewDay`, `Availability` and `Alerts`. What a `record` shows of its `node` comes through the `RecordFactory` interface.
-* The `status` colors are the package `appearance`. What the board shows is computed without Swing in the package `view`. The side panel is the package `gui`. The connection to Freeplane is the package `integration`.
+* The `status` colors are the package `appearance`. What the board shows is computed without Swing in the package `view`. The panel is the package `gui`. The connection to Freeplane is the package `integration`.
 
 * Data model and action logic have no Swing dependency.
 * The GUI reads the model and triggers actions; it never modifies board data or nodes directly.

@@ -19,9 +19,6 @@ import java.util.function.Predicate;
 
 import javax.swing.SwingUtilities;
 
-import org.freeplane.core.resources.ResourceController;
-import org.freeplane.core.ui.components.UITools;
-import org.freeplane.core.util.TextUtils;
 import org.freeplane.features.map.IMapChangeListener;
 import org.freeplane.features.map.IMapLifeCycleListener;
 import org.freeplane.features.map.IMapSelection;
@@ -98,10 +95,7 @@ public final class Assistant {
 	private void installPanel() {
 		panel = new AssistantPanel(new PanelController(this));
 		Toolkit.getDefaultToolkit().addAWTEventListener(this::forgetSelectionOnMapClick, AWTEvent.MOUSE_EVENT_MASK);
-		UITools.getFreeplaneTabbedPanel().addTab("",
-				ResourceController.getResourceController()
-						.getIcon("/images/panelTabs/ijmDailyAssistantTab.svg?useAccentColor=true"),
-				panel, TextUtils.getText("ijm.dailyassistant.menu"));
+		BoardArea.install(modeController, panel);
 		boardChanged();
 	}
 
