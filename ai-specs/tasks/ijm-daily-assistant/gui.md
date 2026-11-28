@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-11-28 15:33:39
+last_updated: 2026-11-28 17:47:03
 status: Q&A complete
 ---
 
@@ -67,6 +67,10 @@ No alerts in any of these cases.
 ## Top list
 
 Framed. `records` keep their colors; a transparent grey overlay over them gives the grayed out look.
+
+* As high as its `records`, at most 5 of them, then it has a vertical scrollbar inside the frame. Titles are shortened to the width left beside it. The `bottom list` is not limited.
+* Scrolled to the bottom when a board is opened and when a `record` is added. Otherwise the scroll position is kept.
+* The mouse wheel scrolls the `work` subpane once the `top list` can't scroll further in that direction.
 
 ## Urgent subpane
 

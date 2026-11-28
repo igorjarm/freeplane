@@ -2,6 +2,8 @@ package org.freeplane.plugin.ijm.dailyassistant.gui;
 
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
@@ -17,6 +19,7 @@ class ItemSection extends JPanel {
 	private final RowPanel content = new RowPanel();
 	private final transient Area area;
 	private final transient RowRegistry rows;
+	private TopList topList;
 
 	ItemSection(String title, Area area, RowRegistry rows, PanelListener listener, Consumer<Boolean> onToggle) {
 		this.area = area;
@@ -48,17 +51,15 @@ class ItemSection extends JPanel {
 		content.revalidate();
 	}
 
-	void show(List<ItemView> log, List<ItemView> items) {
+	void show(List<ItemView> log, List<ItemView> items, boolean boardOpened) {
 		content.removeAll();
-		if (!log.isEmpty()) {
-			JPanel frame = new JPanel();
-			frame.setLayout(new BoxLayout(frame, BoxLayout.Y_AXIS));
-			frame.setBorder(BorderFactory.createLineBorder(Colors.text()));
-			frame.setOpaque(false);
-			for (int i = 0; i < log.size(); i++)
-				frame.add(rows.row(ItemRef.record(Area.TOP_LIST, log.get(i).nodeId(), i), log.get(i)));
-			content.add(frame);
-		}
+		if (topList == null)
+			topList = new TopList();
+		topList.show(IntStream.range(0, log.size())
+				.mapToObj(i -> rows.row(ItemRef.record(Area.TOP_LIST, log.get(i).nodeId(), i), log.get(i)))
+				.collect(Collectors.toList()), boardOpened);
+		if (!log.isEmpty())
+			content.add(topList);
 		items.forEach(item -> content.add(rows.row(ItemRef.live(area, item.nodeId()), item)));
 		content.revalidate();
 	}

@@ -156,7 +156,7 @@ public class AssistantPanel extends JPanel {
 		urgent.removeAll();
 		view.urgent().forEach(item -> urgent.add(rows.row(ItemRef.live(Area.URGENT, item.nodeId()), item)));
 		urgent.revalidate();
-		execution.show(view.topList(), view.bottomList());
+		execution.show(view.topList(), view.bottomList(), opened);
 		pending.show(view.pending());
 		backlog.show(view.backlog());
 		workPane.showDetail(view.activeTitle().orElse(null));
