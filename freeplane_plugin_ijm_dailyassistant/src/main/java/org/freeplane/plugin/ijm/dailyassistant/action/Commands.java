@@ -25,6 +25,12 @@ public final class Commands {
 		return availability.isAvailable(command.action(), nodeId);
 	}
 
+	public boolean isInContextMenu(Command command, String nodeId, boolean record) {
+		if (record)
+			return command == Command.REOPEN && isAvailable(command, nodeId);
+		return command != Command.GOTO && command.action() != BoardAction.CREATE && isAvailable(command, nodeId);
+	}
+
 	public boolean changesNothing(Command command, String nodeId) {
 		return command.action() == BoardAction.CREATE && board.liveItems().find(nodeId).isPresent();
 	}

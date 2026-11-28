@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-11-27 14:59:51
+last_updated: 2026-11-28 11:08:36
 status: Q&A complete
 ---
 
@@ -28,7 +28,7 @@ status: Q&A complete
 | shortcut | `start` | selected `work item` or `node` |
 | shortcut | `stop`, `pause`, `resume`, `finish`, `goto` | the selection if it is a `work item`, otherwise the `active` item |
 
-`records` offer `goto` only.
+`records` offer `goto` and, in their context menu only, `reopen`.
 
 A selected map `node` is not a selected `work item`: shortcuts and Tools entries for `stop`, `pause`, `resume`, `finish` and `goto` act on the `active` item. The `node` context menu acts on the `node`. Shortcut and Tools `start` act on the selected `work item`, otherwise on the selected map `node`.
 
@@ -45,7 +45,7 @@ The context menu offers `move` as "Move to pending" and "Move to backlog". Both,
 | `block` | `live item`, not `blocked`, `DONE` or `irrelevant` |
 | `unblock` | `blocked` |
 | `finish` | `live item`, not `DONE` or `irrelevant` |
-| `reopen` | `DONE` `node`, with or without a `live item` |
+| `reopen` | `DONE` `node`, with or without a `live item`; on a `record` only while the `node` exists |
 | `undetermine` | `live item`, not `TBD`, `DONE` or `irrelevant` |
 | `set TODO` | `TBD` or `irrelevant`; not on a started `irrelevant` item that shows only in `urgent` (see [tasks.md](tasks.md#m8---rare-and-unmapped-action-combinations)) |
 | `mark irrelevant` | `live item`, not `DONE` or `irrelevant` |
@@ -77,7 +77,9 @@ A `record` is made only if the item was `active`.
 
 ## reopen
 
-* Offered on the `node` and on a `DONE` `live item`, never on a `record`.
+* Offered on the `node`, on a `DONE` `live item` and on a `record` of a `DONE` `node` in the `top list` or `history`.
+* On a `record` it depends on the current `status` of the `node`, not on the `status` the `record` kept. It is not offered if the `node` is missing.
+* The `records` stay unchanged.
 * The result is a never started `TODO` item at the top of `pending`.
 
 ## urgent

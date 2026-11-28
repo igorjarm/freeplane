@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant tab.
-last_updated: 2026-11-27 15:46:16
+last_updated: 2026-11-28 11:08:36
 status: Q&A complete
 ---
 
@@ -66,7 +66,7 @@ Ordered by the time of flagging, newest at the bottom. Not reorderable.
 
 ## History
 
-Read-only tree as in [mission.md](mission.md#history). Its `records` offer selection and `goto` only, without the grey overlay.
+Read-only tree as in [mission.md](mission.md#history). Its `records` offer selection, `goto` and `reopen`, without the grey overlay.
 
 A year or month that `new day` adds to `history` appears expanded; its dates are collapsed.
 The tree scrolls to the bottom when a board is opened and when `history` changes.

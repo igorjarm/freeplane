@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-11-27 15:46:16
+last_updated: 2026-11-28 11:08:36
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -147,7 +147,7 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 * Every `action` is available from a context menu, on the `work item` or the `node`.
 * `start`, `stop`, `pause`, `resume`, `finish` and `goto` can also have keyboard shortcuts.
 * Drag and drop moves and reorders items. Dragging a map `node` onto `pending`, `backlog` or `urgent` is `create`.
-* The `top list` and `history` are read-only; `goto` is their only `action`.
+* The `top list` and `history` are read-only: their `records` never change. They offer `goto` and, in the context menu, `reopen` while the `node` is `DONE`.
 
 ## Urgent
 
