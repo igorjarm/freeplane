@@ -1,16 +1,17 @@
 ---
 description: Freeplane's translation file system and required encoding/escaping conventions
-last_updated: 2026-06-12 01:06:27
+last_updated: 2026-11-28 10:08:12
 ---
 
 # Internationalization
 
-**Status:** 🔴 Not started
+**Status:** 🟡 Draft — file locations and languages verified; contribution workflow still TODO
 
 ## Translation Files
 
-- Location: `freeplane/src/editor/resources/translations/Resources_*.properties`
-- 25+ languages including RTL (Arabic, Hebrew)
+- Translations: `freeplane/src/editor/resources/translations/Resources_*.properties`
+- English base texts: `freeplane/src/viewer/resources/translations/Resources_en.properties`
+- 25+ languages including RTL (Arabic); there is no Hebrew translation file
 
 ## Encoding Rules (documented in root CLAUDE.md)
 

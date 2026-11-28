@@ -1,11 +1,11 @@
 ---
 description: Module map of Freeplane's Gradle subprojects and links to per-module deep dives
-last_updated: 2026-11-28 01:12:20
+last_updated: 2026-11-28 10:08:12
 ---
 
 # Building Blocks — Module Map
 
-**Status:** 🟡 Draft — module list checked against `settings.gradle`; module purposes and dependencies mostly undocumented
+**Status:** 🟡 Draft — module list and dependencies checked against the build files; module purposes mostly undocumented
 
 ## Overview
 
@@ -25,15 +25,26 @@ Other modules not in the table: `freeplane_ant`, `freeplane_debughelper`.
 
 ## Module Dependency Diagram
 
-TODO: derive from actual Gradle `build.gradle` dependency declarations.
+Compile dependencies declared in the modules' `build.gradle` files (arrow = depends on):
 
 ```mermaid
 graph TD
-    freeplane_api --> freeplane
-    freeplane --> freeplane_framework
-    freeplane_plugin_x["freeplane_plugin_*"] --> freeplane
-    freeplane_plugin_x --> freeplane_api
+    freeplane --> freeplane_api
+    freeplane --> JOrtho["JOrtho_0.4_freeplane"]
+    freeplane_framework --> freeplane_api
+    freeplane_mac --> freeplane
+    plugins["freeplane_plugin_*"] --> freeplane
+    ai["plugin_ai"] --> markdown["plugin_markdown"]
+    formula["plugin_formula"] --> script["plugin_script"]
+    formula --> jsyntax["plugin_jsyntaxpane"]
+    latex["plugin_latex"] --> jsyntax
+    markdown --> jsyntax
+    script --> jsyntax
 ```
+
+- Plugins see `freeplane_api` through `freeplane`, which declares it as an `api` dependency.
+- `freeplane` has no compile dependency on `freeplane_mac`, but its build copies that JAR into the core
+  bundle's `lib` directory.
 
 ## First-Pass Deep Dive
 

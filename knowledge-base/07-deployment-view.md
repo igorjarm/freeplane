@@ -1,11 +1,11 @@
 ---
 description: Freeplane's build pipeline and per-platform packaging/deployment structure
-last_updated: 2026-11-28 01:12:20
+last_updated: 2026-11-28 10:08:12
 ---
 
 # Deployment View
 
-**Status:** 🟡 Draft — code signing and portable task verified; build pipeline and packaging details still TODO
+**Status:** 🟡 Draft — distribution tasks and code signing verified; build pipeline and packaging details still TODO
 
 ## Build Pipeline
 
@@ -15,10 +15,19 @@ TODO: Gradle tasks → `BIN/` global build output structure (per root CLAUDE.md:
 
 | Platform | Gradle Task | Format | Notes |
 |---|---|---|---|
-| Windows | `gradle win.dist` | Inno Setup installer | Optional Jsign signing, see below |
-| macOS | `gradle mac.dist` | DMG, codesigned | Native libraries in JARs, including JNA, are signed separately |
-| Linux | `gradle linux-packages` | Debian packages | TODO |
+| Windows | `windowsInstaller_jbr`, `windowsInstaller_zulu` (touchscreen) | Inno Setup installer | Optional Jsign signing, see below |
+| macOS | `dmg4mac_{arch}`, `signDmg_{arch}`, `notarytool_{arch}` | DMG, codesigned | Native libraries in JARs, including JNA, are signed separately |
+| Linux | `gradle freeplaneDeb` | Debian package | TODO |
 | Portable | `gradle windowsPortableInstaller` | PortableApps format | Windows only; built under `build/windows-portable` |
+
+`win.dist.gradle`, `mac.dist.gradle` and `linux-packages.gradle` are script files applied by `dist.gradle`,
+not task names.
+
+- `gradle dist` is the aggregate task: it includes `binZip`, the source archives, `windowsPortableInstaller`,
+  `freeplaneDeb` and, on Windows, the `windowsInstaller_*` tasks.
+- The `windowsInstaller_*` tasks exist only on Windows.
+- The macOS tasks exist only on macOS with `macapp.codesign.identity` set, per configured architecture
+  (`{arch}` is `intel` or `apple`). `dist` does not include them.
 
 ## Code Signing
 

@@ -1,6 +1,6 @@
 ---
 description: Index, navigation, and conventions for the Freeplane architecture and technical knowledge base
-last_updated: 2026-11-28 01:12:20
+last_updated: 2026-11-28 10:08:12
 ---
 
 # Freeplane Knowledge Base
@@ -27,9 +27,9 @@ Do **not** load this proactively for routine single-file edits, isolated bug fix
 | Section | Status | Contents |
 |---|---|---|
 | [01 - Introduction & Goals](01-introduction-and-goals.md) | 🔴 | Purpose, use cases, quality goals, stakeholders |
-| [02 - Constraints](02-constraints.md) | 🔴 | Technical & organizational constraints |
+| [02 - Constraints](02-constraints.md) | 🟡 | Technical & organizational constraints |
 | [03 - Context & Scope](03-context-and-scope.md) | 🔴 | External systems, interfaces, context diagram |
-| [04 - Solution Strategy](04-solution-strategy.md) | 🔴 | Key technology/architecture decisions & rationale |
+| [04 - Solution Strategy](04-solution-strategy.md) | 🟡 | Key technology/architecture decisions & rationale |
 | [05 - Building Blocks](05-building-blocks/README.md) | 🟡 | Module map; deep dive on `freeplane` core |
 | [06 - Runtime View](06-runtime-view.md) | 🟡 | Key scenarios as sequence diagrams |
 | [07 - Deployment View](07-deployment-view.md) | 🟡 | Build pipeline, packaging per platform |

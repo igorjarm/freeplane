@@ -1,6 +1,6 @@
 ---
 description: Guidance for Claude Code when working with code in the Freeplane repository
-last_updated: 2026-11-28 01:12:20
+last_updated: 2026-11-28 10:09:42
 ---
 
 # CLAUDE.md
@@ -23,9 +23,11 @@ Freeplane uses Gradle as its primary build system. **Always use `gradle` command
 
 ### Distribution Commands
 - `gradle dist` - Create distribution packages
-- `gradle mac.dist` - Create macOS distribution
-- `gradle win.dist` - Create Windows distribution
-- `gradle linux-packages` - Create Linux packages
+- `gradle binZip` - Create the binary ZIP
+- `gradle freeplaneDeb` - Create the Debian package
+- `gradle windowsPortableInstaller` - Create the portable installer (Windows only)
+- `gradle windowsInstaller_jbr` / `windowsInstaller_zulu` - Create Windows installers (tasks exist only on Windows)
+- `gradle dmg4mac_{intel|apple}` - Create macOS DMG (tasks exist only on macOS with `macapp.properties` configured for codesigning)
 
 ## Project Architecture
 
@@ -34,7 +36,7 @@ Freeplane is a Java-based mind mapping application built with OSGi architecture 
 ### Core Architecture
 - **OSGi Framework**: Uses Knopflerfish OSGi framework for modular plugin system
 - **Multi-module Gradle project**: 17+ submodules with clear separation of concerns
-- **Java 8 compatibility**: Targets Java 8 for broad compatibility - avoid Java 9+ features
+- **Java 8 compatibility**: Java 8 is the default target - avoid Java 9+ features. Exceptions: `freeplane_plugin_ai` targets 17 (its bootstrap source set 8), `freeplane_mac` targets 15
 - **Plugin system**: Extensible through OSGi plugins for features like LaTeX, scripting, SVG support
 
 ### Key Modules
@@ -127,8 +129,9 @@ Freeplane is a Java-based mind mapping application built with OSGi architecture 
 
 ### Translation System
 - **Translation files location**: `freeplane/src/editor/resources/translations/Resources_*.properties` (relative to git root)
+- **English base texts**: `freeplane/src/viewer/resources/translations/Resources_en.properties`
 - **Gradle tasks**: `gradle check_translation` and `gradle format_translation` 
-- **Language support**: 25+ languages including RTL languages (Arabic, Hebrew)
+- **Language support**: 25+ languages including RTL (Arabic)
 
 #### Translation File Encoding
 - **CRITICAL**: Properties files use ISO-8859-1 encoding with Unicode escapes
@@ -235,9 +238,7 @@ git diff | head -20  # Verify only expected changes, no deletions
 - **Field organization**: Instance fields grouped logically after constants, methods ordered by visibility
 
 ### Logging System
-- **Freeplane uses proprietary logging utilities** (not standard Java logging)
-- Standard Java logging configuration in `logging.properties` only affects Swing and other Java log records
-- For Freeplane-specific logging, use the proprietary logging utilities directly
+- **Freeplane logs through `LogUtils`**, a thin wrapper around the `java.util.logging` logger `org.freeplane`
 - Use `LogUtils.warn()` and similar methods for Freeplane logging (as seen in existing codebase)
 
 ## Distribution and Packaging

@@ -1,6 +1,6 @@
 ---
 description: Index of cross-cutting architectural concepts spanning multiple modules
-last_updated: 2026-11-28 01:12:20
+last_updated: 2026-11-28 10:08:12
 ---
 
 # Cross-Cutting Concepts
@@ -14,7 +14,7 @@ last_updated: 2026-11-28 01:12:20
 | [Event & Listener System](event-listener-system.md) | 🔴 | Listeners, mouse event routing |
 | [Persistence & Map Model](persistence-and-map-model.md) | 🟡 | `.mm` XML schema, node model |
 | [Configuration & Properties](configuration-and-properties.md) | 🔴 | `freeplane.properties`, user prefs, migrations |
-| [Internationalization](internationalization.md) | 🔴 | Translation files, encoding rules |
+| [Internationalization](internationalization.md) | 🟡 | Translation files, encoding rules |
 | [Scripting Integration](scripting-integration.md) | 🔴 | Groovy API surface |
-| [Logging](logging.md) | 🔴 | `LogUtils` and proprietary logging |
+| [Logging](logging.md) | 🟡 | `LogUtils` on top of `java.util.logging` |
 | [Filter System](filter-system.md) | 🔴 | Filter/map context patterns |
