@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-11-28 15:33:39
+last_updated: 2026-11-28 17:47:03
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -353,6 +353,7 @@ unfinished items stay in the `bottom list`, and the `start work` alert flashes.
 * `gui-1-layout`: expanded history dates show the collapsed triangle; an urgent `TODO` item is shown without the `urgent` alert.
 * `gui-2-alerts`: two alerts are shown at once; by the text only the one with the highest precedence is shown.
 * `gui-day-2-3` to `gui-day-2-7`: some unfinished items are missing from the `bottom list`; by the text, every started and unfinished item is listed there.
+* `gui-1-layout` to `gui-day-2-7`: the `top list` is shown at full height; it shows at most 5 `records` and scrolls, see [gui.md](gui.md#top-list).
 * `gui-day-3-1`: earlier history is not shown; the order of the `bottom list` may differ, by the text the most recently `active` item is first.
 
 # Future improvements

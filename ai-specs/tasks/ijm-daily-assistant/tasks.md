@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-28 17:36:34
-status: M7, M9.1, M9.2, M9.3 and M9.5 approved
+last_updated: 2026-11-28 17:55:19
+status: M7, M9.1, M9.2, M9.3, M9.5 and M9.6 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -172,3 +172,10 @@ Read first: [gui.md](gui.md#work-items), [mission.md](mission.md#work-item-appea
 - [x] [gui.md](gui.md#work-items) describes the font
 
 Background: item rows set `Label.font`, which is bold in the Metal look and feel, while the `history` labels use the plain `Tree.font`.
+
+### M9.6 - Scrollable top list
+
+Read first: [gui.md](gui.md#top-list), [mission.md](mission.md#phases), all mocks in [gui/](gui/)
+
+- [x] the `top list` is at most 5 items high and gets a vertical scrollbar when it holds more
+- [x] when a `record` is added, the `top list` scrolls to the bottom, so the new one is visible
