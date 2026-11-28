@@ -7,6 +7,7 @@ import org.freeplane.plugin.ijm.dailyassistant.model.NodeEntry;
 import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
 import org.freeplane.plugin.ijm.dailyassistant.model.Status;
 import org.freeplane.plugin.ijm.dailyassistant.model.TimeLogEntry;
+import org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord;
 
 final class WorkSessions {
 	private final Board board;
@@ -40,14 +41,22 @@ final class WorkSessions {
 		board.endRunningPause(nodeId, clock.instant());
 		board.endRunningWork(nodeId, clock.instant());
 		board.liveItems().deactivate();
-		Status status = board.nodeEntries().find(nodeId).flatMap(NodeEntry::status)
-				.orElseThrow(() -> new IllegalStateException("active item without status: " + nodeId));
-		board.records().addToTopList(records.recordOf(nodeId, status, board.nodeEntries().isUrgent(nodeId)));
+		board.records().addToTopList(recordOf(nodeId));
+	}
+
+	void recordWithoutSession(String nodeId) {
+		board.records().addToTopList(recordOf(nodeId).withoutSession());
 	}
 
 	void endIfActive(String nodeId) {
 		if (board.liveItems().activeNodeId().filter(nodeId::equals).isPresent())
 			endActive();
+	}
+
+	private WorkRecord recordOf(String nodeId) {
+		Status status = board.nodeEntries().find(nodeId).flatMap(NodeEntry::status)
+				.orElseThrow(() -> new IllegalStateException("work item without status: " + nodeId));
+		return records.recordOf(nodeId, status, board.nodeEntries().isUrgent(nodeId));
 	}
 
 	private String activeNodeId() {

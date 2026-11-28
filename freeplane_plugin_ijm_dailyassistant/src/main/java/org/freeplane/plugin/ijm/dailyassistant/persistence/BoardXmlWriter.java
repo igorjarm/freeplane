@@ -78,6 +78,8 @@ class BoardXmlWriter {
 			element.setAttribute(TITLE, record.title());
 			element.setAttribute(STATUS, record.status().name());
 			element.setAttribute(URGENT, Boolean.toString(record.isUrgent()));
+			if (!record.hasSession())
+				element.setAttribute(WITHOUT_SESSION, Boolean.TRUE.toString());
 			record.backgroundColor().ifPresent(color -> element.setAttribute(BACKGROUND_COLOR, color));
 			record.textColor().ifPresent(color -> element.setAttribute(TEXT_COLOR, color));
 			record.icons().forEach(icon -> child(element, ICON).setAttribute(NAME, icon));

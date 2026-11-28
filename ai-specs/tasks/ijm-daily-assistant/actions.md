@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-11-28 11:08:36
+last_updated: 2026-11-28 11:30:43
 status: Q&A complete
 ---
 
@@ -69,11 +69,11 @@ The context menu offers `move` as "Move to pending" and "Move to backlog". Both,
 
 | Item | Effect |
 |---|---|
-| in the `bottom list`, non urgent | leaves it at once; no `live item` remains |
-| in `backlog` or `pending`, started or not | stays in place, shown as `DONE` or `irrelevant`, removed at `new day` |
-| urgent | stays in `urgent` until `new day`; if in the `bottom list`, it leaves that at once |
+| non urgent, in `backlog`, `pending` or the `bottom list`, started or not | leaves at once; no `live item` remains |
+| urgent | stays in `urgent` until `new day`; leaves `backlog`, `pending` or the `bottom list` at once |
 
-A `record` is made only if the item was `active`.
+* A `record` is always made, also if the item was not `active`.
+* A `record` made for an item that was not `active` does not count for the proposed date.
 
 ## reopen
 
@@ -87,7 +87,8 @@ A `record` is made only if the item was `active`.
 * `mark urgent` on a `node` without a `live item` only sets the flag and color; nothing appears on the board.
 * A `node` without a `status` keeps its look when flagged; the urgent color appears once it has a `status`.
 * `unmark urgent` on a started item removes the flag only; the item stays where it is.
-* `unmark urgent` on a finished, started item that shows only in `urgent` removes its `live item`. Its `records` stay.
+* `unmark urgent` on a finished item that shows only in `urgent` removes its `live item`. Its `records` stay.
+* `unmark urgent` on a never started, unfinished item that shows only in `urgent` moves it to the top of `pending`.
 * The flag survives `remove` and `new day`.
 
 ## new day

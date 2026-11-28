@@ -14,9 +14,15 @@ public final class WorkRecord {
 	private final List<String> icons;
 	private final String backgroundColor;
 	private final String textColor;
+	private final boolean hasSession;
 
 	public WorkRecord(String nodeId, String title, Status status, boolean urgent, List<String> icons,
 			String backgroundColor, String textColor) {
+		this(nodeId, title, status, urgent, icons, backgroundColor, textColor, true);
+	}
+
+	private WorkRecord(String nodeId, String title, Status status, boolean urgent, List<String> icons,
+			String backgroundColor, String textColor, boolean hasSession) {
 		this.nodeId = Objects.requireNonNull(nodeId);
 		this.title = Objects.requireNonNull(title);
 		this.status = Objects.requireNonNull(status);
@@ -24,6 +30,15 @@ public final class WorkRecord {
 		this.icons = Collections.unmodifiableList(new ArrayList<>(icons));
 		this.backgroundColor = backgroundColor;
 		this.textColor = textColor;
+		this.hasSession = hasSession;
+	}
+
+	public WorkRecord withoutSession() {
+		return new WorkRecord(nodeId, title, status, urgent, icons, backgroundColor, textColor, false);
+	}
+
+	public boolean hasSession() {
+		return hasSession;
 	}
 
 	public String nodeId() {

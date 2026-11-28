@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-11-28 11:08:36
+last_updated: 2026-11-28 11:30:43
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -52,7 +52,7 @@ A `live item` is never without a place on the `board`.
 * `backlog` - available for work some time in the future, user ordered
 * `pending` - planned for work next, user ordered, primarily the daily plan
 * `execution` - work that has been started, made of two lists:
-  * `top list` - the log of the work done since the last `new day`, oldest first. One `record` each time a `work item` stops being `active`, so the same `node` can appear several times. Framed and grayed out, for information only.
+  * `top list` - the log of the work done since the last `new day`, oldest first. One `record` each time a `work item` stops being `active`, and one when an item that is not `active` is finished or marked irrelevant, so the same `node` can appear several times. Framed and grayed out, for information only.
   * `bottom list` - started and unfinished `live items`, one per `node`. The `active` `work item` is its first entry.
 * `urgent` - needs immediate attention. See [Urgent](#urgent).
 * `history` - `records` of past days, grouped by date. A `node` can appear many times.
@@ -116,18 +116,18 @@ Concepts currently missing in freeplane:
 | `stop` | The user puts the item down to continue later. Nothing is `active`. The item gets a `record` and stays in the `bottom list`. | `in progress` |
 | `block` | The user can't continue. Adds the stop-sign icon to the `node`. Can't be started until unblocked. Stays where it is. | `blocked` |
 | `unblock` | Removes the stop-sign icon. Does not start the item. | `in progress` if it had been started, otherwise `TODO` |
-| `finish` | The work is complete. The item gets a `record` if it was `active` and leaves the `bottom list`. | `DONE` |
+| `finish` | The work is complete. The item gets a `record` and leaves `backlog`, `pending` or the `bottom list`. | `DONE` |
 | `reopen` | A `DONE` item turns out not to be finished. It goes to the top of `pending`. | `TODO` |
 | `undetermine` | The user can't determine what to do. Stays where it is, can't be started until set to `TODO`. | `TBD` |
 | `set TODO` | For `TBD` and `irrelevant` items. | `TODO` |
-| `mark irrelevant` | Handled like `DONE` at `new day`. | `irrelevant` |
+| `mark irrelevant` | Handled like `finish`. | `irrelevant` |
 | `set information` | Applies to a `node` without a `live item`. | `information` |
 
 Nothing is ever started automatically. After the `active` item is finished, blocked or stopped, nothing is `active`;
 an interrupted item waits in the `bottom list` until the user consciously starts it.
 
-* `block`, `finish`, `undetermine` and `mark irrelevant` work on any `live item` that is not `DONE` or `irrelevant`. On the `active` item they also stop it and make a `record`; on other items no `record` is made.
-* `finish` and `mark irrelevant` remove a started item from the `bottom list` at once. A never started item in `backlog` or `pending` stays there until `new day`.
+* `block`, `finish`, `undetermine` and `mark irrelevant` work on any `live item` that is not `DONE` or `irrelevant`. On the `active` item they also stop it. `finish` and `mark irrelevant` always make a `record`; `block` and `undetermine` only on the `active` item.
+* `finish` and `mark irrelevant` remove the item from `backlog`, `pending` or the `bottom list` at once, started or not. An urgent item stays in `urgent` until `new day`.
 * `start` on another item while the `active` one is `paused` ends the pause and treats the paused item as interrupted.
 
 ### Board actions
@@ -137,7 +137,7 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 | `create` | Creates a `work item` for the selected `node`, with a target: `backlog`, `pending` or `urgent`. `status` becomes `TODO`, whatever it was before. If the `node` already has a `live item`, the existing one is selected instead. |
 | `move` | Move between `backlog` and `pending`, and reorder within either. A not yet finished item that is not `active` can be sent from `execution` back to either, keeping its `status`. Items flagged urgent can't be moved until the flag is removed. |
 | `mark urgent` | Sets the urgent flag on an existing `node` or `work item`. |
-| `unmark urgent` | Removes the urgent flag. Only ever done manually. A never started item that was created as `urgent` moves to the top of `pending`. |
+| `unmark urgent` | Removes the urgent flag. Only ever done manually. A never started, unfinished item that shows only in `urgent` moves to the top of `pending`. |
 | `remove` | Takes the `live item` off the `board`. The `node`, its `status`, its appearance and existing `records` stay. The `active` item must be stopped first. |
 | `goto` | Switches to the `board map` if needed, unfolds it and selects the `node`. |
 | `new day` | See [New day](#new-day). |
@@ -166,7 +166,7 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 1. The `active` item, if any (`paused` or not), is stopped. Its `record` goes to the bottom of the `top list`.
 2. A confirmation dialog proposes a date the user can change. The proposed date is the day on which most of the work in the `top list` was done, so working yesterday and triggering at 2 a.m. proposes yesterday.
 3. The `top list` is copied to `history` under that date and emptied. The `bottom list` is not copied. With an empty `top list`, nothing is added to `history` and no date is asked for.
-4. `DONE` and `irrelevant` items are removed from `execution`, `urgent`, `pending` and `backlog`.
+4. `DONE` and `irrelevant` items still on the `board` are removed.
 5. Unfinished items, including `blocked` and `TBD`, stay in the `bottom list`.
 6. Nothing is `active`.
 

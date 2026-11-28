@@ -95,9 +95,10 @@ class BoardXmlReader {
 	private WorkRecord readRecord(XMLElement element) {
 		List<String> icons = new ArrayList<>();
 		children(element, ICON).forEach(icon -> icons.add(required(icon, NAME)));
-		return new WorkRecord(required(element, NODE_ID), required(element, TITLE),
+		WorkRecord record = new WorkRecord(required(element, NODE_ID), required(element, TITLE),
 				Status.valueOf(required(element, STATUS)), readBoolean(element, URGENT), icons,
 				element.getAttribute(BACKGROUND_COLOR, null), element.getAttribute(TEXT_COLOR, null));
+		return Boolean.parseBoolean(element.getAttribute(WITHOUT_SESSION, null)) ? record.withoutSession() : record;
 	}
 
 	private TimeLogEntry readTimeLogEntry(XMLElement element) {
