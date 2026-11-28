@@ -1,11 +1,11 @@
 ---
 description: Key runtime scenarios in Freeplane as sequence diagrams
-last_updated: 2026-06-12 01:06:27
+last_updated: 2026-11-28 01:12:20
 ---
 
 # Runtime View
 
-**Status:** 🔴 Not started
+**Status:** 🟡 Draft — docking layout restore verified; other scenarios still TODO
 
 Scenarios to document as Mermaid `sequenceDiagram`s:
 
@@ -28,6 +28,28 @@ TODO — relates to [OSGi Plugin Architecture](08-cross-cutting-concepts/osgi-pl
 ## Scripting Execution
 
 TODO — relates to [Scripting Integration](08-cross-cutting-concepts/scripting-integration.md).
+
+## Docking Layout Restore
+
+`MapViewDockingWindows.loadLayout()` (`freeplane/src/main/java/org/freeplane/main/application/MapViewDockingWindows.java:702`):
+
+```mermaid
+sequenceDiagram
+    participant W as MapViewDockingWindows
+    participant R as InfoNode RootWindow
+    participant S as MapViewSerializer
+    W->>R: read(saved layout)
+    R->>S: readView() per saved view
+    S-->>R: restored view, or placeholder removed afterwards
+    W->>S: takeRestoredViews()
+    opt layout read failed
+        W->>R: read(empty configuration)
+        W->>R: setWindow(tabs with restored views)
+    end
+    W->>S: removeDummyViews()
+```
+
+A map view that cannot be restored is logged as a warning and does not abort the others.
 
 ## Export Pipeline
 

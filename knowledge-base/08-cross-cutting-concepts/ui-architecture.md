@@ -1,6 +1,6 @@
 ---
 description: Swing-based MVC/MVP architecture for Freeplane's UI, plus the main-window composition tree (docking, toolbars, side panels) and how views are registered/toggled
-last_updated: 2026-06-12 14:30:00
+last_updated: 2026-11-28 01:12:20
 ---
 
 # UI Architecture
@@ -27,7 +27,7 @@ JFrame
 Key points:
 - **`AuxiliarySplitPanes`** (`AuxiliarySplitPanes.java`, added 2025-08-23) is a generic N-level nested
   split-pane manager. Level 0 is hardcoded for the **Notes** panel (`MNoteController` calls
-  `insertComponentIntoSplitPane(0, notePanel, mode)`); level 1 is hardcoded for the **Outline** panel
+  `insertComponentIntoSplitPane(notePanel)`, and `ApplicationViewController` adds level 0 and the mode name); level 1 is hardcoded for the **Outline** panel
   (`MapAwareOutlinePane`, auto-created in the constructor when `numLevels >= 2`, lines 71-76).
   Each level's visibility is bound to a property via `bindAuxiliaryVisibilityToProperty(...)`
   (`note_location` / `outlineVisible`).
@@ -58,8 +58,13 @@ Standard toolbars/panels for mind-map mode are registered in one place:
 | `/fbuttons` | TOP | `FButtonBar` (also wired into global `IKeyStrokeProcessor` for F-key bindings) | `fbarVisible` |
 | `/filter_toolbar` | `FilterController.TOOLBAR_SIDE` | `FilterController.getFilterToolbar()` | `ShowFilterToolbarAction` |
 | `/status` | BOTTOM | `FrameController.getStatusBar()` (statusPanel) | `statusVisible` |
-| `/format` | RIGHT | `JTabbedPane` in a `CollapseableBoxBuilder` box — tabs: **Format Panel** (`StyleEditorPanel`) and **Attributes and Tags** (`AttributePanelManager` + `TagPanelManager`, combined in `createAttributesPanel()`) | `styleScrollPaneVisible` |
+| `/format` | RIGHT | `JTabbedPane` in a `CollapseableBoxBuilder` box — tabs: **Format Panel** (`StyleEditorPanel`) and **Attributes and Tags** (`AttributePanelManager` + `TagPanelManager`, combined in `createAttributesPanel()`). Further tabs are added to the same pane, see below | `styleScrollPaneVisible` |
 | `/icon_toolbar` | LEFT | `MIconController.getIconToolBarScrollPane()` | toggled via `ToggleLeftToolbarAction` |
+
+The `/format` tabbed pane is the shared `UITools.getFreeplaneTabbedPanel()`. Besides the two tabs
+above, tabs are added by `PresentationController.install()` (presentation), `ReminderHook`
+(calendar), `freeplane_plugin_ai` (AI chat) and `freeplane_plugin_ijm_dailyassistant` (daily
+assistant board).
 
 The **Status Bar** (`FrameController.java:163,192-196,245-247`) is a shared registry — many unrelated
 features call `addStatusInfo()` / `addStatusComponent()` to inject their own widgets (update-check,
@@ -75,7 +80,7 @@ Two main mechanisms toggle these views, both backed by boolean properties in `Re
   `ShowFilterToolbarAction`, `ShowFormatPanel`, `ShowHideNoteAction`, `ToggleStatusAction`,
   `ToggleScrollbarsAction`, `ToggleMenubarAction`, `ToggleFullScreenAction`) — all listed together in
   the right-click `map_popup` menu and the `View > Controls` submenu in
-  `freeplane/src/external/resources/xml/mindmapmodemenu.xml` (~lines 326-340, 704-716).
+  `freeplane/src/external/resources/xml/mindmapmodemenu.xml` (~lines 326-340, 733-745).
 
 Note: a visibility toggle existing for a view does **not** mean the underlying feature/data model is
 optional — e.g. Filter, Icons/Tags, Attributes, and Notes panels can be hidden, but `FilterController`,
@@ -90,6 +95,9 @@ core changes:
 - `freeplane_plugin_openmaps`, `freeplane_plugin_script` — add dialogs/viewers (`OpenMapsDialog`,
   Script Editor) plus menu entries gated by `plugin="org.freeplane.plugin.xxx"` attributes in the
   menu XML (shown only if the bundle is present).
+- `freeplane_plugin_ijm_dailyassistant` — adds a tab to the shared side panel (with its own toolbar
+  inside the panel), plus main-menu and node-popup submenus gated by
+  `plugin="org.freeplane.plugin.ijm_dailyassistant"`. The panel is skipped in headless mode.
 - `freeplane_plugin_latex`, `_formula`, `_markdown`, `_svg`, `_jsyntaxpane` — inline node-content
   rendering hooks, no persistent panels.
 

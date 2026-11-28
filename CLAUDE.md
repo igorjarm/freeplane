@@ -1,6 +1,6 @@
 ---
 description: Guidance for Claude Code when working with code in the Freeplane repository
-last_updated: 2026-06-12 01:06:27
+last_updated: 2026-11-28 01:12:20
 ---
 
 # CLAUDE.md
@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture & Technical Knowledge Base
 
-For questions about Freeplane's architecture, design patterns, module structure, layering, or when planning implementation work that spans multiple modules, consult the local knowledge base at `knowledge-base/README.md` (gitignored — may not be present for all contributors). Only load it when architectural context is relevant, not for routine single-file edits or translation updates.
+For questions about Freeplane's architecture, design patterns, module structure, layering, or when planning implementation work that spans multiple modules, consult the local knowledge base at `knowledge-base/README.md`. Only load it when architectural context is relevant, not for routine single-file edits or translation updates.
 
 ## Build System and Common Commands
 
