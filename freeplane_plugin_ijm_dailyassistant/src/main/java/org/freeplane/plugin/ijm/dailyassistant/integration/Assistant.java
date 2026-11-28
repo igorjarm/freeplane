@@ -194,11 +194,10 @@ public final class Assistant {
 
 	List<Command> commandsFor(ItemRef item) {
 		List<Command> available = new ArrayList<>();
-		if (!item.isRecord() && editableBoardMap().isPresent()) {
+		if (editableBoardMap().isPresent() && nodeExists(item.nodeId())) {
 			Commands commands = commands();
 			for (Command command : Command.values())
-				if (command != Command.GOTO && !command.name().startsWith("CREATE")
-						&& commands.isAvailable(command, item.nodeId()))
+				if (commands.isInContextMenu(command, item.nodeId(), item.isRecord()))
 					available.add(command);
 		}
 		if (nodeExists(item.nodeId()))

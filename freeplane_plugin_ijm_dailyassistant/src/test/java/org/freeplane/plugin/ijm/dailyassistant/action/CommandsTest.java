@@ -2,6 +2,8 @@ package org.freeplane.plugin.ijm.dailyassistant.action;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Arrays;
+
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 import org.junit.Test;
 
@@ -32,6 +34,38 @@ public class CommandsTest extends ActionTestBase {
 		pending("a");
 
 		assertThat(commands.isAvailable(Command.GOTO, "a")).isTrue();
+	}
+
+	@Test
+	public void recordOfAFinishedNodeOffersReopenOnly() {
+		pending("a", "b");
+		work.start("a");
+		work.start("b");
+		work.finish("a");
+
+		assertThat(Arrays.stream(Command.values())
+				.filter(command -> commands.isInContextMenu(command, "a", true)))
+				.containsExactly(Command.REOPEN);
+	}
+
+	@Test
+	public void recordOfAnUnfinishedNodeOffersNoChange() {
+		pending("a");
+		work.start("a");
+		work.stop("a");
+
+		assertThat(Arrays.stream(Command.values())
+				.filter(command -> commands.isInContextMenu(command, "a", true)))
+				.isEmpty();
+	}
+
+	@Test
+	public void contextMenuOfALiveItemLeavesOutCreateAndGoto() {
+		pending("a");
+
+		assertThat(commands.isInContextMenu(Command.START, "a", false)).isTrue();
+		assertThat(commands.isInContextMenu(Command.CREATE_PENDING, "a", false)).isFalse();
+		assertThat(commands.isInContextMenu(Command.GOTO, "a", false)).isFalse();
 	}
 
 	@Test
