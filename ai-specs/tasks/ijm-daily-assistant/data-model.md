@@ -1,6 +1,6 @@
 ---
 description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
-last_updated: 2026-11-27 13:48:53
+last_updated: 2026-11-28 11:30:43
 status: Q&A complete
 ---
 
@@ -24,7 +24,7 @@ That child name must stay unique, because Freeplane's own readers would otherwis
 | board attributes | `last_action_date`, `active` (node ID), `paused` |
 | `node_entries` | `node_entry`: `node_id`, `status`, `status_before_block`, `urgent_since` |
 | `backlog`, `pending`, `bottom_list`, `without_place` | `live_item` in order: `node_id`, `started`, `created_as_urgent` |
-| `top_list`, `history/day[date]` | `record`: `node_id`, `title`, `status`, `urgent`, `background_color`, `text_color`, child `icon[name]` |
+| `top_list`, `history/day[date]` | `record`: `node_id`, `title`, `status`, `urgent`, `background_color`, `text_color`, `without_session` (only if `true`), child `icon[name]` |
 | `time_log` | `work` and `pause`: `node_id`, `start`, `end`; `pause` also `reason`, `note` |
 | `view_state` | `collapsed_section`, `expanded_year`, `expanded_month`, `expanded_date`, each with `value` |
 
@@ -78,6 +78,7 @@ A frozen snapshot. Never changed after creation.
 | urgent flag | |
 | icons | all of them: stop sign and hand-set `meeting`, `call`, `message`, `chore items` |
 | color | background and text color, as it looked |
+| without session | made by `finish` or `mark irrelevant` on an item that was not `active`; no work session belongs to it |
 
 A `record` belongs to the `top list` or to one `history` date. Its date is the one confirmed at `new day`.
 

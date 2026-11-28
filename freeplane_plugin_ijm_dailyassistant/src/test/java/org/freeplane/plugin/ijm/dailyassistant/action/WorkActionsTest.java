@@ -78,7 +78,7 @@ public class WorkActionsTest extends ActionTestBase {
 	}
 
 	@Test
-	public void finishingAnInterruptedItemMakesNoRecord() {
+	public void finishingAnInterruptedItemRecordsItAsDoneAndRemovesIt() {
 		pending("a", "b");
 		work.start("a");
 		work.start("b");
@@ -86,19 +86,36 @@ public class WorkActionsTest extends ActionTestBase {
 		work.finish("a");
 
 		assertThat(items.find("a")).isEmpty();
-		assertThat(board.records().topList()).extracting(WorkRecord::status).containsExactly(Status.IN_PROGRESS);
+		assertThat(board.records().topList()).extracting(WorkRecord::status)
+				.containsExactly(Status.IN_PROGRESS, Status.DONE);
 	}
 
 	@Test
-	public void finishedItemStaysInPendingWhetherStartedOrNot() {
-		pending("a", "b");
-		work.start("a");
-		moveBack("a");
+	public void finishedItemLeavesPendingAndBacklogAndIsRecorded() {
+		pending("a");
+		actions.create("b", CreateTarget.BACKLOG);
 
 		work.finish("a");
 		work.markIrrelevant("b");
 
-		assertThat(items.in(Place.PENDING)).containsExactly("a", "b");
+		assertThat(items.all()).isEmpty();
+		assertThat(board.records().topList()).extracting(WorkRecord::status)
+				.containsExactly(Status.DONE, Status.IRRELEVANT);
+	}
+
+	@Test
+	public void finishedUrgentItemInPendingStaysOnlyInUrgentUntilUnmarked() {
+		pending("a");
+		actions.markUrgent("a");
+
+		work.finish("a");
+
+		assertThat(items.urgent()).containsExactly("a");
+		assertThat(items.placeOf("a")).isEmpty();
+
+		actions.unmarkUrgent("a");
+
+		assertThat(items.find("a")).isEmpty();
 	}
 
 	@Test

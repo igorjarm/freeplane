@@ -94,12 +94,15 @@ public final class WorkActions {
 	private void close(BoardAction action, String nodeId, Status status) {
 		begin(action, nodeId);
 		setStatus(nodeId, status);
-		sessions.endIfActive(nodeId);
-		if (board.liveItems().placeOf(nodeId).filter(Place.BOTTOM_LIST::equals).isPresent())
-			leaveBottomList(nodeId);
+		if (board.liveItems().activeNodeId().filter(nodeId::equals).isPresent())
+			sessions.endActive();
+		else
+			sessions.recordWithoutSession(nodeId);
+		if (board.liveItems().placeOf(nodeId).isPresent())
+			leavePlace(nodeId);
 	}
 
-	private void leaveBottomList(String nodeId) {
+	private void leavePlace(String nodeId) {
 		if (board.nodeEntries().isUrgent(nodeId))
 			board.liveItems().leavePlace(nodeId);
 		else

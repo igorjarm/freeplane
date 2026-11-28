@@ -34,7 +34,7 @@ public class NewDayTest extends ActionTestBase {
 		assertThat(items.activeNodeId()).isEmpty();
 		assertThat(board.records().topList()).isEmpty();
 		assertThat(board.records().historyOf(TODAY)).extracting(WorkRecord::nodeId)
-				.containsExactly("urgentDone", "open");
+				.containsExactly("urgentDone", "done", "irrelevant", "open");
 	}
 
 	@Test
@@ -95,6 +95,20 @@ public class NewDayTest extends ActionTestBase {
 		work.start("a");
 		hours(1);
 		work.stop("a");
+
+		assertThat(newDay.proposedDate()).contains(TODAY.plusDays(1));
+	}
+
+	@Test
+	public void finishingAnItemThatIsNotActiveAddsNoWorkTime() {
+		pending("a");
+		work.start("a");
+		hours(8);
+		work.stop("a");
+		newDay.run(TODAY);
+		hours(16);
+
+		work.finish("a");
 
 		assertThat(newDay.proposedDate()).contains(TODAY.plusDays(1));
 	}

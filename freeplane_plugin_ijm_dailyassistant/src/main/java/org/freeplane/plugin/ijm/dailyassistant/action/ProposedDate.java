@@ -45,6 +45,8 @@ final class ProposedDate {
 				.forEach(sessions::add);
 		unmatched.removeIf(session -> !session.end().isPresent());
 		for (WorkRecord record : board.records().topList()) {
+			if (!record.hasSession())
+				continue;
 			for (int index = unmatched.size() - 1; index >= 0; index--) {
 				if (unmatched.get(index).nodeId().equals(record.nodeId())) {
 					sessions.add(unmatched.remove(index));

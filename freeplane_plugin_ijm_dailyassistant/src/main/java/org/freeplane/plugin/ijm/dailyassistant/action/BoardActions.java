@@ -4,6 +4,7 @@ import java.time.Clock;
 
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.LiveItem;
+import org.freeplane.plugin.ijm.dailyassistant.model.NodeEntry;
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 import org.freeplane.plugin.ijm.dailyassistant.model.Status;
 
@@ -71,10 +72,16 @@ public final class BoardActions {
 	}
 
 	private void leaveUrgentOnlyItem(LiveItem item) {
-		if (item.isStarted())
+		if (item.isStarted() || isFinished(item.nodeId()))
 			board.liveItems().remove(item.nodeId());
 		else
 			board.liveItems().move(item.nodeId(), Place.PENDING, 0);
+	}
+
+	private boolean isFinished(String nodeId) {
+		return board.nodeEntries().find(nodeId).flatMap(NodeEntry::status)
+				.filter(status -> status == Status.DONE || status == Status.IRRELEVANT)
+				.isPresent();
 	}
 
 	private void requirePlanningPlace(Place place) {
