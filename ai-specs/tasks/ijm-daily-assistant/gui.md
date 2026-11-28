@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-11-28 13:53:03
+last_updated: 2026-11-28 15:18:35
 status: Q&A complete
 ---
 
@@ -55,7 +55,8 @@ No alerts in any of these cases.
 
 * One row per item: title, hand-set icons, stop sign, colors of the `node`.
 * Title is the `node` path without the map root, shortened from the left; tooltip shows the full path.
-* The `active` item has a red border.
+* Rows use the tree font of the look and feel, as the `history` year, month and date labels do, also for `history` `records`. No font style is forced. Title bars are bold.
+* The `active` item has a red border; its font does not differ.
 * Click selects. Double click is `goto`. Nothing is started by clicking.
 * Right click selects the item and opens the context menu with the available `actions`. `create` is left out of it.
 * At most one item is selected. A click in the map clears the selection, and a selection counts only while the panel is visible.

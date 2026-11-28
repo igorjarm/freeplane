@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-28 15:04:11
-status: M7, M9.1 and M9.3 approved
+last_updated: 2026-11-28 15:20:44
+status: M7, M9.1, M9.3 and M9.5 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -164,3 +164,17 @@ Open points:
 * Question: what happens with selected `nodes` that already have a `live item`? Proposal: they are skipped without a message; if all have one, the first is selected.
 * Question: what do the other `actions` in the `node` context menu do with several `nodes` selected?
 * Assumption to confirm: one undo step for all created items, and all three targets (`backlog`, `pending`, `urgent`).
+
+### M9.5 - Light font for work items
+
+Read first: [gui.md](gui.md#work-items), [mission.md](mission.md#work-item-appearance-and-link-to-the-node), [current-workflow.png](current-workflow.png)
+
+- [x] all item rows use the tree font of the look and feel (`Tree.font`), as the `history` year, month and date labels do: `top list`, `bottom list`, `urgent`, `pending`, `backlog` and `history` `records`. No font style is forced.
+- [x] the `active` item is marked by its red border only, not by font weight
+- [x] title bars of subpanes and sections stay bold
+- [x] the empty state texts, menus, dialogs and tooltips are not changed
+- [x] colors and the `top list` grey overlay are not changed
+- [x] the manual checklist includes legibility of grey `DONE` and `irrelevant` rows, in and outside the `top list`; adjust only after Igor has seen it
+- [x] [gui.md](gui.md#work-items) describes the font
+
+Background: item rows set `Label.font`, which is bold in the Metal look and feel, while the `history` labels use the plain `Tree.font`.

@@ -29,7 +29,7 @@ class ItemRow extends JComponent {
 	private boolean selected;
 
 	ItemRow() {
-		setFont(UIManager.getFont("Label.font"));
+		setFont(UIManager.getFont("Tree.font"));
 		setOpaque(true);
 	}
 
