@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-12-06 20:41:00
-status: M7, M9.1, M9.2, M9.3, M9.5, M9.6 and M9.7 approved
+last_updated: 2026-12-06 23:15:45
+status: M7, M9.1, M9.2, M9.3, M9.5, M9.6, M9.7 and M9.8 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -192,3 +192,10 @@ Read first: [actions.md](actions.md#start-new), [gui.md](gui.md#dialogs), [data-
 - [x] unit tests for availability, name validation and the action logic; manual checklist for the dialog and undo
 
 Note: `start new` is not offered on `records`, and has no shortcut, Tools entry or toolbar button.
+
+### M9.8 - Set TODO on started items
+
+Read first: [actions.md](actions.md#availability), [mission.md](mission.md#work-actions)
+
+- [x] `set TODO` is also available on a not `active` `live item` that is `in progress` or `blocked`; status only, place and started flag unchanged, stop sign removed
+- [x] unit tests for availability and effect
