@@ -174,6 +174,48 @@ public class WorkActionsTest extends ActionTestBase {
 	}
 
 	@Test
+	public void setTodoChangesOnlyTheStatusOfAStartedItem() {
+		pending("a", "b");
+		work.start("a");
+		work.start("b");
+
+		assertThat(availability.isAvailable(BoardAction.SET_TODO, "b")).isFalse();
+		assertThat(availability.isAvailable(BoardAction.SET_TODO, "a")).isTrue();
+		work.setTodo("a");
+
+		assertThat(status("a")).isEqualTo(Status.TODO);
+		assertThat(items.in(Place.BOTTOM_LIST)).containsExactly("b", "a");
+		assertThat(items.activeNodeId()).contains("b");
+		assertThat(items.find("a").get().isStarted()).isTrue();
+		assertThat(availability.isAvailable(BoardAction.SET_TODO, "a")).isFalse();
+		assertThat(availability.isAvailable(BoardAction.START, "a")).isTrue();
+	}
+
+	@Test
+	public void setTodoOnABlockedItemRemovesTheBlock() {
+		pending("a");
+		work.block("a");
+
+		work.setTodo("a");
+
+		assertThat(status("a")).isEqualTo(Status.TODO);
+		assertThat(board.nodeEntries().find("a").get().statusBeforeBlock()).isEmpty();
+	}
+
+	@Test
+	public void setTodoIsNotOfferedForTodoDoneInformationOrNodesWithoutStatus() {
+		pending("a", "b");
+		work.start("b");
+		work.finish("b");
+		work.setInformation("c");
+
+		assertThat(availability.isAvailable(BoardAction.SET_TODO, "a")).isFalse();
+		assertThat(availability.isAvailable(BoardAction.SET_TODO, "b")).isFalse();
+		assertThat(availability.isAvailable(BoardAction.SET_TODO, "c")).isFalse();
+		assertThat(availability.isAvailable(BoardAction.SET_TODO, "unknown")).isFalse();
+	}
+
+	@Test
 	public void setTodoIsNotOfferedForStartedIrrelevantItemShownOnlyInUrgent() {
 		urgent("a");
 		urgent("b");

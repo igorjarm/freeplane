@@ -43,7 +43,8 @@ public final class Availability {
 		case UNDETERMINE:
 			return item.isPresent() && unfinished && status != Status.TBD;
 		case SET_TODO:
-			return status == Status.TBD || status == Status.IRRELEVANT && !isStartedWithoutPlace(item);
+			return !active && (status == Status.TBD || status == Status.IRRELEVANT && !isStartedWithoutPlace(item)
+					|| item.isPresent() && (status == Status.IN_PROGRESS || status == Status.BLOCKED));
 		case SET_INFORMATION:
 			return !item.isPresent();
 		case CREATE:

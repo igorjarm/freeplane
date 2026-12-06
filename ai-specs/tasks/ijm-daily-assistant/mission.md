@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-06 20:00:53
+last_updated: 2026-12-06 23:15:45
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -121,7 +121,7 @@ Concepts currently missing in freeplane:
 | `finish` | The work is complete. The item gets a `record` and leaves `backlog`, `pending` or the `bottom list`. | `DONE` |
 | `reopen` | A `DONE` item turns out not to be finished. It goes to the top of `pending`. | `TODO` |
 | `undetermine` | The user can't determine what to do. Stays where it is, can't be started until set to `TODO`. | `TBD` |
-| `set TODO` | For `TBD` and `irrelevant` items. | `TODO` |
+| `set TODO` | For `live items` that are `in progress`, `blocked`, `TBD` or `irrelevant`, and for `nodes` without a `live item` that are `TBD` or `irrelevant`. Not for the `active` item: `stop` it first. Changes only the `status`; the place on the `board` and whether the item was ever started stay as they are. On a `blocked` item it removes the stop-sign icon. | `TODO` |
 | `mark irrelevant` | Handled like `finish`. | `irrelevant` |
 | `set information` | Applies to a `node` without a `live item`. | `information` |
 
