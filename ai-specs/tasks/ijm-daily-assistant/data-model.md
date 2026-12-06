@@ -1,6 +1,6 @@
 ---
 description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
-last_updated: 2026-11-28 11:30:43
+last_updated: 2026-12-06 20:00:53
 status: Q&A complete
 ---
 
@@ -112,7 +112,7 @@ A `record` belongs to the `top list` or to one `history` date. Its date is the o
 
 ## Undo
 
-* One undo step reverts the whole `action`: board data, `node` appearance and time log.
+* One undo step reverts the whole `action`: board data, `node` appearance and time log. For `start new` this includes the creation of the new `node`.
 * The view state is not part of undo.
 
 # Open points

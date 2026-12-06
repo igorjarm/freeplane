@@ -1,6 +1,6 @@
 ---
 description: Integration points of the ijm-daily-assistant with Freeplane; there are no external integrations.
-last_updated: 2026-11-28 13:53:03
+last_updated: 2026-12-06 20:00:53
 status: Q&A complete
 ---
 
@@ -16,7 +16,7 @@ status: Q&A complete
 * Panel left of the map, see [gui.md](gui.md#panel).
 * Every `action` is a registered Freeplane action, so hotkeys can be assigned.
 * A "Daily assistant" submenu under Tools: show board, add board, `new day`, work and board `actions`.
-* Entries in the `node` context menu.
+* Entries in the `node` context menu, including `start new`, which is offered in the context menus only, with no Tools entry.
 * All texts are translation keys, see [tech-requirements.md](tech-requirements.md#language).
 
 # Freeplane integration points
@@ -31,6 +31,7 @@ status: Q&A complete
 | map opened and removed | `IMapLifeCycleListener` |
 | current map | map selection listener |
 | undo | the mode controller's undoable actors |
+| new `subnode` of `start new` | Freeplane's own new-child creation, as last child; its undo is part of the same undo step as the `start` |
 
 # Required core changes
 

@@ -832,6 +832,7 @@
 		<Entry builder="separator" />
 		<Entry name="ijmDailyAssistantNodeMenu" textKey="ijm.dailyassistant.menu" plugin="org.freeplane.plugin.ijm_dailyassistant">
 			<Entry name="IjmDailyAssistant.node.start" />
+			<Entry name="IjmDailyAssistant.node.start_new" />
 			<Entry name="IjmDailyAssistant.node.pause" />
 			<Entry name="IjmDailyAssistant.node.resume" />
 			<Entry name="IjmDailyAssistant.node.stop" />

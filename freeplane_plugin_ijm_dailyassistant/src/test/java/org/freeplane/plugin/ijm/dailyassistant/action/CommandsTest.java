@@ -69,9 +69,65 @@ public class CommandsTest extends ActionTestBase {
 	}
 
 	@Test
+	public void startNewIsAvailableForAnyNodeAndEveryUnfinishedOrFinishedItem() {
+		assertThat(commands.isAvailable(Command.START_NEW, "unknown")).isTrue();
+		pending("a", "b", "c");
+		work.start("a");
+		work.block("b");
+		work.finish("c");
+
+		for (String nodeId : new String[] { "a", "b", "c" })
+			assertThat(commands.isInContextMenu(Command.START_NEW, nodeId, false)).as(nodeId).isTrue();
+	}
+
+	@Test
+	public void startNewIsNotOfferedOnRecords() {
+		pending("a");
+		work.start("a");
+		work.stop("a");
+
+		assertThat(commands.isInContextMenu(Command.START_NEW, "a", true)).isFalse();
+	}
+
+	@Test
+	public void startNewStartsTheNewNodeAndLeavesTheParentAlone() {
+		pending("parent");
+		work.start("parent");
+
+		commands.startNew("child");
+
+		assertThat(items.activeNodeId()).contains("child");
+		assertThat(items.in(Place.BOTTOM_LIST)).containsExactly("child", "parent");
+		assertThat(status("child")).isEqualTo(org.freeplane.plugin.ijm.dailyassistant.model.Status.IN_PROGRESS);
+		assertThat(status("parent")).isEqualTo(org.freeplane.plugin.ijm.dailyassistant.model.Status.IN_PROGRESS);
+		assertThat(board.nodeEntries().isUrgent("child")).isFalse();
+		assertThat(board.records().topList()).hasSize(1);
+	}
+
+	@Test
+	public void startNewKeepsAPendingParentInPending() {
+		pending("parent");
+
+		commands.startNew("child");
+
+		assertThat(items.in(Place.PENDING)).containsExactly("parent");
+		assertThat(items.activeNodeId()).contains("child");
+	}
+
+	@Test
+	public void startNewDoesNotMakeTheChildUrgentWhenTheParentIsUrgent() {
+		urgent("parent");
+
+		commands.startNew("child");
+
+		assertThat(board.nodeEntries().isUrgent("child")).isFalse();
+		assertThat(board.nodeEntries().isUrgent("parent")).isTrue();
+	}
+
+	@Test
 	public void everyBoardChangingCommandCanBeExecuted() {
 		for (Command command : Command.values()) {
-			if (command == Command.GOTO || command == Command.PAUSE)
+			if (command == Command.GOTO || command == Command.PAUSE || command == Command.START_NEW)
 				continue;
 			ActionTestBase fresh = new ActionTestBase();
 			Commands freshCommands = new Commands(fresh.board, fresh.clock, fresh.recordFactory);

@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-11-28 17:55:19
-status: M7, M9.1, M9.2, M9.3, M9.5 and M9.6 approved
+last_updated: 2026-12-06 20:41:00
+status: M7, M9.1, M9.2, M9.3, M9.5, M9.6 and M9.7 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -179,3 +179,16 @@ Read first: [gui.md](gui.md#top-list), [mission.md](mission.md#phases), all mock
 
 - [x] the `top list` is at most 5 items high and gets a vertical scrollbar when it holds more
 - [x] when a `record` is added, the `top list` scrolls to the bottom, so the new one is visible
+
+### M9.7 - Start new
+
+Read first: [actions.md](actions.md#start-new), [gui.md](gui.md#dialogs), [data-model.md](data-model.md#undo), [interface.md](interface.md), [mission.md](mission.md#actions)
+
+- [x] `start new` in the context menus of a `live item` and of a `node`: name dialog, new last-child `subnode`, started at once
+- [x] dialog: parent path shown, empty field, OK disabled while blank, Enter confirms, Esc and Cancel abort
+- [x] parent unchanged (except being stopped if `active`), new `subnode` not urgent, folded parent unfolded
+- [x] `new day` reminder before the dialog
+- [x] node creation and start are one undo step
+- [x] unit tests for availability, name validation and the action logic; manual checklist for the dialog and undo
+
+Note: `start new` is not offered on `records`, and has no shortcut, Tools entry or toolbar button.

@@ -2,6 +2,7 @@ package org.freeplane.plugin.ijm.dailyassistant.action;
 
 public enum Command {
 	START(BoardAction.START),
+	START_NEW(null),
 	PAUSE(BoardAction.PAUSE),
 	RESUME(BoardAction.RESUME),
 	STOP(BoardAction.STOP),

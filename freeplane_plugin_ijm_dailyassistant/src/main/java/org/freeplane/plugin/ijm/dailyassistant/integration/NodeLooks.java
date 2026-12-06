@@ -55,6 +55,13 @@ final class NodeLooks {
 				snapshot.textColor, false));
 	}
 
+	String pathOf(NodeModel node) {
+		TextController texts = modeController.getExtension(TextController.class);
+		if (node.getParentNode() == null)
+			return texts.getPlainTransformedTextWithoutNodeNumber(node).trim();
+		return NodeTitle.of(node, texts::getPlainTransformedTextWithoutNodeNumber);
+	}
+
 	void remember(NodeModel node) {
 		if (node.getID() != null)
 			lastSeen.put(node.getID(), snapshotOf(node));
