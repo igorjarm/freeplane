@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-11-28 17:47:03
+last_updated: 2026-12-06 20:00:53
 status: Q&A complete
 ---
 
@@ -59,7 +59,7 @@ No alerts in any of these cases.
 * Rows use the tree font of the look and feel, as the `history` year, month and date labels do, also for `history` `records`. No font style is forced. Title bars are bold.
 * The `active` item has a red border; its font does not differ.
 * Click selects. Double click is `goto`. Nothing is started by clicking.
-* Right click selects the item and opens the context menu with the available `actions`. `create` is left out of it.
+* Right click selects the item and opens the context menu with the available `actions`, including `start new` on `live items`. `create` is left out of it.
 * At most one item is selected. A click in the map clears the selection, and a selection counts only while the panel is visible.
 * A selected item that moves to another place stays selected.
 * When `create` finds an existing item, its section is expanded, and the item is scrolled to and selected.
@@ -104,6 +104,7 @@ The tree scrolls to the bottom when a board is opened and when `history` changes
 | `pause` | reason (lunch, call, interruption, private, other), optional text; last reason preselected; Enter confirms; Cancel leaves the item not paused |
 | `new day` | proposed date, editable; confirm or cancel |
 | `new day` reminder | "Run new day now?" yes / no |
+| `start new` | shows the path of the parent `node` ("New subnode of: <path>"); empty single-line input field, focused; buttons OK and Cancel; OK is disabled while the field is empty or blank; Enter confirms (when OK is enabled), Esc or Cancel aborts |
 | delete `node` with `live item` | warning; confirm or cancel |
 
 # Alerts

@@ -1,12 +1,27 @@
 package org.freeplane.plugin.ijm.dailyassistant.integration;
 
+import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Dialog;
+import java.awt.FlowLayout;
+import java.awt.Window;
+import java.awt.event.KeyEvent;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Optional;
+import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.JPanel;
+import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -18,6 +33,7 @@ import javax.swing.SpinnerDateModel;
 import org.freeplane.core.resources.ResourceController;
 import org.freeplane.core.ui.components.UITools;
 import org.freeplane.core.util.TextUtils;
+import org.freeplane.plugin.ijm.dailyassistant.action.SubnodeName;
 import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
 
 class Dialogs {
@@ -56,6 +72,65 @@ class Dialogs {
 		if (!confirmed(content, "new_day.title", JOptionPane.QUESTION_MESSAGE))
 			return Optional.empty();
 		return Optional.of(model.getDate().toInstant().atZone(zone).toLocalDate());
+	}
+
+	Optional<String> askSubnodeName(String parentPath) {
+		Window owner = UITools.getCurrentRootComponent() instanceof Window
+				? (Window) UITools.getCurrentRootComponent()
+				: null;
+		JDialog dialog = new JDialog(owner, text("start_new.title"), Dialog.ModalityType.APPLICATION_MODAL);
+		JTextField name = new JTextField(30);
+		JButton ok = new JButton(UIManager.getString("OptionPane.okButtonText"));
+		JButton cancel = new JButton(UIManager.getString("OptionPane.cancelButtonText"));
+		ok.setEnabled(false);
+		name.getDocument().addDocumentListener(new DocumentListener() {
+			@Override
+			public void insertUpdate(DocumentEvent e) {
+				update();
+			}
+
+			@Override
+			public void removeUpdate(DocumentEvent e) {
+				update();
+			}
+
+			@Override
+			public void changedUpdate(DocumentEvent e) {
+				update();
+			}
+
+			private void update() {
+				ok.setEnabled(SubnodeName.isValid(name.getText()));
+			}
+		});
+		String[] result = new String[1];
+		ok.addActionListener(event -> {
+			if (ok.isEnabled()) {
+				result[0] = name.getText();
+				dialog.dispose();
+			}
+		});
+		name.addActionListener(event -> ok.doClick());
+		cancel.addActionListener(event -> dialog.dispose());
+		dialog.getRootPane().registerKeyboardAction(event -> dialog.dispose(),
+				KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
+		dialog.getRootPane().setDefaultButton(ok);
+		JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+		buttons.add(ok);
+		buttons.add(cancel);
+		JPanel content = new JPanel(new BorderLayout(0, 6));
+		content.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+		JPanel fields = new JPanel(new BorderLayout(0, 6));
+		fields.add(new JLabel(text("start_new.parent") + " " + parentPath), BorderLayout.NORTH);
+		fields.add(name, BorderLayout.CENTER);
+		content.add(fields, BorderLayout.CENTER);
+		content.add(buttons, BorderLayout.SOUTH);
+		dialog.setContentPane(content);
+		dialog.pack();
+		dialog.setLocationRelativeTo(owner);
+		SwingUtilities.invokeLater(name::requestFocusInWindow);
+		dialog.setVisible(true);
+		return SubnodeName.of(result[0]);
 	}
 
 	boolean askNewDayReminder() {

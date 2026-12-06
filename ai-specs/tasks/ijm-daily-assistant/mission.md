@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-11-28 17:47:03
+last_updated: 2026-12-06 20:00:53
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -112,6 +112,7 @@ Concepts currently missing in freeplane:
 | Action | Effect | Resulting `status` |
 |---|---|---|
 | `start` | The `work item` becomes `active` and the first entry of the `bottom list`. A previously `active` item stops being `active`, gets a `record` in the `top list` and stays in the `bottom list` right below. Available from `backlog`, `pending`, `urgent` and the `bottom list`, not for `blocked` or `TBD` items. Also available on a `node` without a `live item`, whatever its `status`: the new item goes straight to the top of the `bottom list`. | `in progress` |
+| `start new` | Asks the user for a name, creates a new `subnode` with that name as the last child of the selected `node` and `start`s it at once, as `start` does on a `node` without a `live item`. Available on any `node` and any `live item`, whatever its `status`. The target `node`, its `status` and its `live item` are not changed by it, except that an `active` target is stopped like any previously `active` item. The new `subnode` is never urgent. Cancelling the name dialog changes nothing. | `in progress` (the new `subnode`) |
 | `pause` | The `active` item stays `active` and is marked `paused`. The user picks a reason (lunch, call, interruption, private, other), with optional free text. | `in progress` |
 | `resume` | Removes `paused`; work on the same item continues. | `in progress` |
 | `stop` | The user puts the item down to continue later. Nothing is `active`. The item gets a `record` and stays in the `bottom list`. | `in progress` |
@@ -146,7 +147,7 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 ### Access to actions
 
 * Every `action` is available from a context menu, on the `work item` or the `node`.
-* `start`, `stop`, `pause`, `resume`, `finish` and `goto` can also have keyboard shortcuts.
+* `start`, `stop`, `pause`, `resume`, `finish` and `goto` can also have keyboard shortcuts. `start new` is offered in the context menus only.
 * Drag and drop moves and reorders items. Dragging a map `node` onto `pending`, `backlog` or `urgent` is `create`.
 * The `top list` and `history` are read-only: their `records` never change. They offer `goto` and, in the context menu, `reopen` while the `node` is `DONE`.
 

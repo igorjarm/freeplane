@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-11-28 15:00:19
+last_updated: 2026-12-06 20:00:53
 status: Q&A complete
 ---
 
@@ -30,6 +30,8 @@ status: Q&A complete
 
 `records` offer `goto` and, in their context menu only, `reopen`.
 
+`start new` is offered in the context menu of a `work item` (`live items` only, not `records`) and of a `node`, nowhere else: no shortcut, no Tools entry, no toolbar button.
+
 A selected map `node` is not a selected `work item`: shortcuts and Tools entries for `stop`, `pause`, `resume`, `finish` and `goto` act on the `active` item. The `node` context menu acts on the `node`. Shortcut and Tools `start` act on the selected `work item`, otherwise on the selected map `node`.
 
 The context menu offers `move` as "Move to pending" and "Move to backlog". Both, and `create`, place the item at the end of the list.
@@ -39,6 +41,7 @@ The context menu offers `move` as "Move to pending" and "Move to backlog". Both,
 | Action | Available when |
 |---|---|
 | `start` | `node` without a `live item`, whatever its `status`; or a `live item`, not `active`, not `blocked`, `TBD`, `DONE` or `irrelevant` |
+| `start new` | any `node` that exists, or any `live item` whose `node` exists, whatever the `status` |
 | `pause` | the `active` item, not `paused` |
 | `resume` | the `active` item, `paused` |
 | `stop` | the `active` item, `paused` or not |
@@ -68,6 +71,17 @@ On a `node` without a `live item`:
 * A `node` flagged urgent gets an urgent item, which also shows in `urgent`.
 * Offered in the `node` context menu, and by shortcut and Tools submenu when no `work item` is selected. The toolbar `start` acts on a selected `work item` only.
 * All of it is one undo step.
+
+## start new
+
+* The target is the selected `node`, or the `node` of the selected `live item`. It is called the parent below.
+* Order: the `new day` reminder (if due) first, then the name dialog, see [gui.md](gui.md#dialogs).
+* The new `subnode` is the last child of the parent, with the confirmed name (trimmed, single line, no length limit). A folded parent is unfolded. Duplicate names among siblings are allowed. The parent may be the map root.
+* The new `subnode` then gets what `start` gives a `node` without a `live item`: `status` `in progress`, a `live item` at the top of the `bottom list`, `active`. A previously `active` item, which may be the parent's, gets a `record` and waits below, as with `start`; a `paused` one is treated as interrupted.
+* The new `subnode` carries no urgent flag, whether or not the parent has one.
+* The parent's `status`, urgent flag, place and `live item` are not changed. It gets no `record` unless it was `active`.
+* Cancelling the name dialog changes nothing.
+* Creating the `subnode` and starting it are one undo step.
 
 ## create
 

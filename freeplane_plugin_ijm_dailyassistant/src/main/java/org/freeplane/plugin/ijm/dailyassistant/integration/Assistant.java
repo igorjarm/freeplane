@@ -343,17 +343,21 @@ public final class Assistant {
 	}
 
 	private boolean isAvailableForSelection(Command command) {
-		if (command == Command.START && selectedItem().isPresent())
+		if (isItemTargeted(command) && selectedItem().isPresent())
 			return isAvailableForItem(command, selectedItem().get());
 		Optional<NodeModel> node = selectedBoardNode();
 		return node.isPresent() && commands().isAvailable(command, idOf(node.get()));
 	}
 
 	private void runForSelection(Command command) {
-		if (command == Command.START && selectedItem().isPresent())
+		if (isItemTargeted(command) && selectedItem().isPresent())
 			run(command, selectedItem().get().nodeId());
 		else
 			runForSelectedNode(command);
+	}
+
+	private static boolean isItemTargeted(Command command) {
+		return command == Command.START || command == Command.START_NEW;
 	}
 
 	private void runForSelectedNode(Command command) {
@@ -390,6 +394,10 @@ public final class Assistant {
 			goTo(nodeId);
 			return;
 		}
+		if (command == Command.START_NEW) {
+			startNew(nodeId);
+			return;
+		}
 		if (command != Command.PAUSE) {
 			change(nodeId, commands -> {
 				if (commands.changesNothing(command, nodeId)) {
@@ -406,6 +414,24 @@ public final class Assistant {
 			return;
 		dialogs.askPause().ifPresent(pause -> perform(map, nodeId,
 				() -> commands().pause(nodeId, pause.reason, pause.note)));
+	}
+
+	private void startNew(String parentId) {
+		MapModel map = editableBoardMap().get();
+		remindOfNewDay(map, board());
+		NodeModel parent = map.getNodeForID(parentId);
+		if (parent == null)
+			return;
+		Optional<String> name = dialogs.askSubnodeName(looks.pathOf(parent));
+		if (!name.isPresent())
+			return;
+		Board board = board();
+		transaction.perform(map, board, () -> {
+			String newId = new SubnodeCreator(modeController).createLastChild(parent, name.get()).createID();
+			commands().startNew(newId);
+			looks.apply(map, board, newId);
+		});
+		refreshActions();
 	}
 
 	private void change(String nodeId, Predicate<Commands> possible, Consumer<Commands> change) {

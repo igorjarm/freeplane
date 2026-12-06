@@ -22,6 +22,8 @@ public final class Commands {
 	public boolean isAvailable(Command command, String nodeId) {
 		if (command == Command.GOTO)
 			return board.liveItems().find(nodeId).isPresent();
+		if (command == Command.START_NEW)
+			return true;
 		return availability.isAvailable(command.action(), nodeId);
 	}
 
@@ -97,6 +99,10 @@ public final class Commands {
 		default:
 			throw new IllegalArgumentException("not a board change: " + command);
 		}
+	}
+
+	public void startNew(String newNodeId) {
+		work.start(newNodeId);
 	}
 
 	public void pause(String nodeId, PauseReason reason, String note) {
