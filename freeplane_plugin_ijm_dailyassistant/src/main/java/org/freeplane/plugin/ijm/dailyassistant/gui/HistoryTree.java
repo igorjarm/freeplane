@@ -128,7 +128,7 @@ class HistoryTree extends JTree {
 					DefaultMutableTreeNode dateNode = new DefaultMutableTreeNode(date);
 					monthNode.add(dateNode);
 					records.historyOf(date)
-							.forEach(record -> dateNode.add(new DefaultMutableTreeNode(BoardView.of(record), false)));
+							.forEach(record -> dateNode.add(new DefaultMutableTreeNode(BoardView.of(record, date, java.time.ZoneId.systemDefault()), false)));
 				}
 			}
 		}

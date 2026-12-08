@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 public final class ItemView {
 	private final String nodeId;
@@ -12,15 +13,22 @@ public final class ItemView {
 	private final String backgroundColor;
 	private final String textColor;
 	private final boolean active;
+	private final SessionHint hint;
 
 	public ItemView(String nodeId, String title, List<String> icons, String backgroundColor, String textColor,
 			boolean active) {
+		this(nodeId, title, icons, backgroundColor, textColor, active, null);
+	}
+
+	public ItemView(String nodeId, String title, List<String> icons, String backgroundColor, String textColor,
+			boolean active, SessionHint hint) {
 		this.nodeId = Objects.requireNonNull(nodeId);
 		this.title = Objects.requireNonNull(title);
 		this.icons = Collections.unmodifiableList(new ArrayList<>(icons));
 		this.backgroundColor = backgroundColor;
 		this.textColor = textColor;
 		this.active = active;
+		this.hint = hint;
 	}
 
 	public String nodeId() {
@@ -43,12 +51,16 @@ public final class ItemView {
 		return textColor;
 	}
 
+	public Optional<SessionHint> hint() {
+		return Optional.ofNullable(hint);
+	}
+
 	public boolean isActive() {
 		return active;
 	}
 
 	ItemView asActive() {
-		return new ItemView(nodeId, title, icons, backgroundColor, textColor, true);
+		return new ItemView(nodeId, title, icons, backgroundColor, textColor, true, hint);
 	}
 
 	@Override
@@ -58,11 +70,11 @@ public final class ItemView {
 		ItemView item = (ItemView) other;
 		return active == item.active && nodeId.equals(item.nodeId) && title.equals(item.title)
 				&& icons.equals(item.icons) && Objects.equals(backgroundColor, item.backgroundColor)
-				&& Objects.equals(textColor, item.textColor);
+				&& Objects.equals(textColor, item.textColor) && Objects.equals(hint, item.hint);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(nodeId, title, icons, backgroundColor, textColor, active);
+		return Objects.hash(nodeId, title, icons, backgroundColor, textColor, active, hint);
 	}
 }

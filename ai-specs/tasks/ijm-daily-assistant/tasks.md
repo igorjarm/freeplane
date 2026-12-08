@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-12-08 20:59:57
-status: M7, M9.1, M9.2, M9.3, M9.5, M9.6, M9.7, M9.8 and M9.9 approved
+last_updated: 2026-12-08 21:24:30
+status: M7, M9.1, M9.2, M9.3, M9.5, M9.6, M9.7, M9.8, M9.9 and M9.10 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -209,3 +209,12 @@ Read first: [actions.md](actions.md#rename-date), [gui.md](gui.md#dialogs), [dat
 - [x] expanded state follows, new date selected and shown, time log untouched
 - [x] no `new day` reminder, one undo step
 - [x] unit tests for the rules; manual checklist for the dialog, tree and undo
+
+### M9.10 - Hint on records
+
+Read first: [gui.md](gui.md#record-hint), [data-model.md](data-model.md#record), [mission.md](mission.md#work-item-appearance-and-link-to-the-node)
+
+- [x] a new `record` stores the start and the work time (without pauses) of its session
+- [x] tooltip of a `record` in the `top list` and `history`: path, then `<start> : <work time>`; date added when it differs from the date the `record` is filed under
+- [x] `records` without a session show "no work session"; older `records` show the path only
+- [x] unit tests for the formatting, the stored values and the round trip

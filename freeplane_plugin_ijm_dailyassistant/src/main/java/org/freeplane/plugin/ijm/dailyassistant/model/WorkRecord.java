@@ -1,5 +1,7 @@
 package org.freeplane.plugin.ijm.dailyassistant.model;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -15,14 +17,16 @@ public final class WorkRecord {
 	private final String backgroundColor;
 	private final String textColor;
 	private final boolean hasSession;
+	private final Instant sessionStart;
+	private final Duration workTime;
 
 	public WorkRecord(String nodeId, String title, Status status, boolean urgent, List<String> icons,
 			String backgroundColor, String textColor) {
-		this(nodeId, title, status, urgent, icons, backgroundColor, textColor, true);
+		this(nodeId, title, status, urgent, icons, backgroundColor, textColor, true, null, null);
 	}
 
 	private WorkRecord(String nodeId, String title, Status status, boolean urgent, List<String> icons,
-			String backgroundColor, String textColor, boolean hasSession) {
+			String backgroundColor, String textColor, boolean hasSession, Instant sessionStart, Duration workTime) {
 		this.nodeId = Objects.requireNonNull(nodeId);
 		this.title = Objects.requireNonNull(title);
 		this.status = Objects.requireNonNull(status);
@@ -31,10 +35,25 @@ public final class WorkRecord {
 		this.backgroundColor = backgroundColor;
 		this.textColor = textColor;
 		this.hasSession = hasSession;
+		this.sessionStart = sessionStart;
+		this.workTime = workTime;
 	}
 
 	public WorkRecord withoutSession() {
-		return new WorkRecord(nodeId, title, status, urgent, icons, backgroundColor, textColor, false);
+		return new WorkRecord(nodeId, title, status, urgent, icons, backgroundColor, textColor, false, null, null);
+	}
+
+	public WorkRecord withSession(Instant start, Duration work) {
+		return new WorkRecord(nodeId, title, status, urgent, icons, backgroundColor, textColor, true,
+				Objects.requireNonNull(start), Objects.requireNonNull(work));
+	}
+
+	public Optional<Instant> sessionStart() {
+		return Optional.ofNullable(sessionStart);
+	}
+
+	public Optional<Duration> workTime() {
+		return Optional.ofNullable(workTime);
 	}
 
 	public boolean hasSession() {

@@ -3,6 +3,7 @@ package org.freeplane.plugin.ijm.dailyassistant.persistence;
 import static org.freeplane.plugin.ijm.dailyassistant.persistence.BoardFormat.*;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Year;
@@ -98,7 +99,11 @@ class BoardXmlReader {
 		WorkRecord record = new WorkRecord(required(element, NODE_ID), required(element, TITLE),
 				Status.valueOf(required(element, STATUS)), readBoolean(element, URGENT), icons,
 				element.getAttribute(BACKGROUND_COLOR, null), element.getAttribute(TEXT_COLOR, null));
-		return Boolean.parseBoolean(element.getAttribute(WITHOUT_SESSION, null)) ? record.withoutSession() : record;
+		if (Boolean.parseBoolean(element.getAttribute(WITHOUT_SESSION, null)))
+			return record.withoutSession();
+		Optional<Instant> start = optional(element, SESSION_START, Instant::parse);
+		Optional<Duration> work = optional(element, WORK_SECONDS, seconds -> Duration.ofSeconds(Long.parseLong(seconds)));
+		return start.isPresent() && work.isPresent() ? record.withSession(start.get(), work.get()) : record;
 	}
 
 	private TimeLogEntry readTimeLogEntry(XMLElement element) {
