@@ -15,6 +15,8 @@ public interface PanelListener {
 
 	JPopupMenu menuFor(ItemRef item);
 
+	JPopupMenu menuForHistoryDate(java.time.LocalDate date);
+
 	boolean canDrop(Transferable dropped, Area target);
 
 	void drop(Transferable dropped, Area target, int shownIndex);

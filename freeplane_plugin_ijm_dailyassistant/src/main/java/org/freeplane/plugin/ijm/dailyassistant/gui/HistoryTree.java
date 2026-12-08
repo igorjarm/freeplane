@@ -91,6 +91,13 @@ class HistoryTree extends JTree {
 				if (path == null || !e.isPopupTrigger())
 					return;
 				setSelectionPath(path);
+				Object shown = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+				if (shown instanceof LocalDate) {
+					JPopupMenu menu = listener.menuForHistoryDate((LocalDate) shown);
+					if (menu.getComponentCount() > 0)
+						menu.show(HistoryTree.this, e.getX(), e.getY());
+					return;
+				}
 				refOf(path).ifPresent(ref -> {
 					JPopupMenu menu = listener.menuFor(ref);
 					if (menu.getComponentCount() > 0)
@@ -132,6 +139,20 @@ class HistoryTree extends JTree {
 		}
 		finally {
 			restoring = false;
+		}
+	}
+
+	void reveal(LocalDate date) {
+		DefaultMutableTreeNode root = (DefaultMutableTreeNode) getModel().getRoot();
+		java.util.Enumeration<?> nodes = root.depthFirstEnumeration();
+		while (nodes.hasMoreElements()) {
+			DefaultMutableTreeNode node = (DefaultMutableTreeNode) nodes.nextElement();
+			if (date.equals(node.getUserObject())) {
+				TreePath path = new TreePath(node.getPath());
+				setSelectionPath(path);
+				scrollPathToVisible(path);
+				return;
+			}
 		}
 	}
 

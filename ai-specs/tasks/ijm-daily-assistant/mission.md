@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-06 23:15:45
+last_updated: 2026-12-08 20:58:12
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -143,13 +143,14 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 | `remove` | Takes the `live item` off the `board`. The `node`, its `status`, its appearance and existing `records` stay. The `active` item must be stopped first. |
 | `goto` | Switches to the `board map` if needed, unfolds it and selects the `node`. |
 | `new day` | See [New day](#new-day). |
+| `rename date` | Corrects the date of a day in `history`: all its `records` move to the new date, unchanged. Offered on a date of `history` only. The new date must not be in the future, must differ from the old one and must not exist in `history` yet; there is no merging of days. The time log is not changed. Never triggers the `new day` reminder. |
 
 ### Access to actions
 
 * Every `action` is available from a context menu, on the `work item` or the `node`.
 * `start`, `stop`, `pause`, `resume`, `finish` and `goto` can also have keyboard shortcuts. `start new` is offered in the context menus only.
 * Drag and drop moves and reorders items. Dragging a map `node` onto `pending`, `backlog` or `urgent` is `create`.
-* The `top list` and `history` are read-only: their `records` never change. They offer `goto` and, in the context menu, `reopen` while the `node` is `DONE`.
+* The `top list` and `history` are read-only: their `records` never change. They offer `goto` and, in the context menu, `reopen` while the `node` is `DONE`. The one exception is `rename date`, which changes only the date a day of `history` is filed under; it is offered in the context menu of a date of `history`.
 
 ## Urgent
 
@@ -182,7 +183,7 @@ If the user forgot to run it, the `assistant` reminds them on the first `action`
 * A date keeps its `records` in the order worked, including repeats.
 * Running `new day` twice for the same date appends to that date.
 * On first opening, the current year and month are expanded and all dates collapsed. The user's choices are remembered.
-* Read-only. Nothing can be deleted from `history` in the first version.
+* Read-only, except that a date can be renamed with `rename date`. Nothing can be deleted from `history` in the first version.
 
 ## Work item appearance and link to the node
 

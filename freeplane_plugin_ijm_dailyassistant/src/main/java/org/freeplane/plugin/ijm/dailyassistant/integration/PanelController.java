@@ -4,6 +4,7 @@ import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -55,6 +56,17 @@ final class PanelController implements PanelListener {
 			JMenuItem entry = new JMenuItem(
 					TextUtils.getText("IjmDailyAssistant.node." + command.name().toLowerCase(Locale.ROOT) + ".text"));
 			entry.addActionListener(event -> assistant.run(command, item.nodeId()));
+			menu.add(entry);
+		}
+		return menu;
+	}
+
+	@Override
+	public JPopupMenu menuForHistoryDate(LocalDate date) {
+		JPopupMenu menu = new JPopupMenu();
+		if (assistant.canRenameHistoryDate()) {
+			JMenuItem entry = new JMenuItem(TextUtils.getText("IjmDailyAssistant.history.rename_date.text"));
+			entry.addActionListener(event -> assistant.renameHistoryDate(date));
 			menu.add(entry);
 		}
 		return menu;

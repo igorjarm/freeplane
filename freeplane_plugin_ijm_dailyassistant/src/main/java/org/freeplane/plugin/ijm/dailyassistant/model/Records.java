@@ -43,6 +43,14 @@ public final class Records {
 		other.history.forEach((date, records) -> history.put(date, new ArrayList<>(records)));
 	}
 
+	public void renameHistoryDate(LocalDate from, LocalDate to) {
+		if (!history.containsKey(from))
+			throw new IllegalArgumentException("no history for " + from);
+		if (history.containsKey(to))
+			throw new IllegalArgumentException("history already has " + to);
+		history.put(to, history.remove(from));
+	}
+
 	public void moveTopListToHistory(LocalDate date) {
 		topList.forEach(record -> addToHistory(date, record));
 		topList.clear();
