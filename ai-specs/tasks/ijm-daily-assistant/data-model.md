@@ -1,6 +1,6 @@
 ---
 description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
-last_updated: 2026-12-06 20:00:53
+last_updated: 2026-12-08 20:58:12
 status: Q&A complete
 ---
 
@@ -80,7 +80,7 @@ A frozen snapshot. Never changed after creation.
 | color | background and text color, as it looked |
 | without session | made by `finish` or `mark irrelevant` on an item that was not `active`; no work session belongs to it |
 
-A `record` belongs to the `top list` or to one `history` date. Its date is the one confirmed at `new day`.
+A `record` belongs to the `top list` or to one `history` date. Its date is the one confirmed at `new day`, or the one set later by `rename date`; the time log keeps the real times and is not changed by it.
 
 ## Time log
 
@@ -113,7 +113,7 @@ A `record` belongs to the `top list` or to one `history` date. Its date is the o
 ## Undo
 
 * One undo step reverts the whole `action`: board data, `node` appearance and time log. For `start new` this includes the creation of the new `node`.
-* The view state is not part of undo.
+* The view state is not part of undo. For `rename date` the undo step reverts the dates of `history`.
 
 # Open points
 

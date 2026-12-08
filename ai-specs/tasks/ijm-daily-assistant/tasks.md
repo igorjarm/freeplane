@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-12-06 23:15:45
-status: M7, M9.1, M9.2, M9.3, M9.5, M9.6, M9.7 and M9.8 approved
+last_updated: 2026-12-08 20:59:57
+status: M7, M9.1, M9.2, M9.3, M9.5, M9.6, M9.7, M9.8 and M9.9 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -199,3 +199,13 @@ Read first: [actions.md](actions.md#availability), [mission.md](mission.md#work-
 
 - [x] `set TODO` is also available on a not `active` `live item` that is `in progress` or `blocked`; status only, place and started flag unchanged, stop sign removed
 - [x] unit tests for availability and effect
+
+### M9.9 - Rename a date in history
+
+Read first: [actions.md](actions.md#rename-date), [gui.md](gui.md#dialogs), [data-model.md](data-model.md#record), [mission.md](mission.md#board-actions)
+
+- [x] `rename date` in the context menu of a date node of `history`: moves all `records` of the day to the new date
+- [x] dialog with the `new day` date control; OK disabled for an unchanged, future or existing date, with a message
+- [x] expanded state follows, new date selected and shown, time log untouched
+- [x] no `new day` reminder, one undo step
+- [x] unit tests for the rules; manual checklist for the dialog, tree and undo

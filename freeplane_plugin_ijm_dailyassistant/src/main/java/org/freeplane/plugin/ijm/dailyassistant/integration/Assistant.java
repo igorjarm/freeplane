@@ -37,6 +37,7 @@ import org.freeplane.plugin.ijm.dailyassistant.action.Availability;
 import org.freeplane.plugin.ijm.dailyassistant.action.BoardAction;
 import org.freeplane.plugin.ijm.dailyassistant.action.Command;
 import org.freeplane.plugin.ijm.dailyassistant.action.Commands;
+import org.freeplane.plugin.ijm.dailyassistant.action.HistoryDates;
 import org.freeplane.plugin.ijm.dailyassistant.action.NewDay;
 import org.freeplane.plugin.ijm.dailyassistant.action.NodeRemoval;
 import org.freeplane.plugin.ijm.dailyassistant.action.RecordFactory;
@@ -414,6 +415,27 @@ public final class Assistant {
 			return;
 		dialogs.askPause().ifPresent(pause -> perform(map, nodeId,
 				() -> commands().pause(nodeId, pause.reason, pause.note)));
+	}
+
+	boolean canRenameHistoryDate() {
+		return editableBoardMap().isPresent();
+	}
+
+	void renameHistoryDate(LocalDate date) {
+		if (!canRenameHistoryDate())
+			return;
+		MapModel map = editableBoardMap().get();
+		Board board = board();
+		HistoryDates dates = new HistoryDates(board, clock);
+		Optional<LocalDate> newDate = dialogs.askHistoryDate(date, chosen -> dates.check(date, chosen));
+		if (!newDate.isPresent() || dates.check(date, newDate.get()) != HistoryDates.Check.OK)
+			return;
+		transaction.perform(map, board, () -> dates.rename(date, newDate.get()));
+		refreshActions();
+		if (panel != null) {
+			refreshPanel();
+			panel.revealHistoryDate(newDate.get());
+		}
 	}
 
 	private void startNew(String parentId) {

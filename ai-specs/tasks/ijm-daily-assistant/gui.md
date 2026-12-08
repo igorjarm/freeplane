@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-12-06 20:00:53
+last_updated: 2026-12-08 20:58:12
 status: Q&A complete
 ---
 
@@ -78,7 +78,7 @@ Ordered by the time of flagging, newest at the bottom. Not reorderable.
 
 ## History
 
-Read-only tree as in [mission.md](mission.md#history). Its `records` offer selection, `goto` and `reopen`, without the grey overlay.
+Read-only tree as in [mission.md](mission.md#history). Its `records` offer selection, `goto` and `reopen`, without the grey overlay. A date node offers `rename date` in its context menu; year and month nodes offer nothing.
 
 A year or month that `new day` adds to `history` appears expanded; its dates are collapsed.
 The tree scrolls to the bottom when a board is opened and when `history` changes.
@@ -103,6 +103,7 @@ The tree scrolls to the bottom when a board is opened and when `history` changes
 |---|---|
 | `pause` | reason (lunch, call, interruption, private, other), optional text; last reason preselected; Enter confirms; Cancel leaves the item not paused |
 | `new day` | proposed date, editable; confirm or cancel |
+| `rename date` | the same date control as `new day`, prefilled with the old date; OK and Cancel; OK is disabled, with a short message, while the date is unchanged, in the future or already in `history` |
 | `new day` reminder | "Run new day now?" yes / no |
 | `start new` | shows the path of the parent `node` ("New subnode of: <path>"); empty single-line input field, focused; buttons OK and Cancel; OK is disabled while the field is empty or blank; Enter confirms (when OK is enabled), Esc or Cancel aborts |
 | delete `node` with `live item` | warning; confirm or cancel |

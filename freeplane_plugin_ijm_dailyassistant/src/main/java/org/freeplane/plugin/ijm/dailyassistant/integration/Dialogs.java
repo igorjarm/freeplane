@@ -1,6 +1,7 @@
 package org.freeplane.plugin.ijm.dailyassistant.integration;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dialog;
 import java.awt.FlowLayout;
@@ -10,6 +11,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.Locale;
+import java.util.function.Function;
 import java.util.Optional;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
@@ -33,6 +35,7 @@ import javax.swing.SpinnerDateModel;
 import org.freeplane.core.resources.ResourceController;
 import org.freeplane.core.ui.components.UITools;
 import org.freeplane.core.util.TextUtils;
+import org.freeplane.plugin.ijm.dailyassistant.action.HistoryDates;
 import org.freeplane.plugin.ijm.dailyassistant.action.SubnodeName;
 import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
 
@@ -131,6 +134,48 @@ class Dialogs {
 		SwingUtilities.invokeLater(name::requestFocusInWindow);
 		dialog.setVisible(true);
 		return SubnodeName.of(result[0]);
+	}
+
+	Optional<LocalDate> askHistoryDate(LocalDate oldDate, Function<LocalDate, HistoryDates.Check> check) {
+		ZoneId zone = ZoneId.systemDefault();
+		SpinnerDateModel model = new SpinnerDateModel();
+		model.setValue(Date.from(oldDate.atTime(12, 0).atZone(zone).toInstant()));
+		JSpinner date = new JSpinner(model);
+		date.setEditor(new JSpinner.DateEditor(date, "yyyy-MM-dd"));
+		JLabel message = new JLabel(" ");
+		message.setForeground(Color.RED);
+		JOptionPane pane = new JOptionPane(new Object[] { new JLabel(text("rename_date.date")), date, message },
+				JOptionPane.QUESTION_MESSAGE, JOptionPane.OK_CANCEL_OPTION);
+		JButton ok = new JButton(UIManager.getString("OptionPane.okButtonText"));
+		JButton cancel = new JButton(UIManager.getString("OptionPane.cancelButtonText"));
+		pane.setOptions(new Object[] { ok, cancel });
+		pane.setInitialValue(cancel);
+		JDialog dialog = pane.createDialog(UITools.getCurrentRootComponent(), text("rename_date.title"));
+		Runnable update = () -> {
+			HistoryDates.Check result = check.apply(chosen(model, zone));
+			ok.setEnabled(result == HistoryDates.Check.OK);
+			message.setText(result == HistoryDates.Check.OK ? " " : text("rename_date." + result.name().toLowerCase(Locale.ROOT)));
+		};
+		model.addChangeListener(event -> update.run());
+		update.run();
+		ok.addActionListener(event -> {
+			pane.setValue(ok);
+			dialog.dispose();
+		});
+		cancel.addActionListener(event -> {
+			pane.setValue(cancel);
+			dialog.dispose();
+		});
+		dialog.getRootPane().setDefaultButton(ok);
+		dialog.setVisible(true);
+		dialog.dispose();
+		if (pane.getValue() != ok)
+			return Optional.empty();
+		return Optional.of(chosen(model, zone));
+	}
+
+	private static LocalDate chosen(SpinnerDateModel model, ZoneId zone) {
+		return model.getDate().toInstant().atZone(zone).toLocalDate();
 	}
 
 	boolean askNewDayReminder() {

@@ -1,6 +1,6 @@
 ---
 description: Integration points of the ijm-daily-assistant with Freeplane; there are no external integrations.
-last_updated: 2026-12-06 20:00:53
+last_updated: 2026-12-08 20:58:12
 status: Q&A complete
 ---
 
@@ -16,6 +16,7 @@ status: Q&A complete
 * Panel left of the map, see [gui.md](gui.md#panel).
 * Every `action` is a registered Freeplane action, so hotkeys can be assigned.
 * A "Daily assistant" submenu under Tools: show board, add board, `new day`, work and board `actions`.
+* A context menu on the date nodes of `history` with `rename date`; it is not a registered Freeplane action.
 * Entries in the `node` context menu, including `start new`, which is offered in the context menus only, with no Tools entry.
 * All texts are translation keys, see [tech-requirements.md](tech-requirements.md#language).
 

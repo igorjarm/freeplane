@@ -121,6 +121,10 @@ public class AssistantPanel extends JPanel {
 		});
 	}
 
+	public void revealHistoryDate(java.time.LocalDate date) {
+		SwingUtilities.invokeLater(() -> history.reveal(date));
+	}
+
 	private void select(ItemRef item) {
 		selected = item;
 		rows.highlight(item);

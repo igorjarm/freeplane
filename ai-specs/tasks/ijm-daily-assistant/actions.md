@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-12-06 23:15:45
+last_updated: 2026-12-08 20:58:12
 status: Q&A complete
 ---
 
@@ -30,6 +30,8 @@ status: Q&A complete
 
 `records` offer `goto` and, in their context menu only, `reopen`.
 
+`rename date` is offered in the context menu of a date node of `history`, nowhere else: not on year or month nodes, not on `records`, no shortcut, Tools entry or toolbar button. Its target is that date, not a `node` or `work item`.
+
 `start new` is offered in the context menu of a `work item` (`live items` only, not `records`) and of a `node`, nowhere else: no shortcut, no Tools entry, no toolbar button.
 
 A selected map `node` is not a selected `work item`: shortcuts and Tools entries for `stop`, `pause`, `resume`, `finish` and `goto` act on the `active` item. The `node` context menu acts on the `node`. Shortcut and Tools `start` act on the selected `work item`, otherwise on the selected map `node`.
@@ -58,6 +60,7 @@ The context menu offers `move` as "Move to pending" and "Move to backlog". Both,
 | `mark urgent` / `unmark urgent` | any `node` or `live item` without / with the flag |
 | `remove` | `live item`, not `active` |
 | `goto` | `work item` whose `node` exists |
+| `rename date` | a date of `history`; the board exists |
 | `new day` | the board exists |
 
 # Details
@@ -114,6 +117,15 @@ On a `node` without a `live item`:
 * `unmark urgent` on a finished item that shows only in `urgent` removes its `live item`. Its `records` stay.
 * `unmark urgent` on a never started, unfinished item that shows only in `urgent` moves it to the top of `pending`.
 * The flag survives `remove` and `new day`.
+
+## rename date
+
+* Dialog: the same date control as `new day`, prefilled with the old date, OK and Cancel, see [gui.md](gui.md#dialogs).
+* OK is enabled only for a valid new date: different from the old one, not after today (clock of the `assistant`), and not already a date in `history`. A short message names the reason while OK is disabled. Days are never merged.
+* All `records` of the old date move to the new date in their order, unchanged. The old date disappears. The `top list`, `live items`, `node entries` and the time log are not changed.
+* The expanded state of the date follows it. The year and month of the new date are expanded, the new date is selected and shown. A year or month left without dates disappears.
+* Never triggers the `new day` reminder and does not update the last action date, like `goto`.
+* One undo step, see [data-model.md](data-model.md#undo). Cancelling changes nothing.
 
 ## new day
 
