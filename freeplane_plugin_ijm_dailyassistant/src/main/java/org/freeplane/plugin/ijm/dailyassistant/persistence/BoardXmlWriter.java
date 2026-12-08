@@ -80,6 +80,8 @@ class BoardXmlWriter {
 			element.setAttribute(URGENT, Boolean.toString(record.isUrgent()));
 			if (!record.hasSession())
 				element.setAttribute(WITHOUT_SESSION, Boolean.TRUE.toString());
+			record.sessionStart().ifPresent(start -> element.setAttribute(SESSION_START, start.toString()));
+			record.workTime().ifPresent(work -> element.setAttribute(WORK_SECONDS, Long.toString(work.getSeconds())));
 			record.backgroundColor().ifPresent(color -> element.setAttribute(BACKGROUND_COLOR, color));
 			record.textColor().ifPresent(color -> element.setAttribute(TEXT_COLOR, color));
 			record.icons().forEach(icon -> child(element, ICON).setAttribute(NAME, icon));

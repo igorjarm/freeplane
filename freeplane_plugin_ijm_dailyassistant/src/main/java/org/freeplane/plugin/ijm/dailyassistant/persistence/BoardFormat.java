@@ -34,6 +34,8 @@ final class BoardFormat {
 	static final String BACKGROUND_COLOR = "background_color";
 	static final String TEXT_COLOR = "text_color";
 	static final String WITHOUT_SESSION = "without_session";
+	static final String SESSION_START = "session_start";
+	static final String WORK_SECONDS = "work_seconds";
 	static final String ICON = "icon";
 	static final String NAME = "name";
 

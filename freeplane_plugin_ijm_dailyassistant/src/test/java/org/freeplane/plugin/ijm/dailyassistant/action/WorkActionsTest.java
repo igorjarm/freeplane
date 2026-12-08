@@ -150,6 +150,35 @@ public class WorkActionsTest extends ActionTestBase {
 	}
 
 	@Test
+	public void recordKeepsTheStartAndTheWorkTimeWithoutPauses() {
+		pending("a");
+		java.time.Instant start = clock.instant();
+		work.start("a");
+		hours(1);
+		work.pause("a", org.freeplane.plugin.ijm.dailyassistant.model.PauseReason.LUNCH, null);
+		hours(2);
+		work.resume("a");
+		hours(3);
+		work.stop("a");
+
+		org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord record = board.records().topList().get(0);
+
+		assertThat(record.sessionStart()).contains(start);
+		assertThat(record.workTime()).contains(java.time.Duration.ofHours(4));
+	}
+
+	@Test
+	public void recordOfAFinishedItemThatWasNotActiveHasNoSession() {
+		pending("a");
+
+		work.finish("a");
+
+		org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord record = board.records().topList().get(0);
+		assertThat(record.hasSession()).isFalse();
+		assertThat(record.sessionStart()).isEmpty();
+	}
+
+	@Test
 	public void undeterminedItemNeedsSetTodoBeforeStarting() {
 		pending("a");
 		work.undetermine("a");

@@ -1,5 +1,8 @@
 package org.freeplane.plugin.ijm.dailyassistant.view;
 
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -17,8 +20,10 @@ public final class BoardView {
 	private final List<ItemView> backlog;
 	private final List<ItemView> urgent;
 
-	private BoardView(Board board, Function<String, Optional<ItemView>> nodes) {
-		topList = board.records().topList().stream().map(BoardView::of).collect(Collectors.toList());
+	private BoardView(Board board, Function<String, Optional<ItemView>> nodes, Clock clock) {
+		LocalDate today = LocalDate.now(clock);
+		topList = board.records().topList().stream().map(record -> of(record, today, clock.getZone()))
+				.collect(Collectors.toList());
 		bottomList = liveItems(board, board.liveItems().in(Place.BOTTOM_LIST), nodes);
 		pending = liveItems(board, board.liveItems().in(Place.PENDING), nodes);
 		backlog = liveItems(board, board.liveItems().in(Place.BACKLOG), nodes);
@@ -26,7 +31,16 @@ public final class BoardView {
 	}
 
 	public static BoardView of(Board board, Function<String, Optional<ItemView>> nodes) {
-		return new BoardView(board, nodes);
+		return new BoardView(board, nodes, Clock.systemDefaultZone());
+	}
+
+	public static BoardView of(Board board, Function<String, Optional<ItemView>> nodes, Clock clock) {
+		return new BoardView(board, nodes, clock);
+	}
+
+	public static ItemView of(WorkRecord record, LocalDate filedUnder, ZoneId zone) {
+		return new ItemView(record.nodeId(), record.title(), record.icons(), record.backgroundColor().orElse(null),
+				record.textColor().orElse(null), false, SessionHint.of(record, filedUnder, zone).orElse(null));
 	}
 
 	public static ItemView of(WorkRecord record) {

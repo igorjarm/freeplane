@@ -14,7 +14,9 @@ import javax.swing.UIManager;
 import org.freeplane.core.ui.components.UITools;
 import org.freeplane.features.icon.MindIcon;
 import org.freeplane.features.icon.factory.IconStoreFactory;
+import org.freeplane.core.util.TextUtils;
 import org.freeplane.plugin.ijm.dailyassistant.view.ItemView;
+import org.freeplane.plugin.ijm.dailyassistant.view.SessionHint;
 import org.freeplane.plugin.ijm.dailyassistant.view.ShortenedTitle;
 
 class ItemRow extends JComponent {
@@ -47,9 +49,21 @@ class ItemRow extends JComponent {
 			if (icon.getIcon() != null)
 				icons.add(icon.getIcon());
 		}
-		setToolTipText(shown.title());
+		setToolTipText(tooltipOf(shown));
 		setBorder(shown.isActive() ? BorderFactory.createLineBorder(Color.RED, ACTIVE_BORDER)
 				: BorderFactory.createEmptyBorder(ACTIVE_BORDER, ACTIVE_BORDER, ACTIVE_BORDER, ACTIVE_BORDER));
+	}
+
+	private static String tooltipOf(ItemView shown) {
+		if (!shown.hint().isPresent())
+			return shown.title();
+		SessionHint hint = shown.hint().get();
+		String line = hint.isNoSession() ? TextUtils.getText("ijm.dailyassistant.hint.no_session") : hint.line();
+		return "<html>" + escaped(shown.title()) + "<br>" + escaped(line) + "</html>";
+	}
+
+	private static String escaped(String text) {
+		return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
 	}
 
 	void setSelected(boolean newSelected) {

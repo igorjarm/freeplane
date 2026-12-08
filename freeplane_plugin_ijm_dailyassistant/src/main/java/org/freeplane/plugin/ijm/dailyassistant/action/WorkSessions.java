@@ -1,6 +1,8 @@
 package org.freeplane.plugin.ijm.dailyassistant.action;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.util.Optional;
 
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.NodeEntry;
@@ -38,10 +40,14 @@ final class WorkSessions {
 
 	void endActive() {
 		String nodeId = activeNodeId();
-		board.endRunningPause(nodeId, clock.instant());
-		board.endRunningWork(nodeId, clock.instant());
+		Instant now = clock.instant();
+		Optional<SessionTimes.Session> session = SessionTimes.runningSession(board.timeLog(), nodeId, now);
+		board.endRunningPause(nodeId, now);
+		board.endRunningWork(nodeId, now);
 		board.liveItems().deactivate();
-		board.records().addToTopList(recordOf(nodeId));
+		WorkRecord record = recordOf(nodeId);
+		board.records().addToTopList(
+				session.map(found -> record.withSession(found.start, found.workTime)).orElse(record));
 	}
 
 	void recordWithoutSession(String nodeId) {

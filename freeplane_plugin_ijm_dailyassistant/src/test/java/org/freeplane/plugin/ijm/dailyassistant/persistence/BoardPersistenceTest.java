@@ -119,7 +119,8 @@ public class BoardPersistenceTest {
 		board.liveItems().pause();
 		board.liveItems().addWithoutPlace(new LiveItem("ID_urgent", false, true));
 		WorkRecord record = new WorkRecord("ID_active", "A <b> & \"c\" / äд", Status.IN_PROGRESS, true,
-				Arrays.asList("stop-sign", "calendar"), "#ffff99", "#000000");
+				Arrays.asList("stop-sign", "calendar"), "#ffff99", "#000000")
+				.withSession(CLOCK.instant().minusSeconds(90), java.time.Duration.ofSeconds(75));
 		WorkRecord plainRecord = new WorkRecord("ID_gone", "", Status.DONE, false, Collections.emptyList(), null, null)
 				.withoutSession();
 		board.records().addToTopList(record);

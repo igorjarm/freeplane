@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-12-08 20:58:12
+last_updated: 2026-12-08 21:23:10
 status: Q&A complete
 ---
 
@@ -63,6 +63,17 @@ No alerts in any of these cases.
 * At most one item is selected. A click in the map clears the selection, and a selection counts only while the panel is visible.
 * A selected item that moves to another place stays selected.
 * When `create` finds an existing item, its section is expanded, and the item is scrolled to and selected.
+
+## Record hint
+
+The tooltip of a `record` in the `top list` and in `history` shows the full path, then one more line for the work session of that `record`:
+
+* `<start> : <work time>`, for example `09:32 : 1d 23h 59m 59s`.
+* `<start>` is `HH:mm` in the system time zone. `yyyy-MM-dd HH:mm` when the date of the start differs from the date the `record` is filed under: its date in `history`, today in the `top list`.
+* `<work time>` is the length of the session without its pauses. Largest nonzero unit first, every smaller unit shown even when zero, seconds always: `5m 3s`, `2h 0m 4s`, `0s`.
+* A `record` without a work session (made by `finish` or `mark irrelevant` on an item that was not `active`) shows the line "no work session".
+* `records` made before the session was stored show the path only.
+* `live items` keep the path-only tooltip.
 
 ## Top list
 
