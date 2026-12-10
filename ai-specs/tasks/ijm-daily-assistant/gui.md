@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-12-08 21:23:10
+last_updated: 2026-12-10 21:37:26
 status: Q&A complete
 ---
 
@@ -18,7 +18,7 @@ A panel of its own left of the map, standard Freeplane look. From left to right:
 Content, top to bottom:
 
 1. toolbar
-2. `history`, `urgent` and `work` subpanes, vertically resizable, see [mission.md](mission.md#gui-layout)
+2. `history`, `urgent`, `recurring` and `work` subpanes, in this order, vertically resizable, see [mission.md](mission.md#gui-layout)
 3. status bar, empty, reserved
 
 Dragging the dividers between the subpanes changes their heights. The heights are kept in Freeplane's settings, the same for every map.
@@ -38,6 +38,8 @@ A small icon toolbar like the one in the notes panel, with tooltips:
 | `finish`, `goto` | selection, otherwise `active` item |
 | `new day` | board |
 | `create` in `backlog`, `pending`, `urgent` | selected map `node` |
+
+There is no toolbar button for `create` in `recurring`; use the `node` context menu or drag and drop.
 
 Buttons are disabled when the `action` is unavailable, see [actions.md](actions.md#availability).
 
@@ -87,6 +89,10 @@ Framed. `records` keep their colors; a transparent grey overlay over them gives 
 
 Ordered by the time of flagging, newest at the bottom. Not reorderable.
 
+## Recurring subpane
+
+Titled `Recurring`, between `urgent` and `work`; collapsible by its title bar, expanded on first opening. Rows as in [Work items](#work-items), ordered by the user, reorderable by drag and drop. A started item shows here exactly as before, with the usual `active` red border when it is `active`; it also shows in the `bottom list`. The subpane never flashes: no alert belongs to it. Its height is kept like that of the other subpanes.
+
 ## History
 
 Read-only tree as in [mission.md](mission.md#history). Its `records` offer selection, `goto` and `reopen`, without the grey overlay. A date node offers `rename date` in its context menu; year and month nodes offer nothing.
@@ -98,13 +104,14 @@ The tree scrolls to the bottom when a board is opened and when `history` changes
 
 | Drag | Drop on | Effect |
 |---|---|---|
-| item in `backlog`, `pending` | `backlog`, `pending` | `move` or reorder |
-| unfinished, not `active` item in `execution` | `backlog`, `pending` | `move` |
-| map `node` | `backlog`, `pending` | `create` at the drop position; the `node` does not move |
+| item in `backlog`, `pending`, `recurring` | `backlog`, `pending`, `recurring` | `move` or reorder, also across subpanes |
+| unfinished, not `active` item in `execution` | `backlog`, `pending`, `recurring` | `move`; for an item already in `recurring` onto `recurring` it only takes it out of the `bottom list` |
+| map `node` | `backlog`, `pending`, `recurring` | `create` at the drop position; the `node` does not move |
 | map `node` | `urgent` | `create` with target `urgent` |
 
 * If the dragged `node` already has a `live item`, it is selected and nothing changes.
-* A drop on the title bar of a section adds the item at the end, also when it is collapsed. A collapsed section stays collapsed.
+* A drop on the title bar of a section or of the `recurring` subpane adds the item at the end, also when it is collapsed. A collapsed section or subpane stays collapsed.
+* Dragging an item from `recurring` onto `execution` or the `bottom list` is rejected: dragging never starts an item.
 * A line shows where the item will be inserted.
 * All other drops are rejected. Dragging never starts an item.
 

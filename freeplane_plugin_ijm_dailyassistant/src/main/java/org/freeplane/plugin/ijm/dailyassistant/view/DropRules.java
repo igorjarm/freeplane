@@ -12,15 +12,21 @@ public final class DropRules {
 	}
 
 	public static Effect forItem(Area source, Area target, boolean movable) {
-		boolean fromMovableArea = source == Area.EXECUTION || source == Area.PENDING || source == Area.BACKLOG;
-		boolean toPlanningArea = target == Area.PENDING || target == Area.BACKLOG;
-		return fromMovableArea && toPlanningArea && movable ? Effect.MOVE : Effect.REJECT;
+		return isMovableArea(source) && isPlanningArea(target) && movable ? Effect.MOVE : Effect.REJECT;
 	}
 
 	public static Effect forNode(Area target, boolean hasLiveItem) {
-		if (target != Area.PENDING && target != Area.BACKLOG && target != Area.URGENT)
+		if (!isPlanningArea(target) && target != Area.URGENT)
 			return Effect.REJECT;
 		return hasLiveItem ? Effect.SELECT : Effect.CREATE;
+	}
+
+	private static boolean isMovableArea(Area area) {
+		return area == Area.EXECUTION || isPlanningArea(area);
+	}
+
+	private static boolean isPlanningArea(Area area) {
+		return area == Area.PENDING || area == Area.RECURRING || area == Area.BACKLOG;
 	}
 
 	public static int insertionIndex(List<String> list, List<String> shown, int shownIndex, String droppedNodeId) {

@@ -1,6 +1,6 @@
 ---
 description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
-last_updated: 2026-12-08 21:23:10
+last_updated: 2026-12-10 21:37:26
 status: Q&A complete
 ---
 
@@ -23,10 +23,12 @@ That child name must stay unique, because Freeplane's own readers would otherwis
 |---|---|
 | board attributes | `last_action_date`, `active` (node ID), `paused` |
 | `node_entries` | `node_entry`: `node_id`, `status`, `status_before_block`, `urgent_since` |
-| `backlog`, `pending`, `bottom_list`, `without_place` | `live_item` in order: `node_id`, `started`, `created_as_urgent` |
+| `backlog`, `pending`, `recurring`, `bottom_list`, `without_place` | `live_item` in order: `node_id`, `started`, `created_as_urgent` |
 | `top_list`, `history/day[date]` | `record`: `node_id`, `title`, `status`, `urgent`, `background_color`, `text_color`, `without_session` (only if `true`), `session_start` and `work_seconds` (only when known), child `icon[name]` |
 | `time_log` | `work` and `pause`: `node_id`, `start`, `end`; `pause` also `reason`, `note` |
 | `view_state` | `collapsed_section`, `expanded_year`, `expanded_month`, `expanded_date`, each with `value` |
+
+The `recurring` list is optional and additive: it is absent in boards saved before it existed and then read as empty. The format version stays 1. A started recurring item has one `live_item` in `recurring` and one in `bottom_list`, with the same `node_id`.
 
 # Entities
 
@@ -61,8 +63,8 @@ At most one per `node`.
 | Field | Notes |
 |---|---|
 | node ID | title, color and icons are read from the `node` |
-| places | position in `backlog`, `pending` or `bottom list`; urgent items also show in `urgent` |
-| started | whether it was ever started, decides the result of `unblock` |
+| places | position in `backlog`, `pending`, `recurring` or `bottom list`; urgent items also show in `urgent`; a started `recurring` item has two places, `recurring` and the `bottom list` |
+| started | whether it was ever started, decides the result of `unblock`; cleared for items in `recurring` at `new day` |
 | created as urgent | for `unmark urgent` on a never started item |
 | active, paused | at most one item is `active`; `paused` applies only to it |
 

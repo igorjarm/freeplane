@@ -5,10 +5,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public final class LiveItems {
@@ -43,6 +45,19 @@ public final class LiveItems {
 				.findFirst();
 	}
 
+	public Set<Place> placesOf(String nodeId) {
+		Set<Place> found = EnumSet.noneOf(Place.class);
+		places.forEach((place, nodeIds) -> {
+			if (nodeIds.contains(nodeId))
+				found.add(place);
+		});
+		return found;
+	}
+
+	public boolean isRecurring(String nodeId) {
+		return places.get(Place.RECURRING).contains(nodeId);
+	}
+
 	public List<String> urgent() {
 		return items.keySet().stream()
 				.filter(nodeEntries::isUrgent)
@@ -57,6 +72,14 @@ public final class LiveItems {
 		places.get(place).add(index, item.nodeId());
 	}
 
+	public void addBottomListPlaceOfRecurring(String nodeId, int index) {
+		requireItem(nodeId);
+		if (!isRecurring(nodeId))
+			throw new IllegalArgumentException("only recurring items have two places: " + nodeId);
+		requireValidPosition(nodeId, Place.BOTTOM_LIST, index);
+		places.get(Place.BOTTOM_LIST).add(index, nodeId);
+	}
+
 	public void addWithoutPlace(LiveItem item) {
 		requireAbsent(item.nodeId());
 		requireUrgent(item.nodeId());
@@ -66,7 +89,10 @@ public final class LiveItems {
 	public void move(String nodeId, Place place, int index) {
 		requireInactiveItem(nodeId);
 		requireValidPosition(nodeId, place, index);
-		removeFromPlaces(nodeId);
+		if (keepsBottomListPlace(nodeId, place))
+			places.get(Place.RECURRING).remove(nodeId);
+		else
+			removeFromPlaces(nodeId);
 		places.get(place).add(index, nodeId);
 	}
 
@@ -92,7 +118,9 @@ public final class LiveItems {
 
 	public void activate(String nodeId) {
 		LiveItem item = requireItem(nodeId);
-		removeFromPlaces(nodeId);
+		places.get(Place.BACKLOG).remove(nodeId);
+		places.get(Place.PENDING).remove(nodeId);
+		places.get(Place.BOTTOM_LIST).remove(nodeId);
 		places.get(Place.BOTTOM_LIST).add(0, nodeId);
 		items.put(nodeId, item.asStarted());
 		activeNodeId = nodeId;
@@ -115,6 +143,16 @@ public final class LiveItems {
 		paused = false;
 	}
 
+	public void leaveBottomList(String nodeId) {
+		requireInactiveItem(nodeId);
+		places.get(Place.BOTTOM_LIST).remove(nodeId);
+	}
+
+	public void forgetStarted(String nodeId) {
+		requireInactiveItem(nodeId);
+		items.put(nodeId, items.get(nodeId).asNotStarted());
+	}
+
 	void replaceWith(LiveItems other) {
 		items.clear();
 		items.putAll(other.items);
@@ -128,6 +166,10 @@ public final class LiveItems {
 
 	private Instant urgentSince(String nodeId) {
 		return nodeEntries.find(nodeId).flatMap(NodeEntry::urgentSince).orElseThrow(IllegalStateException::new);
+	}
+
+	private boolean keepsBottomListPlace(String nodeId, Place target) {
+		return target != Place.RECURRING && isRecurring(nodeId) && places.get(Place.BOTTOM_LIST).contains(nodeId);
 	}
 
 	private void removeFromPlaces(String nodeId) {

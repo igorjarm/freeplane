@@ -1,7 +1,7 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-12-08 21:24:30
-status: M7, M9.1, M9.2, M9.3, M9.5, M9.6, M9.7, M9.8, M9.9 and M9.10 approved
+last_updated: 2026-12-11 00:57:19
+status: M7, M9.1, M9.2, M9.3, M9.5, M9.6, M9.7, M9.8, M9.9, M9.10 and M9.11 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -218,3 +218,14 @@ Read first: [gui.md](gui.md#record-hint), [data-model.md](data-model.md#record),
 - [x] tooltip of a `record` in the `top list` and `history`: path, then `<start> : <work time>`; date added when it differs from the date the `record` is filed under
 - [x] `records` without a session show "no work session"; older `records` show the path only
 - [x] unit tests for the formatting, the stored values and the round trip
+
+### M9.11 - Recurring phase
+
+Read first: [mission.md](mission.md#recurring), [actions.md](actions.md#recurring-items), [data-model.md](data-model.md), [gui.md](gui.md#recurring-subpane), [gui.md](gui.md#drag-and-drop)
+
+- [x] model: `recurring` list; a started item has places in `recurring` and the `bottom list`
+- [x] persistence: optional `recurring` list in format version 1, absent read as empty, round trip
+- [x] actions: `start` keeps the item in `recurring`; `finish` and `mark irrelevant` unavailable; `create` target `recurring`; `move` between `recurring`, `pending` and `backlog`; `remove` from all places
+- [x] `new day`: recurring items leave the `bottom list`, `in progress` becomes `TODO`, `blocked` and `TBD` keep their `status`, started flag cleared
+- [x] GUI: `recurring` subpane between `urgent` and `work`, expanded on first opening, never flashes; "Move to recurring" and `create` target in the context menus; drag and drop as in [gui.md](gui.md#drag-and-drop)
+- [x] unit tests for availability, the actions, `new day` and the round trip; manual checklist for the subpane, drag and drop, `start new` on a recurring item and `new day`

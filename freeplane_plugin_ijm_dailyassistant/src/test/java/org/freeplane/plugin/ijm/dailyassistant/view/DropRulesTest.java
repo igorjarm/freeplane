@@ -15,6 +15,18 @@ public class DropRulesTest {
 	}
 
 	@Test
+	public void recurringTakesPartInMovesAndCreates() {
+		assertThat(DropRules.forItem(Area.PENDING, Area.RECURRING, true)).isEqualTo(DropRules.Effect.MOVE);
+		assertThat(DropRules.forItem(Area.RECURRING, Area.BACKLOG, true)).isEqualTo(DropRules.Effect.MOVE);
+		assertThat(DropRules.forItem(Area.RECURRING, Area.RECURRING, true)).isEqualTo(DropRules.Effect.MOVE);
+		assertThat(DropRules.forItem(Area.EXECUTION, Area.RECURRING, true)).isEqualTo(DropRules.Effect.MOVE);
+		assertThat(DropRules.forItem(Area.RECURRING, Area.EXECUTION, true)).isEqualTo(DropRules.Effect.REJECT);
+		assertThat(DropRules.forItem(Area.RECURRING, Area.URGENT, true)).isEqualTo(DropRules.Effect.REJECT);
+		assertThat(DropRules.forNode(Area.RECURRING, false)).isEqualTo(DropRules.Effect.CREATE);
+		assertThat(DropRules.forNode(Area.RECURRING, true)).isEqualTo(DropRules.Effect.SELECT);
+	}
+
+	@Test
 	public void createsFromANodeOrSelectsItsItem() {
 		assertThat(DropRules.forNode(Area.URGENT, false)).isEqualTo(DropRules.Effect.CREATE);
 		assertThat(DropRules.forNode(Area.PENDING, true)).isEqualTo(DropRules.Effect.SELECT);

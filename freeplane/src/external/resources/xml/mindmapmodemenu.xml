@@ -673,9 +673,11 @@
 				<Entry name="IjmDailyAssistant.node.set_information" />
 				<Entry builder="separator" />
 				<Entry name="IjmDailyAssistant.node.create_pending" />
+				<Entry name="IjmDailyAssistant.node.create_recurring" />
 				<Entry name="IjmDailyAssistant.node.create_backlog" />
 				<Entry name="IjmDailyAssistant.node.create_urgent" />
 				<Entry name="IjmDailyAssistant.node.move_to_pending" />
+				<Entry name="IjmDailyAssistant.node.move_to_recurring" />
 				<Entry name="IjmDailyAssistant.node.move_to_backlog" />
 				<Entry name="IjmDailyAssistant.node.mark_urgent" />
 				<Entry name="IjmDailyAssistant.node.unmark_urgent" />
@@ -848,9 +850,11 @@
 			<Entry name="IjmDailyAssistant.node.set_information" />
 			<Entry builder="separator" />
 			<Entry name="IjmDailyAssistant.node.create_pending" />
+			<Entry name="IjmDailyAssistant.node.create_recurring" />
 			<Entry name="IjmDailyAssistant.node.create_backlog" />
 			<Entry name="IjmDailyAssistant.node.create_urgent" />
 			<Entry name="IjmDailyAssistant.node.move_to_pending" />
+			<Entry name="IjmDailyAssistant.node.move_to_recurring" />
 			<Entry name="IjmDailyAssistant.node.move_to_backlog" />
 			<Entry name="IjmDailyAssistant.node.mark_urgent" />
 			<Entry name="IjmDailyAssistant.node.unmark_urgent" />

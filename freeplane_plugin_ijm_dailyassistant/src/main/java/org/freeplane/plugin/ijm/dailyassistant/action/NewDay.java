@@ -10,6 +10,7 @@ import java.util.Optional;
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.LiveItem;
 import org.freeplane.plugin.ijm.dailyassistant.model.NodeEntry;
+import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 import org.freeplane.plugin.ijm.dailyassistant.model.Status;
 
 public final class NewDay {
@@ -52,6 +53,18 @@ public final class NewDay {
 				.map(LiveItem::nodeId)
 				.filter(this::isFinished)
 				.forEach(board.liveItems()::remove);
+		board.liveItems().in(Place.RECURRING).forEach(this::resetRecurring);
+	}
+
+	private void resetRecurring(String nodeId) {
+		board.liveItems().leaveBottomList(nodeId);
+		board.liveItems().forgetStarted(nodeId);
+		if (statusOf(nodeId) == Status.IN_PROGRESS)
+			board.nodeEntries().setStatus(nodeId, Status.TODO);
+	}
+
+	private Status statusOf(String nodeId) {
+		return board.nodeEntries().find(nodeId).flatMap(NodeEntry::status).orElse(null);
 	}
 
 	private void expandNewPeriods(LocalDate date) {

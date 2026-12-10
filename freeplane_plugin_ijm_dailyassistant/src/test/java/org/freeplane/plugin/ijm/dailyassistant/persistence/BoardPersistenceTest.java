@@ -115,7 +115,10 @@ public class BoardPersistenceTest {
 		board.liveItems().add(new LiveItem("ID_first", false, false), Place.PENDING, 0);
 		board.liveItems().add(new LiveItem("ID_waiting", true, false), Place.BOTTOM_LIST, 0);
 		board.liveItems().add(new LiveItem("ID_active", false, false), Place.PENDING, 0);
+		board.liveItems().add(new LiveItem("ID_recurring", true, false), Place.RECURRING, 0);
+		board.liveItems().add(new LiveItem("ID_recurring_idle", false, false), Place.RECURRING, 1);
 		board.liveItems().activate("ID_active");
+		board.liveItems().addBottomListPlaceOfRecurring("ID_recurring", 1);
 		board.liveItems().pause();
 		board.liveItems().addWithoutPlace(new LiveItem("ID_urgent", false, true));
 		WorkRecord record = new WorkRecord("ID_active", "A <b> & \"c\" / äд", Status.IN_PROGRESS, true,
@@ -160,6 +163,29 @@ public class BoardPersistenceTest {
 		Board loaded = boardOf(withAssistant.load(mapWithBoard(board)));
 
 		assertThat(loaded).usingRecursiveComparison().isEqualTo(board);
+	}
+
+	@Test
+	public void readsAStartedRecurringItemWithBothPlaces() throws Exception {
+		Board loaded = boardOf(withAssistant.load(mapWithBoard(fullBoard())));
+
+		assertThat(loaded.liveItems().in(Place.RECURRING)).containsExactly("ID_recurring", "ID_recurring_idle");
+		assertThat(loaded.liveItems().in(Place.BOTTOM_LIST)).containsExactly("ID_active", "ID_recurring", "ID_waiting");
+		assertThat(loaded.liveItems().placesOf("ID_recurring")).containsExactlyInAnyOrder(Place.RECURRING,
+				Place.BOTTOM_LIST);
+	}
+
+	@Test
+	public void boardSavedBeforeRecurringReadsWithEmptyRecurring() throws Exception {
+		String old = mapWithHook("<ijm_daily_assistant_board format_version=\"1\"><node_entries/>"
+				+ "<backlog/><pending><live_item node_id=\"ID_2\" started=\"false\" created_as_urgent=\"false\"/></pending>"
+				+ "<bottom_list/><without_place/><top_list/><history/><time_log/><view_state/>"
+				+ "</ijm_daily_assistant_board>");
+
+		Board loaded = boardOf(withAssistant.load(old));
+
+		assertThat(loaded.liveItems().in(Place.RECURRING)).isEmpty();
+		assertThat(loaded.liveItems().in(Place.PENDING)).containsExactly("ID_2");
 	}
 
 	@Test

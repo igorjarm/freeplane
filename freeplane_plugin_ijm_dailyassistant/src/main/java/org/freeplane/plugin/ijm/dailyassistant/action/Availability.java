@@ -37,7 +37,7 @@ public final class Availability {
 			return status == Status.BLOCKED;
 		case FINISH:
 		case MARK_IRRELEVANT:
-			return item.isPresent() && unfinished;
+			return item.isPresent() && unfinished && !board.liveItems().isRecurring(nodeId);
 		case REOPEN:
 			return status == Status.DONE;
 		case UNDETERMINE:

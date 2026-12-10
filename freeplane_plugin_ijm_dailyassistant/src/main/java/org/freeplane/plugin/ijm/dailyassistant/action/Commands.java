@@ -1,6 +1,7 @@
 package org.freeplane.plugin.ijm.dailyassistant.action;
 
 import java.time.Clock;
+import java.util.Set;
 
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
@@ -24,6 +25,8 @@ public final class Commands {
 			return board.liveItems().find(nodeId).isPresent();
 		if (command == Command.START_NEW)
 			return true;
+		if (command == Command.MOVE_TO_RECURRING && !canMoveIntoRecurring(nodeId))
+			return false;
 		return availability.isAvailable(command.action(), nodeId);
 	}
 
@@ -75,6 +78,9 @@ public final class Commands {
 		case CREATE_PENDING:
 			boardActions.create(nodeId, CreateTarget.PENDING);
 			break;
+		case CREATE_RECURRING:
+			boardActions.create(nodeId, CreateTarget.RECURRING);
+			break;
 		case CREATE_BACKLOG:
 			boardActions.create(nodeId, CreateTarget.BACKLOG);
 			break;
@@ -83,6 +89,9 @@ public final class Commands {
 			break;
 		case MOVE_TO_PENDING:
 			moveToEnd(nodeId, Place.PENDING);
+			break;
+		case MOVE_TO_RECURRING:
+			moveToEnd(nodeId, Place.RECURRING);
 			break;
 		case MOVE_TO_BACKLOG:
 			moveToEnd(nodeId, Place.BACKLOG);
@@ -117,7 +126,16 @@ public final class Commands {
 		boardActions.create(nodeId, place, index);
 	}
 
+	private boolean canMoveIntoRecurring(String nodeId) {
+		Set<Place> places = board.liveItems().placesOf(nodeId);
+		return !places.contains(Place.RECURRING) || places.contains(Place.BOTTOM_LIST);
+	}
+
 	private void moveToEnd(String nodeId, Place place) {
+		if (place == Place.RECURRING && board.liveItems().isRecurring(nodeId)) {
+			boardActions.move(nodeId, place, board.liveItems().in(place).indexOf(nodeId));
+			return;
+		}
 		int others = (int) board.liveItems().in(place).stream().filter(id -> !id.equals(nodeId)).count();
 		boardActions.move(nodeId, place, others);
 	}

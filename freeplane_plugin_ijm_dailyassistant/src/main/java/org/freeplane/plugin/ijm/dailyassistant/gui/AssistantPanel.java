@@ -48,11 +48,13 @@ public class AssistantPanel extends JPanel {
 	private final AssistantToolBar toolBar;
 	private final HistoryTree history;
 	private final RowPanel urgent = new RowPanel();
+	private final RowPanel recurring = new RowPanel();
 	private final ItemSection execution;
 	private final ItemSection pending;
 	private final ItemSection backlog;
 	private final SubPane historyPane;
 	private final SubPane urgentPane;
+	private final SubPane recurringPane;
 	private final SubPane workPane;
 	private transient ItemRef selected;
 	private final transient AlertFlasher flasher;
@@ -73,6 +75,11 @@ public class AssistantPanel extends JPanel {
 		urgentRows.add(urgent);
 		urgentPane = new SubPane(text("urgent"), urgentRows, c -> remember(Section.URGENT, c));
 		DropArea.install(urgentPane, urgent, Area.URGENT, listener, urgent::showInsertionAt);
+		WidthTrackingPanel recurringRows = new WidthTrackingPanel();
+		recurring.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
+		recurringRows.add(recurring);
+		recurringPane = new SubPane(text("recurring"), recurringRows, c -> remember(Section.RECURRING, c));
+		DropArea.install(recurringPane, recurring, Area.RECURRING, listener, recurring::showInsertionAt);
 		setLayout(cards);
 		WidthTrackingPanel work = new WidthTrackingPanel();
 		work.add(execution);
@@ -107,6 +114,8 @@ public class AssistantPanel extends JPanel {
 		Set<Section> collapsed = shownBoard.viewState().collapsedSections();
 		if (item.area() == Area.URGENT)
 			collapsed.remove(Section.URGENT);
+		else if (item.area() == Area.RECURRING)
+			collapsed.remove(Section.RECURRING);
 		else {
 			collapsed.remove(Section.WORK);
 			collapsed.remove(Section.valueOf(item.area().name()));
@@ -160,6 +169,9 @@ public class AssistantPanel extends JPanel {
 		urgent.removeAll();
 		view.urgent().forEach(item -> urgent.add(rows.row(ItemRef.live(Area.URGENT, item.nodeId()), item)));
 		urgent.revalidate();
+		recurring.removeAll();
+		view.recurring().forEach(item -> recurring.add(rows.row(ItemRef.live(Area.RECURRING, item.nodeId()), item)));
+		recurring.revalidate();
 		execution.show(view.topList(), view.bottomList(), opened);
 		pending.show(view.pending());
 		backlog.show(view.backlog());
@@ -193,10 +205,10 @@ public class AssistantPanel extends JPanel {
 
 	private JPanel boardCard() {
 		PaneHeights heights = PaneHeights.parse(
-				ResourceController.getResourceController().getProperty(PANE_HEIGHTS, ""), new double[] { 3, 2, 5 });
+				ResourceController.getResourceController().getProperty(PANE_HEIGHTS, ""), new double[] { 3, 2, 2, 5 });
 		StackedPanes panes = new StackedPanes(heights,
 				resized -> ResourceController.getResourceController().setProperty(PANE_HEIGHTS, resized.format()),
-				historyPane, urgentPane, workPane);
+				historyPane, urgentPane, recurringPane, workPane);
 		JLabel statusBar = new JLabel(" ");
 		statusBar.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));
 		JPanel card = new JPanel(new BorderLayout());
@@ -220,6 +232,7 @@ public class AssistantPanel extends JPanel {
 		Set<Section> sections = collapsed.isEmpty() ? EnumSet.noneOf(Section.class) : EnumSet.copyOf(collapsed);
 		historyPane.setCollapsed(sections.contains(Section.HISTORY));
 		urgentPane.setCollapsed(sections.contains(Section.URGENT));
+		recurringPane.setCollapsed(sections.contains(Section.RECURRING));
 		workPane.setCollapsed(sections.contains(Section.WORK));
 		execution.setCollapsed(sections.contains(Section.EXECUTION));
 		pending.setCollapsed(sections.contains(Section.PENDING));
