@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-08 21:23:10
+last_updated: 2026-12-10 21:37:26
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -22,7 +22,7 @@ The following terms MUST be used throughout the specifications and always mean t
 4. `board` - the GUI concept that displays `work items` grouped and ordered within their `phase`
 5. `work item` - a reference on the `board` to a `node`. A `work item` references exactly one `node`.
    It is displayed similarly, but not necessarily identically, to its `node`. It is either:
-   * a `live item` - the current work item of a node, in `backlog`, `pending`, `urgent` or the `bottom list`
+   * a `live item` - the current work item of a node, in `backlog`, `pending`, `recurring`, `urgent` or the `bottom list`
    * a `record` - a frozen past entry in the `top list` or `history`
 6. `action` - something the user does with the `assistant`
 
@@ -51,6 +51,7 @@ A `live item` is never without a place on the `board`.
 
 * `backlog` - available for work some time in the future, user ordered
 * `pending` - planned for work next, user ordered, primarily the daily plan
+* `recurring` - `live items` for recurring work, user ordered. Its `live items` never leave it by working on them, see [Recurring](#recurring).
 * `execution` - work that has been started, made of two lists:
   * `top list` - the log of the work done since the last `new day`, oldest first. One `record` each time a `work item` stops being `active`, and one when an item that is not `active` is finished or marked irrelevant, so the same `node` can appear several times. Framed and grayed out, for information only.
   * `bottom list` - started and unfinished `live items`, one per `node`. The `active` `work item` is its first entry.
@@ -111,18 +112,18 @@ Concepts currently missing in freeplane:
 
 | Action | Effect | Resulting `status` |
 |---|---|---|
-| `start` | The `work item` becomes `active` and the first entry of the `bottom list`. A previously `active` item stops being `active`, gets a `record` in the `top list` and stays in the `bottom list` right below. Available from `backlog`, `pending`, `urgent` and the `bottom list`, not for `blocked` or `TBD` items. Also available on a `node` without a `live item`, whatever its `status`: the new item goes straight to the top of the `bottom list`. | `in progress` |
+| `start` | The `work item` becomes `active` and the first entry of the `bottom list`. A previously `active` item stops being `active`, gets a `record` in the `top list` and stays in the `bottom list` right below. Available from `backlog`, `pending`, `recurring`, `urgent` and the `bottom list`, not for `blocked` or `TBD` items. A `recurring` item also becomes the first entry of the `bottom list` but stays in `recurring`. Also available on a `node` without a `live item`, whatever its `status`: the new item goes straight to the top of the `bottom list`. | `in progress` |
 | `start new` | Asks the user for a name, creates a new `subnode` with that name as the last child of the selected `node` and `start`s it at once, as `start` does on a `node` without a `live item`. Available on any `node` and any `live item`, whatever its `status`. The target `node`, its `status` and its `live item` are not changed by it, except that an `active` target is stopped like any previously `active` item. The new `subnode` is never urgent. Cancelling the name dialog changes nothing. | `in progress` (the new `subnode`) |
 | `pause` | The `active` item stays `active` and is marked `paused`. The user picks a reason (lunch, call, interruption, private, other), with optional free text. | `in progress` |
 | `resume` | Removes `paused`; work on the same item continues. | `in progress` |
 | `stop` | The user puts the item down to continue later. Nothing is `active`. The item gets a `record` and stays in the `bottom list`. | `in progress` |
 | `block` | The user can't continue. Adds the stop-sign icon to the `node`. Can't be started until unblocked. Stays where it is. | `blocked` |
 | `unblock` | Removes the stop-sign icon. Does not start the item. | `in progress` if it had been started, otherwise `TODO` |
-| `finish` | The work is complete. The item gets a `record` and leaves `backlog`, `pending` or the `bottom list`. | `DONE` |
+| `finish` | The work is complete. The item gets a `record` and leaves `backlog`, `pending` or the `bottom list`. Not available for an item in `recurring`. | `DONE` |
 | `reopen` | A `DONE` item turns out not to be finished. It goes to the top of `pending`. | `TODO` |
 | `undetermine` | The user can't determine what to do. Stays where it is, can't be started until set to `TODO`. | `TBD` |
 | `set TODO` | For `live items` that are `in progress`, `blocked`, `TBD` or `irrelevant`, and for `nodes` without a `live item` that are `TBD` or `irrelevant`. Not for the `active` item: `stop` it first. Changes only the `status`; the place on the `board` and whether the item was ever started stay as they are. On a `blocked` item it removes the stop-sign icon. | `TODO` |
-| `mark irrelevant` | Handled like `finish`. | `irrelevant` |
+| `mark irrelevant` | Handled like `finish`, including that it is not available for an item in `recurring`. | `irrelevant` |
 | `set information` | Applies to a `node` without a `live item`. | `information` |
 
 Nothing is ever started automatically. After the `active` item is finished, blocked or stopped, nothing is `active`;
@@ -136,11 +137,11 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 
 | Action | Effect |
 |---|---|
-| `create` | Creates a `work item` for the selected `node`, with a target: `backlog`, `pending` or `urgent`. `status` becomes `TODO`, whatever it was before. If the `node` already has a `live item`, the existing one is selected instead. |
-| `move` | Move between `backlog` and `pending`, and reorder within either. A not yet finished item that is not `active` can be sent from `execution` back to either, keeping its `status`. Items flagged urgent can't be moved until the flag is removed. |
+| `create` | Creates a `work item` for the selected `node`, with a target: `backlog`, `pending`, `recurring` or `urgent`. `status` becomes `TODO`, whatever it was before. If the `node` already has a `live item`, the existing one is selected instead. |
+| `move` | Move between `backlog`, `pending` and `recurring`, and reorder within any of them. A not yet finished item that is not `active` can be sent from `execution` back to any of them, keeping its `status`; for an item already in `recurring` this only takes it out of the `bottom list`. Moving a started `recurring` item to `backlog` or `pending` takes it out of `recurring` and leaves it in the `bottom list`. Items flagged urgent can't be moved until the flag is removed. |
 | `mark urgent` | Sets the urgent flag on an existing `node` or `work item`. |
 | `unmark urgent` | Removes the urgent flag. Only ever done manually. A never started, unfinished item that shows only in `urgent` moves to the top of `pending`. |
-| `remove` | Takes the `live item` off the `board`. The `node`, its `status`, its appearance and existing `records` stay. The `active` item must be stopped first. |
+| `remove` | Takes the `live item` off the `board`, from every place it has, so also from `recurring` and the `bottom list` together. The `node`, its `status`, its appearance and existing `records` stay. The `active` item must be stopped first. |
 | `goto` | Switches to the `board map` if needed, unfolds it and selects the `node`. |
 | `new day` | See [New day](#new-day). |
 | `rename date` | Corrects the date of a day in `history`: all its `records` move to the new date, unchanged. Offered on a date of `history` only. The new date must not be in the future, must differ from the old one and must not exist in `history` yet; there is no merging of days. The time log is not changed. Never triggers the `new day` reminder. |
@@ -149,7 +150,7 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 
 * Every `action` is available from a context menu, on the `work item` or the `node`.
 * `start`, `stop`, `pause`, `resume`, `finish` and `goto` can also have keyboard shortcuts. `start new` is offered in the context menus only.
-* Drag and drop moves and reorders items. Dragging a map `node` onto `pending`, `backlog` or `urgent` is `create`.
+* Drag and drop moves and reorders items. Dragging a map `node` onto `pending`, `backlog`, `recurring` or `urgent` is `create`.
 * The `top list` and `history` are read-only: their `records` never change. They offer `goto` and, in the context menu, `reopen` while the `node` is `DONE`. The one exception is `rename date`, which changes only the date a day of `history` is filed under; it is offered in the context menu of a date of `history`.
 
 ## Urgent
@@ -157,10 +158,21 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 * A `work item` becomes urgent either by `create` with target `urgent` or by `mark urgent` later.
 * The urgent flag is permanent until removed manually. It stays on a `DONE` item and on its `records`.
 * The `urgent` subpane lists the `live items` that carry the flag.
-* A flagged item that was in `backlog` or `pending` stays there and also shows in `urgent`.
+* A flagged item that was in `backlog`, `pending` or `recurring` stays there and also shows in `urgent`.
 * An item created as `urgent` shows only in the `urgent` subpane until started.
 * A started urgent item also appears in `execution`.
 * `DONE` and `irrelevant` urgent items leave the `urgent` subpane at `new day`.
+
+## Recurring
+
+For work that comes back again and again. The user usually works on it with `start new`, which leaves the recurring item as it is and does the work in a new `subnode`; `start` on the recurring item itself works as well.
+
+* An item in `recurring` never leaves it by working on it. `start` also puts it into the `bottom list`; it then shows in both, like a started urgent item shows in `urgent` and `execution`.
+* `finish` and `mark irrelevant` are not available for it. It leaves `recurring` only by `move` to `backlog` or `pending`, or by `remove`.
+* `block`, `unblock`, `undetermine` and `set TODO` work as for any `live item`; a `blocked` or `TBD` item stays in `recurring` and can't be started.
+* The urgent flag works as in `backlog` and `pending`: the item stays in `recurring`, also shows in `urgent`, and can't be moved until the flag is removed.
+* `recurring` has no `status` of its own. `create` with target `recurring` sets `TODO` as everywhere else.
+* `new day` takes started recurring items out of the `bottom list` and resets them, see [New day](#new-day).
 
 ## New day
 
@@ -170,7 +182,7 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 2. A confirmation dialog proposes a date the user can change. The proposed date is the day on which most of the work in the `top list` was done, so working yesterday and triggering at 2 a.m. proposes yesterday.
 3. The `top list` is copied to `history` under that date and emptied. The `bottom list` is not copied. With an empty `top list`, nothing is added to `history` and no date is asked for.
 4. `DONE` and `irrelevant` items still on the `board` are removed.
-5. Unfinished items, including `blocked` and `TBD`, stay in the `bottom list`.
+5. Unfinished items, including `blocked` and `TBD`, stay in the `bottom list`, except items in `recurring`: they leave the `bottom list` and stay in `recurring`. Of these, `in progress` ones become `TODO`; `blocked` and `TBD` ones keep their `status`. All of them count as never started afterwards.
 6. Nothing is `active`.
 
 Cancelling the date dialog aborts the whole `new day`, including step 1.
@@ -251,18 +263,19 @@ Colors follow `current-workflow.png`, the mocks mimic them as closely as possibl
 
 ![gui-1-layout](gui/gui-1-layout.png)
 
-Three vertically resizable subpanes:
+Four vertically resizable subpanes:
 
 1. `history` - collapsible tree of `records` per day
 2. `urgent` - collapsible list of urgent `work items`
-3. `work` - three collapsible sections:
+3. `recurring` - collapsible list of the `live items` in `recurring`, user ordered
+4. `work` - three collapsible sections:
    * `execution` - `top list` and `bottom list`
    * `pending`
    * `backlog`
 
 The title of the `work` subpane is `Work - ` followed by the title of the `active` item, for example `Work - Topic 1 / Epic 1 / Task 1`, and `Work` while nothing is `active`. A long item title is shortened as on `work items`, a tooltip shows the full path.
 
-All sections are collapsible. On first opening `backlog` is collapsed and `urgent`, `work`, `execution` and `pending` are expanded; for `history` see [History](#history).
+All sections are collapsible. On first opening `backlog` is collapsed and `urgent`, `recurring`, `work`, `execution` and `pending` are expanded; for `history` see [History](#history).
 
 A status bar at the bottom is reserved for future use.
 
@@ -353,6 +366,7 @@ unfinished items stay in the `bottom list`, and the `start work` alert flashes.
 
 ## Known differences between mocks and text
 
+* all mocks: the `recurring` subpane between `urgent` and `work` is not shown.
 * `gui-1-layout`: expanded history dates show the collapsed triangle; an urgent `TODO` item is shown without the `urgent` alert.
 * `gui-2-alerts`: two alerts are shown at once; by the text only the one with the highest precedence is shown.
 * `gui-day-2-3` to `gui-day-2-7`: some unfinished items are missing from the `bottom list`; by the text, every started and unfinished item is listed there.

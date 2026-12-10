@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-12-08 20:58:12
+last_updated: 2026-12-10 21:37:26
 status: Q&A complete
 ---
 
@@ -36,7 +36,7 @@ status: Q&A complete
 
 A selected map `node` is not a selected `work item`: shortcuts and Tools entries for `stop`, `pause`, `resume`, `finish` and `goto` act on the `active` item. The `node` context menu acts on the `node`. Shortcut and Tools `start` act on the selected `work item`, otherwise on the selected map `node`.
 
-The context menu offers `move` as "Move to pending" and "Move to backlog". Both, and `create`, place the item at the end of the list.
+The context menu offers `move` as "Move to pending", "Move to recurring" and "Move to backlog". All of them, and `create`, place the item at the end of the list.
 
 # Availability
 
@@ -49,14 +49,14 @@ The context menu offers `move` as "Move to pending" and "Move to backlog". Both,
 | `stop` | the `active` item, `paused` or not |
 | `block` | `live item`, not `blocked`, `DONE` or `irrelevant` |
 | `unblock` | `blocked` |
-| `finish` | `live item`, not `DONE` or `irrelevant` |
+| `finish` | `live item`, not `DONE` or `irrelevant`, not in `recurring` |
 | `reopen` | `DONE` `node`, with or without a `live item`; on a `record` only while the `node` exists |
 | `undetermine` | `live item`, not `TBD`, `DONE` or `irrelevant` |
 | `set TODO` | not `active`; `live item` that is `in progress` or `blocked`, or `TBD` or `irrelevant`; not on a started `irrelevant` item that shows only in `urgent` (see [tasks.md](tasks.md#m8---rare-and-unmapped-action-combinations)) |
-| `mark irrelevant` | `live item`, not `DONE` or `irrelevant` |
+| `mark irrelevant` | `live item`, not `DONE` or `irrelevant`, not in `recurring` |
 | `set information` | `node` without a `live item` |
 | `create` | any `node` |
-| `move` | `live item` in `backlog` or `pending`, or unfinished and not `active` in `execution`; never while flagged urgent |
+| `move` | `live item` in `backlog`, `pending` or `recurring`, or unfinished and not `active` in `execution`; never while flagged urgent. "Move to recurring" is not offered for an item already in `recurring` that is not in the `bottom list` |
 | `mark urgent` / `unmark urgent` | any `node` or `live item` without / with the flag |
 | `remove` | `live item`, not `active` |
 | `goto` | `work item` whose `node` exists |
@@ -85,6 +85,18 @@ On a `node` without a `live item`:
 * The parent's `status`, urgent flag, place and `live item` are not changed. It gets no `record` unless it was `active`.
 * Cancelling the name dialog changes nothing.
 * Creating the `subnode` and starting it are one undo step.
+
+## Recurring items
+
+* `start` on an item in `recurring` (from `recurring` or from its entry in the `bottom list`) makes it `active` and the first entry of the `bottom list`; it stays in `recurring`. If it is already in the `bottom list`, that entry moves to the top. Everything else is as for `start` on any `live item`.
+* `start new` on a recurring item leaves it in `recurring` and changes nothing about it, as for any parent.
+* `finish` and `mark irrelevant` are disabled for it, so it never becomes `DONE` or `irrelevant` through these.
+* `stop` leaves it in `recurring` and in the `bottom list`; its `status` stays `in progress` until `new day`.
+* `move` to `backlog` or `pending` takes it out of `recurring`; if it is in the `bottom list`, it stays there and is an ordinary item from then on. `move` from `execution` to `recurring` for an item already in `recurring` only takes it out of the `bottom list`, keeping its `status`. For any other item in the `bottom list` it puts the item into `recurring` and takes it out of the `bottom list`.
+* `remove` takes the item off the board from every place at once. The `active` item must be stopped first.
+* `create` with target `recurring`: `status` `TODO`; if a `live item` already exists, it is selected and nothing else changes.
+* Urgent flag: see [urgent](#urgent).
+* One undo step each, as for every `action`.
 
 ## create
 
@@ -116,6 +128,7 @@ On a `node` without a `live item`:
 * `unmark urgent` on a started item removes the flag only; the item stays where it is.
 * `unmark urgent` on a finished item that shows only in `urgent` removes its `live item`. Its `records` stay.
 * `unmark urgent` on a never started, unfinished item that shows only in `urgent` moves it to the top of `pending`.
+* A flagged item in `recurring` stays there and also shows in `urgent`. This case never applies to it: it always has its place in `recurring`.
 * The flag survives `remove` and `new day`.
 
 ## rename date
@@ -131,6 +144,7 @@ On a `node` without a `live item`:
 
 * The proposed date is the calendar day with the largest `active`, not `paused`, time of the sessions behind the `top list`.
   The session of a still `active` item counts up to now. A session across midnight counts for each day with its share. On a tie the later day is proposed.
+* Items in `recurring` leave the `bottom list` at `new day`. Of these, every `in progress` item becomes `TODO`, `blocked` and `TBD` items keep their `status`, and all of them count as never started (so `unblock` gives `TODO`). Appearance follows the new `status`. This also applies to a recurring `in progress` item that was sent back from `execution` and is not in the `bottom list`. Part of the one undo step of `new day`.
 
 ### Reminder
 

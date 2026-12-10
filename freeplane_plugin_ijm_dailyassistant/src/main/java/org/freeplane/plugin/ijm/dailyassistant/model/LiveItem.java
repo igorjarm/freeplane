@@ -25,6 +25,10 @@ public final class LiveItem {
 		return createdAsUrgent;
 	}
 
+	LiveItem asNotStarted() {
+		return new LiveItem(nodeId, false, createdAsUrgent);
+	}
+
 	LiveItem asStarted() {
 		return new LiveItem(nodeId, true, createdAsUrgent);
 	}

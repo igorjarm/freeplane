@@ -80,13 +80,15 @@ final class PanelController implements PanelListener {
 	@Override
 	public void drop(Transferable dropped, Area target, int shownIndex) {
 		DropRules.Effect effect = effectOf(dropped, target);
-		Optional<String> nodeId = draggedItem(dropped).map(ItemRef::nodeId);
+		Optional<ItemRef> draggedItem = draggedItem(dropped);
+		Area source = draggedItem.map(ItemRef::area).orElse(null);
+		Optional<String> nodeId = draggedItem.map(ItemRef::nodeId);
 		if (!nodeId.isPresent())
 			nodeId = draggedNode(dropped).map(NodeModel::createID);
 		if (effect == DropRules.Effect.REJECT || !nodeId.isPresent())
 			return;
 		String id = nodeId.get();
-		SwingUtilities.invokeLater(() -> perform(effect, id, target, shownIndex));
+		SwingUtilities.invokeLater(() -> perform(effect, id, source, target, shownIndex));
 	}
 
 	@Override
@@ -94,21 +96,34 @@ final class PanelController implements PanelListener {
 		assistant.use(button);
 	}
 
-	private void perform(DropRules.Effect effect, String nodeId, Area target, int shownIndex) {
+	private void perform(DropRules.Effect effect, String nodeId, Area source, Area target, int shownIndex) {
 		if (effect == DropRules.Effect.SELECT)
 			assistant.reveal(nodeId);
 		else if (target == Area.URGENT)
 			assistant.run(Command.CREATE_URGENT, nodeId);
 		else {
-			Place place = target == Area.PENDING ? Place.PENDING : Place.BACKLOG;
+			Place place = placeOf(target);
 			List<String> list = assistant.board().liveItems().in(place);
 			List<String> shown = new ArrayList<>(list);
 			shown.removeIf(id -> !assistant.nodeExists(id));
-			int index = DropRules.insertionIndex(list, shown, shownIndex, nodeId);
+			int index = source == Area.EXECUTION && place == Place.RECURRING && list.contains(nodeId)
+					? list.indexOf(nodeId)
+					: DropRules.insertionIndex(list, shown, shownIndex, nodeId);
 			if (effect == DropRules.Effect.CREATE)
 				assistant.create(nodeId, place, index);
 			else
 				assistant.move(nodeId, place, index);
+		}
+	}
+
+	private static Place placeOf(Area target) {
+		switch (target) {
+		case PENDING:
+			return Place.PENDING;
+		case RECURRING:
+			return Place.RECURRING;
+		default:
+			return Place.BACKLOG;
 		}
 	}
 

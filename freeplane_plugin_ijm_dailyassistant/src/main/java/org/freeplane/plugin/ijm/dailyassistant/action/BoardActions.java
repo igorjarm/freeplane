@@ -20,7 +20,7 @@ public final class BoardActions {
 	public boolean create(String nodeId, CreateTarget target) {
 		if (target == CreateTarget.URGENT)
 			return createUrgent(nodeId);
-		Place place = target == CreateTarget.PENDING ? Place.PENDING : Place.BACKLOG;
+		Place place = placeOf(target);
 		return create(nodeId, place, board.liveItems().in(place).size());
 	}
 
@@ -47,7 +47,7 @@ public final class BoardActions {
 	public void unmarkUrgent(String nodeId) {
 		Actions.begin(board, clock, BoardAction.UNMARK_URGENT, nodeId);
 		board.liveItems().find(nodeId)
-				.filter(item -> !board.liveItems().placeOf(nodeId).isPresent())
+				.filter(item -> board.liveItems().placesOf(nodeId).isEmpty())
 				.ifPresent(this::leaveUrgentOnlyItem);
 		board.unmarkUrgent(nodeId);
 	}
@@ -55,6 +55,19 @@ public final class BoardActions {
 	public void remove(String nodeId) {
 		Actions.begin(board, clock, BoardAction.REMOVE, nodeId);
 		board.liveItems().remove(nodeId);
+	}
+
+	private static Place placeOf(CreateTarget target) {
+		switch (target) {
+		case PENDING:
+			return Place.PENDING;
+		case RECURRING:
+			return Place.RECURRING;
+		case BACKLOG:
+			return Place.BACKLOG;
+		default:
+			throw new IllegalArgumentException("not a place: " + target);
+		}
 	}
 
 	private boolean createUrgent(String nodeId) {
@@ -86,6 +99,6 @@ public final class BoardActions {
 
 	private void requirePlanningPlace(Place place) {
 		if (place == Place.BOTTOM_LIST)
-			throw new IllegalArgumentException("only backlog and pending can be chosen");
+			throw new IllegalArgumentException("only backlog, pending and recurring can be chosen");
 	}
 }

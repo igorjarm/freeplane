@@ -33,7 +33,8 @@ class RowRegistry {
 		ItemRow row = new ItemRow(item, ref.area() == Area.TOP_LIST);
 		row.setAlignmentX(ItemRow.CENTER_ALIGNMENT);
 		row.addMouseListener(mouseListener(ref, row));
-		if (ref.area() == Area.PENDING || ref.area() == Area.BACKLOG || ref.area() == Area.EXECUTION)
+		if (ref.area() == Area.PENDING || ref.area() == Area.RECURRING || ref.area() == Area.BACKLOG
+				|| ref.area() == Area.EXECUTION)
 			DragSource.getDefaultDragSource().createDefaultDragGestureRecognizer(row, DnDConstants.ACTION_MOVE,
 					event -> event.startDrag(DragSource.DefaultMoveDrop, new ItemDrag(ref)));
 		rows.put(ref, row);

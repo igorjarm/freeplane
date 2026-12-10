@@ -45,6 +45,7 @@ class BoardXmlWriter {
 	private void writeLiveItems(LiveItems liveItems, XMLElement parent) {
 		writePlace(liveItems, Place.BACKLOG, child(parent, BACKLOG));
 		writePlace(liveItems, Place.PENDING, child(parent, PENDING));
+		writePlace(liveItems, Place.RECURRING, child(parent, RECURRING));
 		writePlace(liveItems, Place.BOTTOM_LIST, child(parent, BOTTOM_LIST));
 		XMLElement withoutPlace = child(parent, WITHOUT_PLACE);
 		liveItems.all().stream()

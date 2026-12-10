@@ -28,6 +28,64 @@ public class LiveItemsTest {
 		assertThat(items.in(Place.PENDING)).containsExactly("c", "b", "a");
 	}
 
+	private void addRecurring(String nodeId) {
+		items.add(new LiveItem(nodeId, false, false), Place.RECURRING, items.in(Place.RECURRING).size());
+	}
+
+	@Test
+	public void activatedRecurringItemHasTwoPlaces() {
+		addRecurring("a");
+
+		items.activate("a");
+
+		assertThat(items.placesOf("a")).containsExactlyInAnyOrder(Place.RECURRING, Place.BOTTOM_LIST);
+		assertThat(items.isRecurring("a")).isTrue();
+		assertThat(items.in(Place.BOTTOM_LIST)).containsExactly("a");
+	}
+
+	@Test
+	public void movingAStartedRecurringItemOutKeepsItsBottomListPlace() {
+		addRecurring("a");
+		items.activate("a");
+		items.deactivate();
+
+		items.move("a", Place.BACKLOG, 0);
+
+		assertThat(items.placesOf("a")).containsExactlyInAnyOrder(Place.BACKLOG, Place.BOTTOM_LIST);
+	}
+
+	@Test
+	public void movingAnItemIntoRecurringLeavesEveryOtherPlace() {
+		addPending("a");
+		items.activate("a");
+		items.deactivate();
+
+		items.move("a", Place.RECURRING, 0);
+
+		assertThat(items.placesOf("a")).containsExactly(Place.RECURRING);
+	}
+
+	@Test
+	public void leavingTheBottomListAndForgettingStartedKeepsRecurring() {
+		addRecurring("a");
+		items.activate("a");
+		items.deactivate();
+
+		items.leaveBottomList("a");
+		items.forgetStarted("a");
+
+		assertThat(items.placesOf("a")).containsExactly(Place.RECURRING);
+		assertThat(items.find("a").get().isStarted()).isFalse();
+	}
+
+	@Test
+	public void secondPlaceIsOnlyForRecurringItems() {
+		addPending("a");
+
+		assertThatThrownBy(() -> items.addBottomListPlaceOfRecurring("a", 0))
+				.isInstanceOf(IllegalArgumentException.class);
+	}
+
 	@Test
 	public void movedItemHasOnlyTheNewPlace() {
 		addPending("a");

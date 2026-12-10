@@ -17,6 +17,7 @@ public final class BoardView {
 	private final List<ItemView> topList;
 	private final List<ItemView> bottomList;
 	private final List<ItemView> pending;
+	private final List<ItemView> recurring;
 	private final List<ItemView> backlog;
 	private final List<ItemView> urgent;
 
@@ -26,6 +27,7 @@ public final class BoardView {
 				.collect(Collectors.toList());
 		bottomList = liveItems(board, board.liveItems().in(Place.BOTTOM_LIST), nodes);
 		pending = liveItems(board, board.liveItems().in(Place.PENDING), nodes);
+		recurring = liveItems(board, board.liveItems().in(Place.RECURRING), nodes);
 		backlog = liveItems(board, board.liveItems().in(Place.BACKLOG), nodes);
 		urgent = liveItems(board, board.liveItems().urgent(), nodes);
 	}
@@ -62,6 +64,10 @@ public final class BoardView {
 
 	public List<ItemView> pending() {
 		return pending;
+	}
+
+	public List<ItemView> recurring() {
+		return recurring;
 	}
 
 	public List<ItemView> backlog() {

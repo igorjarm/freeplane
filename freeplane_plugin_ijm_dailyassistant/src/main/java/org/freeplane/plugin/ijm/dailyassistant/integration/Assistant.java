@@ -335,7 +335,10 @@ public final class Assistant {
 			date = chosenDate.get();
 		}
 		LocalDate confirmedDate = date;
-		transaction.perform(map, board, () -> newDay.run(confirmedDate));
+		transaction.perform(map, board, () -> {
+			newDay.run(confirmedDate);
+			board.liveItems().in(Place.RECURRING).forEach(nodeId -> looks.apply(map, board, nodeId));
+		});
 		refreshActions();
 	}
 

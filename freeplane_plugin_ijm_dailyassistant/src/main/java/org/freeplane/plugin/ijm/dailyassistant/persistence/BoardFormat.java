@@ -18,6 +18,7 @@ final class BoardFormat {
 
 	static final String BACKLOG = "backlog";
 	static final String PENDING = "pending";
+	static final String RECURRING = "recurring";
 	static final String BOTTOM_LIST = "bottom_list";
 	static final String WITHOUT_PLACE = "without_place";
 	static final String LIVE_ITEM = "live_item";

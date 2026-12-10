@@ -62,14 +62,22 @@ class BoardXmlReader {
 	private void readLiveItems(Board board, XMLElement element) {
 		readPlace(board, Place.BACKLOG, section(element, BACKLOG));
 		readPlace(board, Place.PENDING, section(element, PENDING));
+		if (element.getFirstChildNamed(RECURRING) != null)
+			readPlace(board, Place.RECURRING, section(element, RECURRING));
 		readPlace(board, Place.BOTTOM_LIST, section(element, BOTTOM_LIST));
 		children(section(element, WITHOUT_PLACE), LIVE_ITEM)
 				.forEach(item -> board.liveItems().addWithoutPlace(readLiveItem(item)));
 	}
 
 	private void readPlace(Board board, Place place, XMLElement parent) {
-		for (XMLElement element : children(parent, LIVE_ITEM))
-			board.liveItems().add(readLiveItem(element), place, board.liveItems().in(place).size());
+		for (XMLElement element : children(parent, LIVE_ITEM)) {
+			String nodeId = required(element, NODE_ID);
+			int index = board.liveItems().in(place).size();
+			if (place == Place.BOTTOM_LIST && board.liveItems().isRecurring(nodeId))
+				board.liveItems().addBottomListPlaceOfRecurring(nodeId, index);
+			else
+				board.liveItems().add(readLiveItem(element), place, index);
+		}
 	}
 
 	private LiveItem readLiveItem(XMLElement element) {

@@ -19,7 +19,7 @@ public final class Selection {
 	}
 
 	public static Optional<ItemRef> liveItem(BoardView view, String nodeId) {
-		for (Area area : new Area[] { Area.EXECUTION, Area.PENDING, Area.BACKLOG, Area.URGENT })
+		for (Area area : new Area[] { Area.EXECUTION, Area.PENDING, Area.RECURRING, Area.BACKLOG, Area.URGENT })
 			if (contains(view, area, nodeId))
 				return Optional.of(ItemRef.live(area, nodeId));
 		return Optional.empty();
@@ -35,6 +35,8 @@ public final class Selection {
 			return view.bottomList();
 		case PENDING:
 			return view.pending();
+		case RECURRING:
+			return view.recurring();
 		case BACKLOG:
 			return view.backlog();
 		case URGENT:
