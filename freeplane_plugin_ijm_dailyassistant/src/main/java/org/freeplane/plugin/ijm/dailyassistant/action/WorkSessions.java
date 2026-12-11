@@ -6,7 +6,6 @@ import java.util.Optional;
 
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.NodeEntry;
-import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
 import org.freeplane.plugin.ijm.dailyassistant.model.SessionTimes;
 import org.freeplane.plugin.ijm.dailyassistant.model.Status;
 import org.freeplane.plugin.ijm.dailyassistant.model.TimeLogEntry;
@@ -28,7 +27,7 @@ final class WorkSessions {
 		board.addTimeLogEntry(TimeLogEntry.work(nodeId, clock.instant(), null));
 	}
 
-	void pause(PauseReason reason, String note) {
+	void pause(String reason, String note) {
 		String nodeId = activeNodeId();
 		board.liveItems().pause();
 		board.addTimeLogEntry(TimeLogEntry.pause(nodeId, clock.instant(), null, reason, note));

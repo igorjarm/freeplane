@@ -1,6 +1,6 @@
 ---
 description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
-last_updated: 2026-12-11 20:20:29
+last_updated: 2026-12-11 21:19:21
 status: Q&A complete
 ---
 
@@ -25,7 +25,7 @@ That child name must stay unique, because Freeplane's own readers would otherwis
 | `node_entries` | `node_entry`: `node_id`, `status`, `status_before_block`, `urgent_since` |
 | `backlog`, `pending`, `recurring`, `bottom_list`, `without_place` | `live_item` in order: `node_id`, `started`, `created_as_urgent` |
 | `top_list`, `history/day[date]` | `record`: `node_id`, `title`, `status`, `urgent`, `background_color`, `text_color`, `without_session` (only if `true`), `session_start` and `work_seconds` (only when known), child `icon[name]` |
-| `time_log` | `work` and `pause`: `node_id`, `start`, `end`; `pause` also `reason`, `note` |
+| `time_log` | `work` and `pause`: `node_id`, `start`, `end`; `pause` also `reason` (free text, the label as chosen; older boards hold `LUNCH`, `CALL`, `INTERRUPTION`, `PRIVATE`, `OTHER`, read as they are), `note` |
 | `view_state` | `collapsed_section`, `expanded_year`, `expanded_month`, `expanded_date`, each with `value` |
 
 The `recurring` list is optional and additive: it is absent in boards saved before it existed and then read as empty. The format version stays 1. A started recurring item has one `live_item` in `recurring` and one in `bottom_list`, with the same `node_id`.
@@ -87,7 +87,7 @@ A `record` belongs to the `top list` or to one `history` date. Its date is the o
 
 ## Time log
 
-* One entry per work session (node ID, start, end) and per pause (node ID, start, end, reason, optional free text).
+* One entry per work session (node ID, start, end) and per pause (node ID, start, end, reason text, optional free text). The reason is stored as text, not as a fixed set of values, so the configured list can change without touching recorded pauses.
 * A running session or pause has no end yet.
 * A session lasts from the moment the item becomes `active` until it stops being `active`. Its pauses lie within it.
 * Never deleted. Displayed only as the session line of a `record` and of the `active` item (see [gui.md](gui.md#record-hint)); the running session and its pauses give the elapsed work time of the `active` item. There is no reporting yet.

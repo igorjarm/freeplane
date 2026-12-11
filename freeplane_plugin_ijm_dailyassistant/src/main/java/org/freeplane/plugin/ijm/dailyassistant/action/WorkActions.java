@@ -5,7 +5,6 @@ import java.time.Clock;
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.LiveItem;
 import org.freeplane.plugin.ijm.dailyassistant.model.NodeEntry;
-import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 import org.freeplane.plugin.ijm.dailyassistant.model.Status;
 
@@ -30,7 +29,7 @@ public final class WorkActions {
 		sessions.begin(nodeId);
 	}
 
-	public void pause(String nodeId, PauseReason reason, String note) {
+	public void pause(String nodeId, String reason, String note) {
 		begin(BoardAction.PAUSE, nodeId);
 		sessions.pause(reason, note);
 	}

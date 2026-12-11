@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDate;
 
-import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 import org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord;
 import org.junit.Test;
@@ -23,7 +22,7 @@ public class NewDayTest extends ActionTestBase {
 		work.finish("done");
 		work.markIrrelevant("irrelevant");
 		work.start("open");
-		work.pause("open", PauseReason.PRIVATE, null);
+		work.pause("open", "Private", null);
 
 		newDay.run(TODAY);
 
@@ -76,7 +75,7 @@ public class NewDayTest extends ActionTestBase {
 		hours(11);
 		work.start("a");
 		hours(1);
-		work.pause("a", PauseReason.OTHER, null);
+		work.pause("a", "Other", null);
 		hours(20);
 		work.resume("a");
 		hours(2);

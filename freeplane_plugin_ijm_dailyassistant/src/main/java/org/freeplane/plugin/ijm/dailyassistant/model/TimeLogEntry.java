@@ -8,10 +8,10 @@ public final class TimeLogEntry {
 	private final String nodeId;
 	private final Instant start;
 	private final Instant end;
-	private final PauseReason pauseReason;
+	private final String pauseReason;
 	private final String pauseNote;
 
-	private TimeLogEntry(String nodeId, Instant start, Instant end, PauseReason pauseReason, String pauseNote) {
+	private TimeLogEntry(String nodeId, Instant start, Instant end, String pauseReason, String pauseNote) {
 		this.nodeId = Objects.requireNonNull(nodeId);
 		this.start = Objects.requireNonNull(start);
 		if (end != null && end.isBefore(start))
@@ -25,7 +25,7 @@ public final class TimeLogEntry {
 		return new TimeLogEntry(nodeId, start, end, null, null);
 	}
 
-	public static TimeLogEntry pause(String nodeId, Instant start, Instant end, PauseReason reason, String note) {
+	public static TimeLogEntry pause(String nodeId, Instant start, Instant end, String reason, String note) {
 		return new TimeLogEntry(nodeId, start, end, Objects.requireNonNull(reason), note);
 	}
 
@@ -50,7 +50,7 @@ public final class TimeLogEntry {
 		return Optional.ofNullable(end);
 	}
 
-	public Optional<PauseReason> pauseReason() {
+	public Optional<String> pauseReason() {
 		return Optional.ofNullable(pauseReason);
 	}
 

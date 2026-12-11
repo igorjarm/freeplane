@@ -110,7 +110,7 @@ public class BoardViewTest {
 		startAt("2026-11-27T09:32:00Z");
 		board.addTimeLogEntry(org.freeplane.plugin.ijm.dailyassistant.model.TimeLogEntry.pause("a",
 				java.time.Instant.parse("2026-11-27T09:40:00Z"), null,
-				org.freeplane.plugin.ijm.dailyassistant.model.PauseReason.LUNCH, null));
+				"Lunch", null));
 
 		assertThat(activeItem(clockAt("2026-11-27T13:00:00Z")).currentHint().get().line()).isEqualTo("09:32 : 8m 0s");
 	}
@@ -120,7 +120,7 @@ public class BoardViewTest {
 		startAt("2026-11-27T09:32:00Z");
 		board.addTimeLogEntry(org.freeplane.plugin.ijm.dailyassistant.model.TimeLogEntry.pause("a",
 				java.time.Instant.parse("2026-11-27T09:40:00Z"), java.time.Instant.parse("2026-11-27T10:00:00Z"),
-				org.freeplane.plugin.ijm.dailyassistant.model.PauseReason.LUNCH, null));
+				"Lunch", null));
 
 		assertThat(activeItem(clockAt("2026-11-27T10:05:00Z")).currentHint().get().line()).isEqualTo("09:32 : 13m 0s");
 	}

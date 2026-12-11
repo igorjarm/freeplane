@@ -1,6 +1,6 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-12-11 20:25:21
+last_updated: 2026-12-11 21:23:07
 status: M7, M9.1, M9.2, M9.3, M9.5, M9.6, M9.7, M9.8, M9.9, M9.10 and M9.11 approved
 ---
 
@@ -239,3 +239,14 @@ Read first: [gui.md](gui.md#record-hint), [data-model.md](data-model.md#time-log
 - [x] start shows the date when it is not today
 - [x] other `live items` keep the path-only tooltip
 - [x] unit tests for the formatting from the open `time_log` entries (running, paused, started on an earlier day); manual checklist for the tooltip on `bottom list`, `urgent` and `recurring` rows
+
+### M9.13 - Configurable pause reasons
+
+Read first: [mission.md](mission.md#pause-reasons), [gui.md](gui.md#dialogs), [data-model.md](data-model.md#time-log), [interface.md](interface.md#configuration)
+
+- [x] model: the pause reason is text instead of a fixed set; old `reason` values read as they are; the format version stays 1
+- [x] configuration: reader for `pause-reasons.txt` with comments, blank lines, creation of the defaults when missing, fallback to the defaults when empty or unreadable (with a warning)
+- [x] default reasons: Lunch, Break, Meeting, Call, Interruption, Private, End of day, Other
+- [x] `pause` dialog: drop-down filled from the file, read each time it opens; last reason preselected, otherwise the first
+- [x] remove the translation keys of the old fixed reasons that are no longer used
+- [x] unit tests for the reader, the fallback, the preselection rule and the round trip of old and new reasons; manual checklist for editing the file and the dialog
