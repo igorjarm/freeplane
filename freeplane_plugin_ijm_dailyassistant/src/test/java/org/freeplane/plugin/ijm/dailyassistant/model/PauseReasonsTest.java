@@ -15,6 +15,11 @@ public class PauseReasonsTest {
 	}
 
 	@Test
+	public void closedIsNotOneOfTheDefaults() {
+		assertThat(PauseReasons.DEFAULTS).doesNotContain(PauseReasons.CLOSED);
+	}
+
+	@Test
 	public void parseKeepsOrderAndSkipsBlanksCommentsAndDuplicates() {
 		assertThat(PauseReasons.parse(Arrays.asList("# comment", "  Gym ", "", "Lunch", "Gym", "   ")))
 				.containsExactly("Gym", "Lunch");

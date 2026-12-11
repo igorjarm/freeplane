@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-11 21:19:21
+last_updated: 2026-12-11 21:32:58
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -96,7 +96,7 @@ Concepts currently missing in freeplane:
 * The `assistant` stays bound to the `board map` while the user views other maps, and its alerts keep working.
 * Opening a second map that has a `board` (for example an archived copy) changes nothing; it is ignored until the `board map` is closed.
 * When the `board map` is closed, the `assistant` shows an empty state without alerts.
-* Closing the `board map` or freeplane: a `paused` item stays `active` and `paused`; an `active` item that is not `paused` is stopped.
+* Closing the `board map` or freeplane: the `active` item stays `active` and is marked `paused` if it was not; it is never stopped by closing. The time until it is resumed counts as pause, see [Pause reasons](#pause-reasons).
 
 ## Where the assistant lives
 
@@ -152,6 +152,7 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 * A reason is only a label. `pause` with `End of day` behaves like any other `pause`: the item stays `active` and `paused`, and nothing else happens.
 * The file is read each time `pause` asks for a reason, so edits apply without restarting freeplane. If it is missing it is created with the defaults; if it is empty or unreadable, the defaults are used and a warning is logged.
 * The recorded pause keeps the reason text as it was chosen; later edits of the file never change recorded pauses.
+* Closing the `board map` or freeplane pauses the `active` item with the fixed reason `Closed`. It is not part of the file and is never offered by `pause`.
 
 ## Access to actions
 

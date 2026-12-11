@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-12-10 21:37:26
+last_updated: 2026-12-11 21:32:58
 status: Q&A complete
 ---
 
@@ -161,7 +161,8 @@ Yes runs `new day`, then the `action` if still available. No runs the `action`. 
 
 ## Closing and loading
 
-* Closing the `board map` or freeplane stops an `active`, not `paused` item **before** the save prompt, so the map counts as modified.
+* Closing the `board map` or freeplane pauses an `active`, not `paused` item **before** the save prompt, so the map counts as modified. The pause has the fixed reason `Closed`, no note. An already `paused` item is left as it is. Nothing is stopped by closing.
   If the user discards, the map stays as last saved.
-  If the user cancels the save prompt, the item stays stopped; it can be undone or started again.
+  If the user cancels the save prompt, the item stays `paused`; it can be resumed or the pause undone.
+  The pause stays open while freeplane is closed, so that time is pause time, not work time. After the next start the `paused` alert shows, as after a manual `pause`.
 * Loading the map reapplies appearance without marking the map as modified. It only adds what is missing; icons added by hand are not removed and `nodes` without `status` are not touched.

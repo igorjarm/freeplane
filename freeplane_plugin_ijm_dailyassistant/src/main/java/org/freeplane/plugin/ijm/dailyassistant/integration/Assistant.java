@@ -646,7 +646,7 @@ public final class Assistant {
 		if (!board.liveItems().activeNodeId().isPresent() || board.liveItems().isPaused())
 			return;
 		WorkActions work = new WorkActions(board, clock, looks.recordFactory(map, board));
-		transaction.perform(map, board, work::stopForClosing);
+		transaction.perform(map, board, work::pauseForClosing);
 		refreshActions();
 	}
 }
