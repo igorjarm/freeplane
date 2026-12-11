@@ -1,18 +1,16 @@
-package org.freeplane.plugin.ijm.dailyassistant.action;
+package org.freeplane.plugin.ijm.dailyassistant.model;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-import org.freeplane.plugin.ijm.dailyassistant.model.TimeLogEntry;
+public final class SessionTimes {
+	public static final class Session {
+		public final Instant start;
+		public final Duration workTime;
 
-final class SessionTimes {
-	static final class Session {
-		final Instant start;
-		final Duration workTime;
-
-		Session(Instant start, Duration workTime) {
+		public Session(Instant start, Duration workTime) {
 			this.start = start;
 			this.workTime = workTime;
 		}
@@ -21,7 +19,7 @@ final class SessionTimes {
 	private SessionTimes() {
 	}
 
-	static Optional<Session> runningSession(List<TimeLogEntry> log, String nodeId, Instant now) {
+	public static Optional<Session> runningSession(List<TimeLogEntry> log, String nodeId, Instant now) {
 		Optional<TimeLogEntry> work = Optional.empty();
 		for (TimeLogEntry entry : log)
 			if (entry.nodeId().equals(nodeId) && !entry.isPause() && !entry.end().isPresent())

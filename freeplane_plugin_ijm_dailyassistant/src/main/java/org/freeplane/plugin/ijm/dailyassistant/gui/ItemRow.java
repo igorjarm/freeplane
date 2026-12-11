@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.BorderFactory;
@@ -49,15 +50,20 @@ class ItemRow extends JComponent {
 			if (icon.getIcon() != null)
 				icons.add(icon.getIcon());
 		}
-		setToolTipText(tooltipOf(shown));
+		setToolTipText(shown.title());
 		setBorder(shown.isActive() ? BorderFactory.createLineBorder(Color.RED, ACTIVE_BORDER)
 				: BorderFactory.createEmptyBorder(ACTIVE_BORDER, ACTIVE_BORDER, ACTIVE_BORDER, ACTIVE_BORDER));
 	}
 
+	@Override
+	public String getToolTipText(MouseEvent event) {
+		return item == null ? null : tooltipOf(item);
+	}
+
 	private static String tooltipOf(ItemView shown) {
-		if (!shown.hint().isPresent())
+		if (!shown.currentHint().isPresent())
 			return shown.title();
-		SessionHint hint = shown.hint().get();
+		SessionHint hint = shown.currentHint().get();
 		String line = hint.isNoSession() ? TextUtils.getText("ijm.dailyassistant.hint.no_session") : hint.line();
 		return "<html>" + escaped(shown.title()) + "<br>" + escaped(line) + "</html>";
 	}

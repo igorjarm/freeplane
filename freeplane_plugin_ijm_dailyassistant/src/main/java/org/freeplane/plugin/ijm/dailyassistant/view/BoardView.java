@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
+import org.freeplane.plugin.ijm.dailyassistant.model.SessionTimes;
 import org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord;
 
 public final class BoardView {
@@ -25,11 +26,11 @@ public final class BoardView {
 		LocalDate today = LocalDate.now(clock);
 		topList = board.records().topList().stream().map(record -> of(record, today, clock.getZone()))
 				.collect(Collectors.toList());
-		bottomList = liveItems(board, board.liveItems().in(Place.BOTTOM_LIST), nodes);
-		pending = liveItems(board, board.liveItems().in(Place.PENDING), nodes);
-		recurring = liveItems(board, board.liveItems().in(Place.RECURRING), nodes);
-		backlog = liveItems(board, board.liveItems().in(Place.BACKLOG), nodes);
-		urgent = liveItems(board, board.liveItems().urgent(), nodes);
+		bottomList = liveItems(board, board.liveItems().in(Place.BOTTOM_LIST), nodes, clock);
+		pending = liveItems(board, board.liveItems().in(Place.PENDING), nodes, clock);
+		recurring = liveItems(board, board.liveItems().in(Place.RECURRING), nodes, clock);
+		backlog = liveItems(board, board.liveItems().in(Place.BACKLOG), nodes, clock);
+		urgent = liveItems(board, board.liveItems().urgent(), nodes, clock);
 	}
 
 	public static BoardView of(Board board, Function<String, Optional<ItemView>> nodes) {
@@ -79,13 +80,19 @@ public final class BoardView {
 	}
 
 	private static List<ItemView> liveItems(Board board, List<String> nodeIds,
-			Function<String, Optional<ItemView>> nodes) {
+			Function<String, Optional<ItemView>> nodes, Clock clock) {
 		String activeNodeId = board.liveItems().activeNodeId().orElse(null);
 		return nodeIds.stream()
 				.map(nodes)
 				.filter(Optional::isPresent)
 				.map(Optional::get)
-				.map(item -> Objects.equals(item.nodeId(), activeNodeId) ? item.asActive() : item)
+				.map(item -> Objects.equals(item.nodeId(), activeNodeId) ? item.asActive(() -> runningHint(board, item.nodeId(), clock)) : item)
 				.collect(Collectors.toList());
+	}
+
+	private static Optional<SessionHint> runningHint(Board board, String nodeId, Clock clock) {
+		LocalDate today = LocalDate.now(clock);
+		return SessionTimes.runningSession(board.timeLog(), nodeId, clock.instant())
+				.map(session -> SessionHint.of(session.start, session.workTime, today, clock.getZone()));
 	}
 }

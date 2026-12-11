@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-10 21:37:26
+last_updated: 2026-12-11 20:20:29
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -201,7 +201,7 @@ If the user forgot to run it, the `assistant` reminds them on the first `action`
 
 * Title: the `node` path without the map root, for example `Topic 1 / Epic 1 / Task 1`. Long paths are shortened from the left, a tooltip shows the full path.
 * `live items` follow the `node` when it is renamed or moved.
-* Hovering over a `record` in the `top list` or in `history` shows the full path and, below it, when its work session started and how long was worked in it, for example `09:32 : 1d 23h 59m 59s`. See [gui.md](gui.md#record-hint).
+* Hovering over a `record` in the `top list` or in `history` shows the full path and, below it, when its work session started and how long was worked in it, for example `09:32 : 1d 23h 59m 59s`. Hovering over the `active` `work item` shows the same line for its running work session, pauses excluded, and frozen while it is `paused`. See [gui.md](gui.md#record-hint).
 * `records` keep the title and color they had when made. A task finished later doesn't turn earlier days green.
 * Cutting a `node` never warns. Pasting it back into the `board map` keeps its data; otherwise its `live item` is dropped.
 * Deleting a `node` that has a `live item`: the `assistant` warns first. If confirmed, the `live item` is removed. `records` keep their text, `goto` is disabled for them.
@@ -251,8 +251,8 @@ Only one alert is shown at a time. The table lists them by precedence, highest f
 
 ## Time recording
 
-The start and end of every work session and every pause with its reason are recorded from the first version,
-but not displayed.
+The start and end of every work session and every pause with its reason are recorded from the first version.
+Only the session line of a `record` and of the `active` `work item` is displayed, see [Work item appearance and link to the node](#work-item-appearance-and-link-to-the-node); there is no reporting yet.
 
 # GUI mocks, layout and user flows
 

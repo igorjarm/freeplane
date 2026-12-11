@@ -1,6 +1,6 @@
 ---
 description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
-last_updated: 2026-12-10 21:37:26
+last_updated: 2026-12-11 20:20:29
 status: Q&A complete
 ---
 
@@ -90,7 +90,7 @@ A `record` belongs to the `top list` or to one `history` date. Its date is the o
 * One entry per work session (node ID, start, end) and per pause (node ID, start, end, reason, optional free text).
 * A running session or pause has no end yet.
 * A session lasts from the moment the item becomes `active` until it stops being `active`. Its pauses lie within it.
-* Never displayed in the first version, never deleted.
+* Never deleted. Displayed only as the session line of a `record` and of the `active` item (see [gui.md](gui.md#record-hint)); the running session and its pauses give the elapsed work time of the `active` item. There is no reporting yet.
 
 ## View state
 

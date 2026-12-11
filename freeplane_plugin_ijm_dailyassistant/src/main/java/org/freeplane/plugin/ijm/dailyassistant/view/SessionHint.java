@@ -1,7 +1,10 @@
 package org.freeplane.plugin.ijm.dailyassistant.view;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 import java.util.Optional;
@@ -24,9 +27,13 @@ public final class SessionHint {
 			return Optional.of(NO_SESSION);
 		if (!record.sessionStart().isPresent() || !record.workTime().isPresent())
 			return Optional.empty();
-		java.time.ZonedDateTime start = record.sessionStart().get().atZone(zone);
+		return Optional.of(of(record.sessionStart().get(), record.workTime().get(), filedUnder, zone));
+	}
+
+	public static SessionHint of(Instant sessionStart, Duration workTime, LocalDate filedUnder, ZoneId zone) {
+		ZonedDateTime start = sessionStart.atZone(zone);
 		DateTimeFormatter format = start.toLocalDate().equals(filedUnder) ? TIME : DATE_TIME;
-		return Optional.of(new SessionHint(start.format(format) + " : " + DurationText.of(record.workTime().get())));
+		return new SessionHint(start.format(format) + " : " + DurationText.of(workTime));
 	}
 
 	public boolean isNoSession() {

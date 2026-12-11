@@ -1,6 +1,6 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-12-11 00:57:19
+last_updated: 2026-12-11 20:25:21
 status: M7, M9.1, M9.2, M9.3, M9.5, M9.6, M9.7, M9.8, M9.9, M9.10 and M9.11 approved
 ---
 
@@ -229,3 +229,13 @@ Read first: [mission.md](mission.md#recurring), [actions.md](actions.md#recurrin
 - [x] `new day`: recurring items leave the `bottom list`, `in progress` becomes `TODO`, `blocked` and `TBD` keep their `status`, started flag cleared
 - [x] GUI: `recurring` subpane between `urgent` and `work`, expanded on first opening, never flashes; "Move to recurring" and `create` target in the context menus; drag and drop as in [gui.md](gui.md#drag-and-drop)
 - [x] unit tests for availability, the actions, `new day` and the round trip; manual checklist for the subpane, drag and drop, `start new` on a recurring item and `new day`
+
+### M9.12 - Elapsed time on the active item
+
+Read first: [gui.md](gui.md#record-hint), [data-model.md](data-model.md#time-log), [mission.md](mission.md#work-item-appearance-and-link-to-the-node)
+
+- [x] the tooltip of the `active` item shows the path, then `<start> : <work time>` of its running session on every row it has
+- [x] work time excludes pauses, frozen while `paused`; computed when the tooltip opens
+- [x] start shows the date when it is not today
+- [x] other `live items` keep the path-only tooltip
+- [x] unit tests for the formatting from the open `time_log` entries (running, paused, started on an earlier day); manual checklist for the tooltip on `bottom list`, `urgent` and `recurring` rows

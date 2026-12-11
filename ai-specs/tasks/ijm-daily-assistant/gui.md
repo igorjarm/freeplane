@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-12-10 21:37:26
+last_updated: 2026-12-11 20:20:29
 status: Q&A complete
 ---
 
@@ -68,14 +68,15 @@ No alerts in any of these cases.
 
 ## Record hint
 
-The tooltip of a `record` in the `top list` and in `history` shows the full path, then one more line for the work session of that `record`:
+The tooltip of a `record` in the `top list` and in `history` shows the full path, then one more line for the work session of that `record`. The `active` `live item` gets the same line for its running session, see below:
 
 * `<start> : <work time>`, for example `09:32 : 1d 23h 59m 59s`.
-* `<start>` is `HH:mm` in the system time zone. `yyyy-MM-dd HH:mm` when the date of the start differs from the date the `record` is filed under: its date in `history`, today in the `top list`.
+* `<start>` is `HH:mm` in the system time zone. `yyyy-MM-dd HH:mm` when the date of the start differs from the date the `record` is filed under: its date in `history`, today in the `top list` and for the `active` item.
 * `<work time>` is the length of the session without its pauses. Largest nonzero unit first, every smaller unit shown even when zero, seconds always: `5m 3s`, `2h 0m 4s`, `0s`.
 * A `record` without a work session (made by `finish` or `mark irrelevant` on an item that was not `active`) shows the line "no work session".
 * `records` made before the session was stored show the path only.
-* `live items` keep the path-only tooltip.
+* The `active` item shows the line on every row it has (`bottom list`, and `urgent` or `recurring` where it also shows). `<start>` is the start of its running session, `<work time>` the time worked in it so far without pauses, computed when the tooltip opens and not updated while it stays visible. While `paused` the work time is frozen at the start of the pause and shows no marker. The line never reads "no work session"; the `active` item has no `record` yet.
+* All other `live items` keep the path-only tooltip.
 
 ## Top list
 
