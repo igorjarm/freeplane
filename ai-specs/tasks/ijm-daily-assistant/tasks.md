@@ -1,6 +1,6 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-12-11 21:23:07
+last_updated: 2026-12-11 21:34:25
 status: M7, M9.1, M9.2, M9.3, M9.5, M9.6, M9.7, M9.8, M9.9, M9.10 and M9.11 approved
 ---
 
@@ -250,3 +250,13 @@ Read first: [mission.md](mission.md#pause-reasons), [gui.md](gui.md#dialogs), [d
 - [x] `pause` dialog: drop-down filled from the file, read each time it opens; last reason preselected, otherwise the first
 - [x] remove the translation keys of the old fixed reasons that are no longer used
 - [x] unit tests for the reader, the fallback, the preselection rule and the round trip of old and new reasons; manual checklist for editing the file and the dialog
+
+### M9.14 - Pause instead of stop on close
+
+Read first: [mission.md](mission.md#scope-of-a-board), [mission.md](mission.md#pause-reasons), [actions.md](actions.md#closing-and-loading), [interface.md](interface.md#required-core-changes), [data-model.md](data-model.md#time-log)
+
+- [x] closing the `board map` or freeplane pauses an `active`, not `paused` item before the save prompt, with the fixed reason `Closed` and no note; nothing is stopped
+- [x] an already `paused` item is left unchanged; no `record` is made
+- [x] `Closed` is not part of the configured reasons and not offered in the `pause` dialog
+- [x] after the next start the item is `active` and `paused`, the `paused` alert shows, the open pause is not counted as work time
+- [x] unit tests for the close command (active, paused, nothing active) and the round trip of the `Closed` reason; manual checklist for closing the map and quitting with a save prompt, cancel, discard and the next start

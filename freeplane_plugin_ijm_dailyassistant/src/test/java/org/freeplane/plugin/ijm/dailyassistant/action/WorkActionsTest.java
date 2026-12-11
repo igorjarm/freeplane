@@ -50,18 +50,54 @@ public class WorkActionsTest extends ActionTestBase {
 	}
 
 	@Test
-	public void closingStopsOnlyAnItemThatIsNotPaused() {
+	public void closingPausesAnActiveItemWithTheClosedReasonAndStopsNothing() {
 		pending("a");
 		work.start("a");
-		work.pause("a", "Other", null);
 
-		work.stopForClosing();
+		work.pauseForClosing();
+
 		assertThat(items.activeNodeId()).contains("a");
+		assertThat(items.isPaused()).isTrue();
+		assertThat(board.records().topList()).isEmpty();
+		TimeLogEntry pause = board.timeLog().get(board.timeLog().size() - 1);
+		assertThat(pause.pauseReason()).contains("Closed");
+		assertThat(pause.pauseNote()).isEmpty();
+		assertThat(pause.end()).isEmpty();
+	}
 
+	@Test
+	public void closingLeavesAnAlreadyPausedItemUnchanged() {
+		pending("a");
+		work.start("a");
+		work.pause("a", "Other", "x");
+		int entries = board.timeLog().size();
+
+		work.pauseForClosing();
+
+		assertThat(board.timeLog()).hasSize(entries);
+		assertThat(board.timeLog().get(entries - 1).pauseReason()).contains("Other");
+		assertThat(items.activeNodeId()).contains("a");
+	}
+
+	@Test
+	public void closingWithNothingActiveChangesNothing() {
+		pending("a");
+
+		work.pauseForClosing();
+
+		assertThat(board.timeLog()).isEmpty();
+		assertThat(items.isPaused()).isFalse();
+	}
+
+	@Test
+	public void closedPauseIsNotWorkTimeAfterResuming() {
+		pending("a");
+		work.start("a");
+		work.pauseForClosing();
 		work.resume("a");
-		work.stopForClosing();
-		assertThat(items.activeNodeId()).isEmpty();
-		assertThat(board.records().topList()).hasSize(1);
+
+		assertThat(items.isPaused()).isFalse();
+		assertThat(board.timeLog().get(board.timeLog().size() - 1).end()).isPresent();
 	}
 
 	@Test

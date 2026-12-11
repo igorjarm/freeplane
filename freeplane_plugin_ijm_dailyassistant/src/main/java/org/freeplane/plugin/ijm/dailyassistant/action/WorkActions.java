@@ -5,6 +5,7 @@ import java.time.Clock;
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.LiveItem;
 import org.freeplane.plugin.ijm.dailyassistant.model.NodeEntry;
+import org.freeplane.plugin.ijm.dailyassistant.model.PauseReasons;
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 import org.freeplane.plugin.ijm.dailyassistant.model.Status;
 
@@ -87,9 +88,9 @@ public final class WorkActions {
 		setStatus(nodeId, Status.INFORMATION);
 	}
 
-	public void stopForClosing() {
+	public void pauseForClosing() {
 		if (!board.liveItems().isPaused() && board.liveItems().activeNodeId().isPresent())
-			sessions.endActive();
+			sessions.pause(PauseReasons.CLOSED, null);
 	}
 
 	private void close(BoardAction action, String nodeId, Status status) {

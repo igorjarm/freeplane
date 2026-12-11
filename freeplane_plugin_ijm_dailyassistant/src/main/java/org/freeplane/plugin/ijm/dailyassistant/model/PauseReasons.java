@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 public final class PauseReasons {
+	public static final String CLOSED = "Closed";
 	public static final List<String> DEFAULTS = Collections.unmodifiableList(Arrays.asList("Lunch", "Break",
 			"Meeting", "Call", "Interruption", "Private", "End of day", "Other"));
 
