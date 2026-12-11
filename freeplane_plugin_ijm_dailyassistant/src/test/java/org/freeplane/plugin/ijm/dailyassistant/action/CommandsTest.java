@@ -148,7 +148,7 @@ public class CommandsTest extends ActionTestBase {
 		fixture.pending("a");
 		if (command == Command.RESUME) {
 			fixture.work.start("a");
-			fixture.work.pause("a", org.freeplane.plugin.ijm.dailyassistant.model.PauseReason.OTHER, null);
+			fixture.work.pause("a", "Other", null);
 		}
 		else if (command == Command.STOP)
 			fixture.work.start("a");

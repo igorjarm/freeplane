@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-11 20:20:29
+last_updated: 2026-12-11 21:19:21
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -114,7 +114,7 @@ Concepts currently missing in freeplane:
 |---|---|---|
 | `start` | The `work item` becomes `active` and the first entry of the `bottom list`. A previously `active` item stops being `active`, gets a `record` in the `top list` and stays in the `bottom list` right below. Available from `backlog`, `pending`, `recurring`, `urgent` and the `bottom list`, not for `blocked` or `TBD` items. A `recurring` item also becomes the first entry of the `bottom list` but stays in `recurring`. Also available on a `node` without a `live item`, whatever its `status`: the new item goes straight to the top of the `bottom list`. | `in progress` |
 | `start new` | Asks the user for a name, creates a new `subnode` with that name as the last child of the selected `node` and `start`s it at once, as `start` does on a `node` without a `live item`. Available on any `node` and any `live item`, whatever its `status`. The target `node`, its `status` and its `live item` are not changed by it, except that an `active` target is stopped like any previously `active` item. The new `subnode` is never urgent. Cancelling the name dialog changes nothing. | `in progress` (the new `subnode`) |
-| `pause` | The `active` item stays `active` and is marked `paused`. The user picks a reason (lunch, call, interruption, private, other), with optional free text. | `in progress` |
+| `pause` | The `active` item stays `active` and is marked `paused`. The user picks a reason from a configurable list, with optional free text. The list is read from a file the user edits, see [Pause reasons](#pause-reasons). | `in progress` |
 | `resume` | Removes `paused`; work on the same item continues. | `in progress` |
 | `stop` | The user puts the item down to continue later. Nothing is `active`. The item gets a `record` and stays in the `bottom list`. | `in progress` |
 | `block` | The user can't continue. Adds the stop-sign icon to the `node`. Can't be started until unblocked. Stays where it is. | `blocked` |
@@ -146,7 +146,14 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 | `new day` | See [New day](#new-day). |
 | `rename date` | Corrects the date of a day in `history`: all its `records` move to the new date, unchanged. Offered on a date of `history` only. The new date must not be in the future, must differ from the old one and must not exist in `history` yet; there is no merging of days. The time log is not changed. Never triggers the `new day` reminder. |
 
-### Access to actions
+#### Pause reasons
+
+* The reasons offered by `pause` come from a plain text file in the Freeplane user directory, one reason per line, in the order shown. The first version ships with: Lunch, Break, Meeting, Call, Interruption, Private, End of day, Other.
+* A reason is only a label. `pause` with `End of day` behaves like any other `pause`: the item stays `active` and `paused`, and nothing else happens.
+* The file is read each time `pause` asks for a reason, so edits apply without restarting freeplane. If it is missing it is created with the defaults; if it is empty or unreadable, the defaults are used and a warning is logged.
+* The recorded pause keeps the reason text as it was chosen; later edits of the file never change recorded pauses.
+
+## Access to actions
 
 * Every `action` is available from a context menu, on the `work item` or the `node`.
 * `start`, `stop`, `pause`, `resume`, `finish` and `goto` can also have keyboard shortcuts. `start new` is offered in the context menus only.

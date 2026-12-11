@@ -1,6 +1,6 @@
 ---
 description: Integration points of the ijm-daily-assistant with Freeplane; there are no external integrations.
-last_updated: 2026-12-08 20:58:12
+last_updated: 2026-12-11 21:26:58
 status: Q&A complete
 ---
 
@@ -19,6 +19,17 @@ status: Q&A complete
 * A context menu on the date nodes of `history` with `rename date`; it is not a registered Freeplane action.
 * Entries in the `node` context menu, including `start new`, which is offered in the context menus only, with no Tools entry.
 * All texts are translation keys, see [tech-requirements.md](tech-requirements.md#language).
+
+# Configuration
+
+| File | Content |
+|---|---|
+| `<freeplane user directory>/ijm-dailyassistant/pause-reasons.txt` | the reasons offered by `pause`, see [mission.md](mission.md#pause-reasons) |
+
+* Example on Linux with Freeplane 1.12.x: `/home/igor/.config/freeplane/1.12.x/ijm-dailyassistant/pause-reasons.txt`. The version directory depends on the Freeplane installation, so each installation has its own copy.
+* Plain text, one reason per line, in dialog order. Blank lines are ignored; a line starting with `#` is a comment. Reasons are shown as typed, they are not translation keys.
+* Created with the default reasons when missing; read each time the `pause` dialog opens.
+* An empty or unreadable file falls back to the built-in defaults and logs a warning.
 
 # Freeplane integration points
 

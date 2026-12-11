@@ -3,7 +3,6 @@ package org.freeplane.plugin.ijm.dailyassistant.action;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 import org.freeplane.plugin.ijm.dailyassistant.model.Status;
 import org.freeplane.plugin.ijm.dailyassistant.model.TimeLogEntry;
@@ -16,7 +15,7 @@ public class WorkActionsTest extends ActionTestBase {
 	public void startingAnotherItemRecordsAndKeepsTheInterruptedOne() {
 		pending("a", "b");
 		work.start("a");
-		work.pause("a", PauseReason.LUNCH, null);
+		work.pause("a", "Lunch", null);
 
 		work.start("b");
 
@@ -33,7 +32,7 @@ public class WorkActionsTest extends ActionTestBase {
 		pending("a");
 		work.start("a");
 		hours(1);
-		work.pause("a", PauseReason.CALL, "boss");
+		work.pause("a", "Call", "boss");
 		hours(1);
 		work.resume("a");
 		hours(1);
@@ -44,7 +43,7 @@ public class WorkActionsTest extends ActionTestBase {
 		TimeLogEntry pause = board.timeLog().get(1);
 		assertThat(session.end().get()).isEqualTo(session.start().plusSeconds(3 * 3600));
 		assertThat(pause.end().get()).isEqualTo(pause.start().plusSeconds(3600));
-		assertThat(pause.pauseReason()).contains(PauseReason.CALL);
+		assertThat(pause.pauseReason()).contains("Call");
 		assertThat(pause.pauseNote()).contains("boss");
 		assertThat(items.activeNodeId()).isEmpty();
 		assertThat(board.records().topList()).hasSize(1);
@@ -54,7 +53,7 @@ public class WorkActionsTest extends ActionTestBase {
 	public void closingStopsOnlyAnItemThatIsNotPaused() {
 		pending("a");
 		work.start("a");
-		work.pause("a", PauseReason.OTHER, null);
+		work.pause("a", "Other", null);
 
 		work.stopForClosing();
 		assertThat(items.activeNodeId()).contains("a");
@@ -155,7 +154,7 @@ public class WorkActionsTest extends ActionTestBase {
 		java.time.Instant start = clock.instant();
 		work.start("a");
 		hours(1);
-		work.pause("a", org.freeplane.plugin.ijm.dailyassistant.model.PauseReason.LUNCH, null);
+		work.pause("a", "Lunch", null);
 		hours(2);
 		work.resume("a");
 		hours(3);

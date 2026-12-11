@@ -35,7 +35,6 @@ import org.freeplane.features.mode.ModeController;
 import org.freeplane.n3.nanoxml.XMLException;
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.LiveItem;
-import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 import org.freeplane.plugin.ijm.dailyassistant.model.Section;
 import org.freeplane.plugin.ijm.dailyassistant.model.Status;
@@ -131,7 +130,7 @@ public class BoardPersistenceTest {
 		board.records().addToHistory(YESTERDAY, plainRecord);
 		board.records().addToHistory(YESTERDAY, record);
 		board.addTimeLogEntry(TimeLogEntry.work("ID_active", CLOCK.instant().minusSeconds(60), CLOCK.instant()));
-		board.addTimeLogEntry(TimeLogEntry.pause("ID_active", CLOCK.instant(), null, PauseReason.OTHER,
+		board.addTimeLogEntry(TimeLogEntry.pause("ID_active", CLOCK.instant(), null, "Other",
 				"two\nlines & <more>"));
 		board.setLastActionDate(YESTERDAY);
 		board.viewState().collapsedSections().add(Section.HISTORY);

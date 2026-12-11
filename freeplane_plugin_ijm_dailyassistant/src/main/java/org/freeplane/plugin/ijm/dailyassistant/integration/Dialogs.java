@@ -2,19 +2,19 @@ package org.freeplane.plugin.ijm.dailyassistant.integration;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Dialog;
 import java.awt.FlowLayout;
 import java.awt.Window;
 import java.awt.event.KeyEvent;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.nio.file.Paths;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
 import java.util.Optional;
 import javax.swing.BorderFactory;
-import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
@@ -26,7 +26,6 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JSpinner;
 import javax.swing.JTextField;
@@ -37,30 +36,25 @@ import org.freeplane.core.ui.components.UITools;
 import org.freeplane.core.util.TextUtils;
 import org.freeplane.plugin.ijm.dailyassistant.action.HistoryDates;
 import org.freeplane.plugin.ijm.dailyassistant.action.SubnodeName;
-import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
+import org.freeplane.plugin.ijm.dailyassistant.model.PauseReasons;
+import org.freeplane.plugin.ijm.dailyassistant.persistence.PauseReasonsFile;
 
 class Dialogs {
 	private static final String LAST_PAUSE_REASON = "ijm_dailyassistant.last_pause_reason";
 
 	Optional<Pause> askPause() {
-		JComboBox<PauseReason> reasons = new JComboBox<>(PauseReason.values());
-		reasons.setRenderer(new DefaultListCellRenderer() {
-			private static final long serialVersionUID = 1L;
-
-			@Override
-			public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected,
-					boolean focused) {
-				return super.getListCellRendererComponent(list, text("reason." + lowerCaseName((PauseReason) value)),
-						index, selected, focused);
-			}
-		});
-		reasons.setSelectedItem(lastPauseReason());
+		List<String> configured = new PauseReasonsFile(Paths.get(
+				ResourceController.getResourceController().getFreeplaneUserDirectory(), "ijm-dailyassistant",
+				"pause-reasons.txt")).load();
+		JComboBox<String> reasons = new JComboBox<>(configured.toArray(new String[0]));
+		reasons.setSelectedItem(PauseReasons.preselected(configured,
+				ResourceController.getResourceController().getProperty(LAST_PAUSE_REASON, null)));
 		JTextField note = new JTextField(30);
 		Object[] content = { new JLabel(text("pause.reason")), reasons, new JLabel(text("pause.note")), note };
 		if (!confirmed(content, "pause.title", JOptionPane.QUESTION_MESSAGE))
 			return Optional.empty();
-		PauseReason reason = (PauseReason) reasons.getSelectedItem();
-		ResourceController.getResourceController().setProperty(LAST_PAUSE_REASON, reason.name());
+		String reason = (String) reasons.getSelectedItem();
+		ResourceController.getResourceController().setProperty(LAST_PAUSE_REASON, reason);
 		String trimmedNote = note.getText().trim();
 		return Optional.of(new Pause(reason, trimmedNote.isEmpty() ? null : trimmedNote));
 	}
@@ -192,28 +186,15 @@ class Dialogs {
 				JOptionPane.OK_CANCEL_OPTION, messageType) == JOptionPane.OK_OPTION;
 	}
 
-	private static PauseReason lastPauseReason() {
-		String name = ResourceController.getResourceController().getProperty(LAST_PAUSE_REASON,
-				PauseReason.LUNCH.name());
-		for (PauseReason reason : PauseReason.values())
-			if (reason.name().equals(name))
-				return reason;
-		return PauseReason.LUNCH;
-	}
-
-	private static String lowerCaseName(PauseReason reason) {
-		return reason.name().toLowerCase(Locale.ROOT);
-	}
-
 	private static String text(String key) {
 		return TextUtils.getText("ijm.dailyassistant." + key);
 	}
 
 	static final class Pause {
-		final PauseReason reason;
+		final String reason;
 		final String note;
 
-		Pause(PauseReason reason, String note) {
+		Pause(String reason, String note) {
 			this.reason = reason;
 			this.note = note;
 		}

@@ -2,7 +2,6 @@ package org.freeplane.plugin.ijm.dailyassistant.action;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
 import org.junit.Test;
 
 public class AlertsTest extends ActionTestBase {
@@ -57,7 +56,7 @@ public class AlertsTest extends ActionTestBase {
 		urgent("u");
 		work.start("a");
 
-		work.pause("a", PauseReason.LUNCH, null);
+		work.pause("a", "Lunch", null);
 
 		assertThat(Alerts.of(board)).containsExactly(Alert.PAUSED);
 	}

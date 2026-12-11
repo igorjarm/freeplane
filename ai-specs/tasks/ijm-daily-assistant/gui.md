@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-12-11 20:20:29
+last_updated: 2026-12-11 21:19:21
 status: Q&A complete
 ---
 
@@ -120,7 +120,7 @@ The tree scrolls to the bottom when a board is opened and when `history` changes
 
 | Dialog | Content |
 |---|---|
-| `pause` | reason (lunch, call, interruption, private, other), optional text; last reason preselected; Enter confirms; Cancel leaves the item not paused |
+| `pause` | reason from a single drop-down, filled from the configured list, see [mission.md](mission.md#pause-reasons); optional text; the last reason used is preselected, the first of the list when there is none or it is no longer in the list; Enter confirms; Cancel leaves the item not paused |
 | `new day` | proposed date, editable; confirm or cancel |
 | `rename date` | the same date control as `new day`, prefilled with the old date; OK and Cancel; OK is disabled, with a short message, while the date is unchanged, in the future or already in `history` |
 | `new day` reminder | "Run new day now?" yes / no |

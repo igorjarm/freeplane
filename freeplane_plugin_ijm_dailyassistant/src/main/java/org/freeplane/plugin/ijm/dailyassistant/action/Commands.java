@@ -4,7 +4,6 @@ import java.time.Clock;
 import java.util.Set;
 
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
-import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 
 public final class Commands {
@@ -114,7 +113,7 @@ public final class Commands {
 		work.start(newNodeId);
 	}
 
-	public void pause(String nodeId, PauseReason reason, String note) {
+	public void pause(String nodeId, String reason, String note) {
 		work.pause(nodeId, reason, note);
 	}
 

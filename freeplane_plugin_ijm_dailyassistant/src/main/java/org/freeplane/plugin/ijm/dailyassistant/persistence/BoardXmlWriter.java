@@ -95,7 +95,7 @@ class BoardXmlWriter {
 			element.setAttribute(NODE_ID, entry.nodeId());
 			element.setAttribute(START, entry.start().toString());
 			entry.end().ifPresent(time -> element.setAttribute(END, time.toString()));
-			entry.pauseReason().ifPresent(reason -> element.setAttribute(REASON, reason.name()));
+			entry.pauseReason().ifPresent(reason -> element.setAttribute(REASON, reason));
 			entry.pauseNote().ifPresent(note -> element.setAttribute(NOTE, note));
 		}
 	}

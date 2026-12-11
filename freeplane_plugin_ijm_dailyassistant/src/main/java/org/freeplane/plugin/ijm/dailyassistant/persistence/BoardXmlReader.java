@@ -17,7 +17,6 @@ import org.freeplane.n3.nanoxml.XMLElement;
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.LiveItem;
 import org.freeplane.plugin.ijm.dailyassistant.model.NodeEntry;
-import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 import org.freeplane.plugin.ijm.dailyassistant.model.Section;
 import org.freeplane.plugin.ijm.dailyassistant.model.Status;
@@ -121,7 +120,7 @@ class BoardXmlReader {
 		if (WORK.equals(element.getName()))
 			return TimeLogEntry.work(nodeId, start, end);
 		if (PAUSE.equals(element.getName()))
-			return TimeLogEntry.pause(nodeId, start, end, PauseReason.valueOf(required(element, REASON)),
+			return TimeLogEntry.pause(nodeId, start, end, required(element, REASON),
 					element.getAttribute(NOTE, null));
 		throw new IllegalArgumentException("unknown time log entry " + element.getName());
 	}
