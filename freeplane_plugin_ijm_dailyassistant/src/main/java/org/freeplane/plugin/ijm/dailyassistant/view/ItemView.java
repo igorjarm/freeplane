@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 public final class ItemView {
 	private final String nodeId;
@@ -14,6 +15,7 @@ public final class ItemView {
 	private final String textColor;
 	private final boolean active;
 	private final SessionHint hint;
+	private final Supplier<Optional<SessionHint>> runningHint;
 
 	public ItemView(String nodeId, String title, List<String> icons, String backgroundColor, String textColor,
 			boolean active) {
@@ -22,6 +24,11 @@ public final class ItemView {
 
 	public ItemView(String nodeId, String title, List<String> icons, String backgroundColor, String textColor,
 			boolean active, SessionHint hint) {
+		this(nodeId, title, icons, backgroundColor, textColor, active, hint, null);
+	}
+
+	private ItemView(String nodeId, String title, List<String> icons, String backgroundColor, String textColor,
+			boolean active, SessionHint hint, Supplier<Optional<SessionHint>> runningHint) {
 		this.nodeId = Objects.requireNonNull(nodeId);
 		this.title = Objects.requireNonNull(title);
 		this.icons = Collections.unmodifiableList(new ArrayList<>(icons));
@@ -29,6 +36,7 @@ public final class ItemView {
 		this.textColor = textColor;
 		this.active = active;
 		this.hint = hint;
+		this.runningHint = runningHint;
 	}
 
 	public String nodeId() {
@@ -55,12 +63,18 @@ public final class ItemView {
 		return Optional.ofNullable(hint);
 	}
 
+	public Optional<SessionHint> currentHint() {
+		if (runningHint != null)
+			return runningHint.get();
+		return hint();
+	}
+
 	public boolean isActive() {
 		return active;
 	}
 
-	ItemView asActive() {
-		return new ItemView(nodeId, title, icons, backgroundColor, textColor, true, hint);
+	ItemView asActive(Supplier<Optional<SessionHint>> running) {
+		return new ItemView(nodeId, title, icons, backgroundColor, textColor, true, hint, running);
 	}
 
 	@Override

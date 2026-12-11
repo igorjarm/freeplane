@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.NodeEntry;
 import org.freeplane.plugin.ijm.dailyassistant.model.PauseReason;
+import org.freeplane.plugin.ijm.dailyassistant.model.SessionTimes;
 import org.freeplane.plugin.ijm.dailyassistant.model.Status;
 import org.freeplane.plugin.ijm.dailyassistant.model.TimeLogEntry;
 import org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord;

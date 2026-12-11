@@ -66,4 +66,94 @@ public class BoardViewTest {
 		assertThat(HistoryView.of(board.records()).get(Year.of(2026)).get(YearMonth.of(2026, 12)))
 				.containsExactly(LocalDate.of(2026, 12, 30), LocalDate.of(2026, 12, 31));
 	}
+
+	private static java.time.Clock clockAt(String instant) {
+		return java.time.Clock.fixed(java.time.Instant.parse(instant), java.time.ZoneOffset.UTC);
+	}
+
+	private ItemView activeItem(java.time.Clock clock) {
+		return BoardView.of(board, BoardViewTest::node, clock).bottomList().get(0);
+	}
+
+	private void startAt(String instant) {
+		board.liveItems().add(new LiveItem("a", false, false), Place.BOTTOM_LIST, 0);
+		board.liveItems().activate("a");
+		board.addTimeLogEntry(org.freeplane.plugin.ijm.dailyassistant.model.TimeLogEntry.work("a",
+				java.time.Instant.parse(instant), null));
+	}
+
+	@Test
+	public void activeItemShowsTheRunningSessionComputedWhenAsked() {
+		startAt("2026-11-27T09:32:00Z");
+
+		assertThat(activeItem(clockAt("2026-11-27T09:44:04Z")).currentHint().get().line()).isEqualTo("09:32 : 12m 4s");
+	}
+
+	@Test
+	public void activeItemHintFollowsTheClockOfEachCall() {
+		startAt("2026-11-27T09:32:00Z");
+		java.time.Instant[] now = { java.time.Instant.parse("2026-11-27T09:33:00Z") };
+		java.time.Clock moving = new java.time.Clock() {
+			public java.time.ZoneId getZone() { return java.time.ZoneOffset.UTC; }
+			public java.time.Clock withZone(java.time.ZoneId zone) { return this; }
+			public java.time.Instant instant() { return now[0]; }
+		};
+		ItemView item = activeItem(moving);
+
+		assertThat(item.currentHint().get().line()).isEqualTo("09:32 : 1m 0s");
+		now[0] = java.time.Instant.parse("2026-11-27T09:35:30Z");
+		assertThat(item.currentHint().get().line()).isEqualTo("09:32 : 3m 30s");
+	}
+
+	@Test
+	public void pausedActiveItemHintIsFrozenAtTheStartOfThePause() {
+		startAt("2026-11-27T09:32:00Z");
+		board.addTimeLogEntry(org.freeplane.plugin.ijm.dailyassistant.model.TimeLogEntry.pause("a",
+				java.time.Instant.parse("2026-11-27T09:40:00Z"), null,
+				org.freeplane.plugin.ijm.dailyassistant.model.PauseReason.LUNCH, null));
+
+		assertThat(activeItem(clockAt("2026-11-27T13:00:00Z")).currentHint().get().line()).isEqualTo("09:32 : 8m 0s");
+	}
+
+	@Test
+	public void finishedPausesAreExcludedFromTheActiveItemHint() {
+		startAt("2026-11-27T09:32:00Z");
+		board.addTimeLogEntry(org.freeplane.plugin.ijm.dailyassistant.model.TimeLogEntry.pause("a",
+				java.time.Instant.parse("2026-11-27T09:40:00Z"), java.time.Instant.parse("2026-11-27T10:00:00Z"),
+				org.freeplane.plugin.ijm.dailyassistant.model.PauseReason.LUNCH, null));
+
+		assertThat(activeItem(clockAt("2026-11-27T10:05:00Z")).currentHint().get().line()).isEqualTo("09:32 : 13m 0s");
+	}
+
+	@Test
+	public void activeItemHintShowsTheDateWhenTheSessionStartedBeforeToday() {
+		startAt("2026-11-26T23:50:00Z");
+
+		assertThat(activeItem(clockAt("2026-11-27T00:10:00Z")).currentHint().get().line())
+				.isEqualTo("2026-11-26 23:50 : 20m 0s");
+	}
+
+	@Test
+	public void activeItemWithoutOpenSessionAndOtherItemsHaveNoHint() {
+		board.liveItems().add(new LiveItem("a", false, false), Place.BOTTOM_LIST, 0);
+		board.liveItems().add(new LiveItem("b", false, false), Place.PENDING, 0);
+		board.liveItems().activate("a");
+		BoardView view = BoardView.of(board, BoardViewTest::node);
+
+		assertThat(view.bottomList().get(0).currentHint()).isEmpty();
+		assertThat(view.pending().get(0).currentHint()).isEmpty();
+	}
+
+	@Test
+	public void activeItemShowsTheHintOnEveryRow() {
+		board.liveItems().add(new LiveItem("a", true, false), Place.RECURRING, 0);
+		board.liveItems().addBottomListPlaceOfRecurring("a", 0);
+		board.liveItems().activate("a");
+		board.addTimeLogEntry(org.freeplane.plugin.ijm.dailyassistant.model.TimeLogEntry.work("a",
+				java.time.Instant.parse("2026-11-27T09:32:00Z"), null));
+		BoardView view = BoardView.of(board, BoardViewTest::node, clockAt("2026-11-27T09:33:00Z"));
+
+		assertThat(view.recurring().get(0).currentHint().get().line()).isEqualTo("09:32 : 1m 0s");
+		assertThat(view.bottomList().get(0).currentHint().get().line()).isEqualTo("09:32 : 1m 0s");
+	}
 }
