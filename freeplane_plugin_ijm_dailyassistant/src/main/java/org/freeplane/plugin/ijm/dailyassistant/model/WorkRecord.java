@@ -43,6 +43,11 @@ public final class WorkRecord {
 		return new WorkRecord(nodeId, title, status, urgent, icons, backgroundColor, textColor, false, null, null);
 	}
 
+	public WorkRecord withLookOf(WorkRecord fresh) {
+		return new WorkRecord(nodeId, title, fresh.status, urgent, fresh.icons, fresh.backgroundColor,
+				fresh.textColor, hasSession, sessionStart, workTime);
+	}
+
 	public WorkRecord withSession(Instant start, Duration work) {
 		return new WorkRecord(nodeId, title, status, urgent, icons, backgroundColor, textColor, true,
 				Objects.requireNonNull(start), Objects.requireNonNull(work));

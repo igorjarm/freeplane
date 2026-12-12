@@ -122,7 +122,92 @@ public class WorkActionsTest extends ActionTestBase {
 
 		assertThat(items.find("a")).isEmpty();
 		assertThat(board.records().topList()).extracting(WorkRecord::status)
-				.containsExactly(Status.IN_PROGRESS, Status.DONE);
+				.containsExactly(Status.DONE);
+	}
+
+	@Test
+	public void finishingAnInactiveItemWithoutRecordAddsOneWithoutSession() {
+		pending("a");
+
+		work.finish("a");
+
+		assertThat(board.records().topList()).extracting(WorkRecord::status).containsExactly(Status.DONE);
+		assertThat(board.records().topList().get(0).hasSession()).isFalse();
+	}
+
+	@Test
+	public void markingIrrelevantFlipsTheExistingRecordInPlace() {
+		pending("a", "b");
+		work.start("a");
+		work.start("b");
+
+		work.markIrrelevant("a");
+
+		assertThat(board.records().topList()).extracting(WorkRecord::status).containsExactly(Status.IRRELEVANT);
+	}
+
+	@Test
+	public void reopeningFlipsTheDoneRecordAndPutsTheItemOnTheBottomList() {
+		pending("a", "b");
+		work.start("a");
+		work.finish("a");
+
+		work.reopen("a");
+
+		assertThat(board.records().topList()).extracting(WorkRecord::status).containsExactly(Status.IN_PROGRESS);
+		assertThat(status("a")).isEqualTo(Status.TODO);
+		assertThat(items.in(Place.BOTTOM_LIST)).containsExactly("a");
+		assertThat(items.in(Place.PENDING)).containsExactly("b");
+	}
+
+	@Test
+	public void reopeningTheOnlyRecordWithoutTimeRemovesItAndGoesToPending() {
+		pending("a");
+		work.finish("a");
+
+		work.reopen("a");
+
+		assertThat(board.records().topList()).isEmpty();
+		assertThat(items.in(Place.PENDING)).containsExactly("a");
+	}
+
+	@Test
+	public void reopeningARecordWithoutTimeWhenTheItemHasOthersGoesToBottomList() {
+		pending("a");
+		work.start("a");
+		work.stop("a");
+		work.finish("a");
+		board.records().addToTopList(new WorkRecord("a", "a", Status.DONE, false, java.util.Collections.emptyList(),
+				null, null).withoutSession());
+
+		work.reopen("a");
+
+		assertThat(board.records().topList()).hasSize(1);
+		assertThat(items.in(Place.BOTTOM_LIST)).containsExactly("a");
+	}
+
+	@Test
+	public void reopeningWithAnActiveItemPutsItBehindTheActiveOne() {
+		pending("a", "b");
+		work.start("a");
+		work.finish("a");
+		work.start("b");
+
+		work.reopen("a");
+
+		assertThat(items.in(Place.BOTTOM_LIST)).containsExactly("b", "a");
+	}
+
+	@Test
+	public void reopeningWithoutADoneRecordGoesToPending() {
+		pending("a");
+		work.finish("a");
+		board.records().moveTopListToHistory(java.time.LocalDate.of(2026, 1, 1));
+
+		work.reopen("a");
+
+		assertThat(items.in(Place.PENDING)).containsExactly("a");
+		assertThat(board.records().topList()).isEmpty();
 	}
 
 	@Test
@@ -229,6 +314,7 @@ public class WorkActionsTest extends ActionTestBase {
 		pending("a", "b");
 		work.start("a");
 		work.finish("a");
+		board.records().moveTopListToHistory(java.time.LocalDate.of(2026, 1, 1));
 
 		work.reopen("a");
 

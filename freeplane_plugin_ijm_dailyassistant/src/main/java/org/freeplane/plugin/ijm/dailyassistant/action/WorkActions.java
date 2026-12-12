@@ -1,6 +1,7 @@
 package org.freeplane.plugin.ijm.dailyassistant.action;
 
 import java.time.Clock;
+import java.util.Optional;
 
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.LiveItem;
@@ -8,15 +9,18 @@ import org.freeplane.plugin.ijm.dailyassistant.model.NodeEntry;
 import org.freeplane.plugin.ijm.dailyassistant.model.PauseReasons;
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 import org.freeplane.plugin.ijm.dailyassistant.model.Status;
+import org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord;
 
 public final class WorkActions {
 	private final Board board;
 	private final Clock clock;
 	private final WorkSessions sessions;
+	private final RecordFactory records;
 
 	public WorkActions(Board board, Clock clock, RecordFactory records) {
 		this.board = board;
 		this.clock = clock;
+		this.records = records;
 		this.sessions = new WorkSessions(board, clock, records);
 	}
 
@@ -72,10 +76,27 @@ public final class WorkActions {
 
 	public void reopen(String nodeId) {
 		begin(BoardAction.REOPEN, nodeId);
+		Place place = reopenRecord(nodeId) ? Place.BOTTOM_LIST : Place.PENDING;
 		setStatus(nodeId, Status.TODO);
 		if (board.liveItems().find(nodeId).isPresent())
 			board.liveItems().remove(nodeId);
-		board.liveItems().add(new LiveItem(nodeId, false, false), Place.PENDING, 0);
+		int index = place == Place.BOTTOM_LIST && board.liveItems().activeNodeId().isPresent() ? 1 : 0;
+		board.liveItems().add(new LiveItem(nodeId, false, false), place, index);
+	}
+
+	private boolean reopenRecord(String nodeId) {
+		Optional<WorkRecord> latest = board.records().latestOnTopList(nodeId).filter(record -> record.status() == Status.DONE);
+		if (!latest.isPresent())
+			return false;
+		if (latest.get().hasSession()) {
+			setStatus(nodeId, Status.IN_PROGRESS);
+			board.records().restyleLatestOnTopList(nodeId,
+					records.recordOf(nodeId, Status.IN_PROGRESS, board.nodeEntries().isUrgent(nodeId)));
+			return true;
+		}
+		boolean onlyRecordOfItem = board.records().countOnTopList(nodeId) == 1;
+		board.records().removeLatestOnTopList(nodeId);
+		return !onlyRecordOfItem;
 	}
 
 	public void setTodo(String nodeId) {
