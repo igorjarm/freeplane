@@ -51,7 +51,9 @@ final class WorkSessions {
 	}
 
 	void recordWithoutSession(String nodeId) {
-		board.records().addToTopList(recordOf(nodeId).withoutSession());
+		WorkRecord record = recordOf(nodeId);
+		if (!board.records().restyleLatestOnTopList(nodeId, record))
+			board.records().addToTopList(record.withoutSession());
 	}
 
 	void endIfActive(String nodeId) {

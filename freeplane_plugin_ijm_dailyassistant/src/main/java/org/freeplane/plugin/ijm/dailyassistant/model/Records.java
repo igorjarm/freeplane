@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.NavigableMap;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.TreeMap;
 
 public final class Records {
@@ -29,6 +30,36 @@ public final class Records {
 
 	public void addToTopList(WorkRecord record) {
 		topList.add(Objects.requireNonNull(record));
+	}
+
+	public Optional<WorkRecord> latestOnTopList(String nodeId) {
+		int index = latestIndex(nodeId);
+		return index < 0 ? Optional.empty() : Optional.of(topList.get(index));
+	}
+
+	public int countOnTopList(String nodeId) {
+		return (int) topList.stream().filter(record -> record.nodeId().equals(nodeId)).count();
+	}
+
+	public boolean restyleLatestOnTopList(String nodeId, WorkRecord fresh) {
+		int index = latestIndex(nodeId);
+		if (index < 0)
+			return false;
+		topList.set(index, topList.get(index).withLookOf(fresh));
+		return true;
+	}
+
+	public void removeLatestOnTopList(String nodeId) {
+		int index = latestIndex(nodeId);
+		if (index >= 0)
+			topList.remove(index);
+	}
+
+	private int latestIndex(String nodeId) {
+		for (int i = topList.size() - 1; i >= 0; i--)
+			if (topList.get(i).nodeId().equals(nodeId))
+				return i;
+		return -1;
 	}
 
 	public void addToHistory(LocalDate date, WorkRecord record) {
