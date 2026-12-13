@@ -16,6 +16,10 @@ final class SubnodeCreator {
 	}
 
 	NodeModel createLastChild(NodeModel parent, String name) {
+		return createChild(parent, name, parent.getChildCount());
+	}
+
+	NodeModel createChild(NodeModel parent, String name, int index) {
 		MMapController mapController = (MMapController) modeController.getMapController();
 		IMapSelection selection = modeController.getController().getSelection();
 		if (parent.isFolded())
@@ -26,7 +30,7 @@ final class SubnodeCreator {
 		Side side = parent.suggestNewChildSide(selectionRoot);
 		child.setSide(side);
 		NewNodeStyle.assignStyleToNewNode(child);
-		if (!mapController.addNewNode(child, parent, parent.getChildCount()))
+		if (!mapController.addNewNode(child, parent, index))
 			throw new IllegalStateException("node can't be created under a write protected node");
 		return child;
 	}

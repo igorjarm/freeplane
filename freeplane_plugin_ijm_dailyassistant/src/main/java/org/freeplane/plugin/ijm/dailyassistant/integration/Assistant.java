@@ -16,9 +16,11 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import javax.swing.SwingUtilities;
 
+import org.freeplane.core.util.LogUtils;
 import org.freeplane.features.map.IMapChangeListener;
 import org.freeplane.features.map.IMapLifeCycleListener;
 import org.freeplane.features.map.IMapSelection;
@@ -37,6 +39,7 @@ import org.freeplane.plugin.ijm.dailyassistant.action.Availability;
 import org.freeplane.plugin.ijm.dailyassistant.action.BoardAction;
 import org.freeplane.plugin.ijm.dailyassistant.action.Command;
 import org.freeplane.plugin.ijm.dailyassistant.action.Commands;
+import org.freeplane.plugin.ijm.dailyassistant.action.Completion;
 import org.freeplane.plugin.ijm.dailyassistant.action.HistoryDates;
 import org.freeplane.plugin.ijm.dailyassistant.action.NewDay;
 import org.freeplane.plugin.ijm.dailyassistant.action.NodeRemoval;
@@ -47,6 +50,7 @@ import org.freeplane.plugin.ijm.dailyassistant.gui.ToolButton;
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.BoardSnapshot;
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
+import org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord;
 import org.freeplane.plugin.ijm.dailyassistant.persistence.BoardExtension;
 import org.freeplane.plugin.ijm.dailyassistant.view.BoardView;
 import org.freeplane.plugin.ijm.dailyassistant.view.ItemRef;
@@ -54,6 +58,9 @@ import org.freeplane.plugin.ijm.dailyassistant.view.Selection;
 
 public final class Assistant {
 	private static final String KEY_PREFIX = "IjmDailyAssistant.";
+	private static final Set<Command> UNCOMPLETING_COMMANDS = EnumSet.of(Command.START, Command.REOPEN,
+			Command.SET_TODO, Command.SET_INFORMATION, Command.CREATE_PENDING, Command.CREATE_RECURRING,
+			Command.CREATE_BACKLOG, Command.CREATE_URGENT);
 
 	private final ModeController modeController;
 	private final Clock clock;
@@ -335,11 +342,45 @@ public final class Assistant {
 			date = chosenDate.get();
 		}
 		LocalDate confirmedDate = date;
+		List<String> recordedNodeIds = board.records().topList().stream().map(WorkRecord::nodeId).collect(Collectors.toList());
 		transaction.perform(map, board, () -> {
 			newDay.run(confirmedDate);
 			board.liveItems().in(Place.RECURRING).forEach(nodeId -> looks.apply(map, board, nodeId));
+			completeFinished(map, board, recordedNodeIds, confirmedDate);
 		});
 		refreshActions();
+	}
+
+	private void completeFinished(MapModel map, Board board, List<String> recordedNodeIds, LocalDate date) {
+		if (date == null)
+			return;
+		Completion completion = completion(map, board);
+		completion.finishedButKept(recordedNodeIds)
+				.forEach(nodeId -> LogUtils.info("ijm-daily-assistant: finished node " + nodeId
+						+ " not completed: it has unfinished descendants or is in a completed branch"));
+		for (String nodeId : completion.nodesToComplete(recordedNodeIds))
+			completeNode(map, completion, nodeId, date);
+	}
+
+	private void completeNode(MapModel map, Completion completion, String nodeId, LocalDate date) {
+		NodeModel node = map.getNodeForID(nodeId);
+		String parentId = node.getParentNode().createID();
+		new CompletedStructure(modeController).complete(node, date);
+		completion.markCompleted(nodeId, parentId);
+	}
+
+	private void uncompleteIfCompleted(MapModel map, Board board, String nodeId) {
+		Completion completion = completion(map, board);
+		NodeModel node = map.getNodeForID(nodeId);
+		NodeModel parent = completion.originalParentOf(nodeId).map(map::getNodeForID).orElse(null);
+		if (node == null || parent == null)
+			return;
+		new CompletedStructure(modeController).uncomplete(node, parent);
+		completion.markUncompleted(nodeId);
+	}
+
+	private Completion completion(MapModel map, Board board) {
+		return new Completion(board, clock, new MapCompletionTree(map));
 	}
 
 	private NewDay newDay(MapModel map, Board board) {
@@ -402,6 +443,19 @@ public final class Assistant {
 			startNew(nodeId);
 			return;
 		}
+		if (command == Command.COMPLETE) {
+			change(nodeId, commands -> commands.isAvailable(command, nodeId), commands -> {
+				MapModel map = boardMaps.boardMap().get();
+				Completion completion = completion(map, board());
+				completeNode(map, completion, nodeId, completion.dateOf(nodeId));
+			});
+			return;
+		}
+		if (command == Command.UNCOMPLETE) {
+			change(nodeId, commands -> commands.isAvailable(command, nodeId),
+					commands -> uncompleteIfCompleted(boardMaps.boardMap().get(), board(), nodeId));
+			return;
+		}
 		if (command != Command.PAUSE) {
 			change(nodeId, commands -> {
 				if (commands.changesNothing(command, nodeId)) {
@@ -409,7 +463,11 @@ public final class Assistant {
 					return false;
 				}
 				return commands.isAvailable(command, nodeId);
-			}, commands -> commands.execute(command, nodeId));
+			}, commands -> {
+				if (UNCOMPLETING_COMMANDS.contains(command))
+					uncompleteIfCompleted(boardMaps.boardMap().get(), board(), nodeId);
+				commands.execute(command, nodeId);
+			});
 			return;
 		}
 		MapModel map = editableBoardMap().get();
@@ -452,6 +510,7 @@ public final class Assistant {
 			return;
 		Board board = board();
 		transaction.perform(map, board, () -> {
+			uncompleteIfCompleted(map, board, parentId);
 			String newId = new SubnodeCreator(modeController).createLastChild(parent, name.get()).createID();
 			commands().startNew(newId);
 			looks.apply(map, board, newId);
@@ -500,7 +559,7 @@ public final class Assistant {
 		MapModel map = boardMaps.boardMap().get();
 		Board board = boardMaps.board().get();
 		RecordFactory records = looks.recordFactory(map, board);
-		return new Commands(board, clock, records);
+		return new Commands(board, clock, records, completion(map, board));
 	}
 
 	private Optional<String> activeNodeId() {

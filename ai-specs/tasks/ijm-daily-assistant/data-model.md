@@ -1,6 +1,6 @@
 ---
 description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
-last_updated: 2026-12-11 21:32:58
+last_updated: 2026-12-13 01:54:00
 status: Q&A complete
 ---
 
@@ -26,7 +26,10 @@ That child name must stay unique, because Freeplane's own readers would otherwis
 | `backlog`, `pending`, `recurring`, `bottom_list`, `without_place` | `live_item` in order: `node_id`, `started`, `created_as_urgent` |
 | `top_list`, `history/day[date]` | `record`: `node_id`, `title`, `status`, `urgent`, `background_color`, `text_color`, `without_session` (only if `true`), `session_start` and `work_seconds` (only when known), child `icon[name]` |
 | `time_log` | `work` and `pause`: `node_id`, `start`, `end`; `pause` also `reason` (free text, or `Closed` for a pause made by closing the `board map` or freeplane; the label as chosen; older boards hold `LUNCH`, `CALL`, `INTERRUPTION`, `PRIVATE`, `OTHER`, read as they are), `note` |
+| `completed_nodes` | `completed_node`: `node_id`, `original_parent_id` |
 | `view_state` | `collapsed_section`, `expanded_year`, `expanded_month`, `expanded_date`, each with `value` |
+
+`completed_nodes` is optional and additive like `recurring`: absent in boards saved before it existed and then read as empty; the format version stays 1.
 
 The `recurring` list is optional and additive: it is absent in boards saved before it existed and then read as empty. The format version stays 1. A started recurring item has one `live_item` in `recurring` and one in `bottom_list`, with the same `node_id`.
 
@@ -41,6 +44,7 @@ The `recurring` list is optional and additive: it is absent in boards saved befo
 | `live items` | |
 | `top list` | `records`, oldest first |
 | `history` | `records` grouped by date |
+| completed nodes | node ID to original parent ID, see [mission.md](mission.md#completed) |
 | time log | |
 | last action date | for the `new day` reminder |
 | view state | see [View state](#view-state) |
@@ -84,6 +88,15 @@ A frozen snapshot. Never changed after creation.
 | without session | made by `finish` or `mark irrelevant` on an item that was not `active`; no work session belongs to it |
 
 A `record` belongs to the `top list` or to one `history` date. Its date is the one confirmed at `new day`, or the one set later by `rename date`; the time log keeps the real times and is not changed by it.
+
+## Completed node
+
+| Field | Notes |
+|---|---|
+| node ID | the `completed node` |
+| original parent ID | where `uncomplete` puts it back; removed with the entry when the `node` is deleted |
+
+Part of the undo snapshot. The `status` and `node entry` of the `node` are not changed by `complete`.
 
 ## Time log
 

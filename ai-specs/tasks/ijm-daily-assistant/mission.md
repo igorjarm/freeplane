@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-11 21:32:58
+last_updated: 2026-12-13 01:54:00
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks.md
 ---
@@ -25,6 +25,8 @@ The following terms MUST be used throughout the specifications and always mean t
    * a `live item` - the current work item of a node, in `backlog`, `pending`, `recurring`, `urgent` or the `bottom list`
    * a `record` - a frozen past entry in the `top list` or `history`
 6. `action` - something the user does with the `assistant`
+7. `completed container` - the `node` titled `>>> COMPLETED <<<` that the `assistant` creates and keeps, see [Completed](#completed)
+8. `completed node` - a finished `node` that the `assistant` has moved into a `completed container`
 
 ## Status
 
@@ -144,6 +146,8 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 | `remove` | Takes the `live item` off the `board`, from every place it has, so also from `recurring` and the `bottom list` together. The `node`, its `status`, its appearance and existing `records` stay. The `active` item must be stopped first. |
 | `goto` | Switches to the `board map` if needed, unfolds it and selects the `node`. |
 | `new day` | See [New day](#new-day). |
+| `complete` | Moves a finished `node` into a `completed container`, see [Completed](#completed). | unchanged |
+| `uncomplete` | Moves a `completed node` back to its original parent. | unchanged |
 | `rename date` | Corrects the date of a day in `history`: all its `records` move to the new date, unchanged. Offered on a date of `history` only. The new date must not be in the future, must differ from the old one and must not exist in `history` yet; there is no merging of days. The time log is not changed. Never triggers the `new day` reminder. |
 
 #### Pause reasons
@@ -189,13 +193,25 @@ For work that comes back again and again. The user usually works on it with `sta
 1. The `active` item, if any (`paused` or not), is stopped. Its `record` goes to the bottom of the `top list`.
 2. A confirmation dialog proposes a date the user can change. The proposed date is the day on which most of the work in the `top list` was done, so working yesterday and triggering at 2 a.m. proposes yesterday.
 3. The `top list` is copied to `history` under that date and emptied. The `bottom list` is not copied. With an empty `top list`, nothing is added to `history` and no date is asked for.
-4. `DONE` and `irrelevant` items still on the `board` are removed.
+4. `DONE` and `irrelevant` items still on the `board` are removed. Then the finished `nodes` of the `records` that were in the `top list` are `completed` under the confirmed date, see [Completed](#completed).
 5. Unfinished items, including `blocked` and `TBD`, stay in the `bottom list`, except items in `recurring`: they leave the `bottom list` and stay in `recurring`. Of these, `in progress` ones become `TODO`; `blocked` and `TBD` ones keep their `status`. All of them count as never started afterwards.
 6. Nothing is `active`.
 
 Cancelling the date dialog aborts the whole `new day`, including step 1.
 
 If the user forgot to run it, the `assistant` reminds them on the first `action` of a later calendar day, but never runs it by itself. `goto` doesn't count for this reminder.
+
+## Completed
+
+`completed` keeps the map small by moving finished `nodes` out of sight without deleting them. `finished` means `DONE` or `irrelevant`. `complete` and `uncomplete` change neither the `status` nor the appearance of the `node`, and `completed` is not a `status`.
+
+* **When:** `new day` completes the `nodes` of the `records` that were in the `top list` and whose `status` is still `DONE` or `irrelevant` at that point (a `node` reopened since stays). `complete` does it for one `node` at any time.
+* **Which nodes:** a `node` is completable when it is `DONE` or `irrelevant`, has no `live item` and is not yet `completed`, is not the map root and is not inside a `completed container`, and none of its descendants has a `live item` or an unfinished `status` (`TODO`, `in progress`, `blocked`, `TBD`). A `node` that fails this at `new day` stays where it is and a line is logged. The whole subtree moves with the `node`. When a finished `node` and its finished descendant are both candidates, only the topmost moves.
+* **Where:** the `completed container` is a child of the parent of the `node`, created as its last child, folded, when missing. Inside it a tree `year / month / date` is created as needed, ordered by date, for example `>>> COMPLETED <<< / 2026 / 2026-12 / 2026-12-13 / node`. A `completed node` is appended at the end of its date. Existing parts are found by exact title.
+* **Which date:** at `new day` the confirmed date. For `complete` the date of the latest finishing `record` of the `node` (today if it is in the `top list` or has none).
+* **uncomplete:** puts the `node` back as the last child of its original parent, which is stored by the `assistant`. Not available when that parent no longer exists. Date, month, year and `completed container` nodes left empty are deleted again.
+* `reopen`, `start`, `start new` (on it as parent), `set TODO`, `set information` and `create` on a `completed node` first `uncomplete` it, in the same undo step.
+* One undo step each, including every created or deleted `node`. Both `actions` count for the `new day` reminder.
 
 ## History
 
@@ -217,7 +233,7 @@ If the user forgot to run it, the `assistant` reminds them on the first `action`
 ## Colors and icons
 
 The `assistant` sets the `node` appearance when its `status` changes, replacing manual coloring.
-Coloring a `node` by hand does not change its `status`. Loading the map reapplies the `status` appearance. Parent `nodes` never change automatically.
+Coloring a `node` by hand does not change its `status`. Loading the map reapplies the `status` appearance. Parent `nodes` never change their appearance automatically.
 Colors are taken from [current-workflow.png](current-workflow.png).
 
 | `status` | Normal | Urgent |
@@ -385,9 +401,8 @@ unfinished items stay in the `bottom list`, and the `start work` alert flashes.
 
 1. displaying and reporting time spent on `work items`
 2. logging work to jira or other solutions
-3. `archive`: moving finished `nodes` out of the user's view
-4. new year handling: archiving the map and cleaning up the previous year's `history`
-5. alerts visible outside the `assistant`
+3. new year handling: archiving the map and cleaning up the previous year's `history`
+4. alerts visible outside the `assistant`
 
 # Tech requirements
 

@@ -127,7 +127,8 @@ public class CommandsTest extends ActionTestBase {
 	@Test
 	public void everyBoardChangingCommandCanBeExecuted() {
 		for (Command command : Command.values()) {
-			if (command == Command.GOTO || command == Command.PAUSE || command == Command.START_NEW)
+			if (command == Command.GOTO || command == Command.PAUSE || command == Command.START_NEW
+					|| command == Command.COMPLETE || command == Command.UNCOMPLETE)
 				continue;
 			ActionTestBase fresh = new ActionTestBase();
 			Commands freshCommands = new Commands(fresh.board, fresh.clock, fresh.recordFactory);
@@ -158,5 +159,25 @@ public class CommandsTest extends ActionTestBase {
 			fixture.work.finish("a");
 		else if (command == Command.SET_TODO)
 			fixture.work.undetermine("a");
+	}
+
+	@Test
+	public void completeCommandsAreUnavailableWithoutACompletion() {
+		assertThat(commands.isAvailable(Command.COMPLETE, "a")).isFalse();
+		assertThat(commands.isAvailable(Command.UNCOMPLETE, "a")).isFalse();
+	}
+
+	@Test
+	public void completedNodeOffersUncompleteOnItsRecord() {
+		pending("a");
+		work.start("a");
+		work.finish("a");
+		Completion completion = new Completion(board, clock, new CompletionTestTree("a", "root"));
+		Commands withCompletion = new Commands(board, clock, recordFactory, completion);
+		completion.markCompleted("a", "root");
+
+		assertThat(Arrays.stream(Command.values())
+				.filter(command -> withCompletion.isInContextMenu(command, "a", true)))
+				.containsExactlyInAnyOrder(Command.REOPEN, Command.UNCOMPLETE);
 	}
 }

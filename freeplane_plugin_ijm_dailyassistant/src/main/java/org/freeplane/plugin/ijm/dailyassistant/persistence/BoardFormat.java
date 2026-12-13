@@ -40,6 +40,10 @@ final class BoardFormat {
 	static final String ICON = "icon";
 	static final String NAME = "name";
 
+	static final String COMPLETED_NODES = "completed_nodes";
+	static final String COMPLETED_NODE = "completed_node";
+	static final String ORIGINAL_PARENT_ID = "original_parent_id";
+
 	static final String TIME_LOG = "time_log";
 	static final String WORK = "work";
 	static final String PAUSE = "pause";

@@ -27,6 +27,7 @@ class BoardXmlWriter {
 		writeLiveItems(board.liveItems(), element);
 		writeRecords(board.records().topList(), child(element, TOP_LIST));
 		writeHistory(board, child(element, HISTORY));
+		writeCompletedNodes(board, child(element, COMPLETED_NODES));
 		writeTimeLog(board.timeLog(), child(element, TIME_LOG));
 		writeViewState(board.viewState(), child(element, VIEW_STATE));
 		return element;
@@ -87,6 +88,14 @@ class BoardXmlWriter {
 			record.textColor().ifPresent(color -> element.setAttribute(TEXT_COLOR, color));
 			record.icons().forEach(icon -> child(element, ICON).setAttribute(NAME, icon));
 		}
+	}
+
+	private void writeCompletedNodes(Board board, XMLElement parent) {
+		board.completedNodes().all().forEach((nodeId, originalParentId) -> {
+			XMLElement element = child(parent, COMPLETED_NODE);
+			element.setAttribute(NODE_ID, nodeId);
+			element.setAttribute(ORIGINAL_PARENT_ID, originalParentId);
+		});
 	}
 
 	private void writeTimeLog(List<TimeLogEntry> entries, XMLElement parent) {
