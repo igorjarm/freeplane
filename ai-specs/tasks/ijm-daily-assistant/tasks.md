@@ -1,6 +1,6 @@
 ---
 description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-12-11 21:34:25
+last_updated: 2026-12-13 01:54:00
 status: M7, M9.1, M9.2, M9.3, M9.5, M9.6, M9.7, M9.8, M9.9, M9.10 and M9.11 approved
 ---
 
@@ -260,3 +260,14 @@ Read first: [mission.md](mission.md#scope-of-a-board), [mission.md](mission.md#p
 - [x] `Closed` is not part of the configured reasons and not offered in the `pause` dialog
 - [x] after the next start the item is `active` and `paused`, the `paused` alert shows, the open pause is not counted as work time
 - [x] unit tests for the close command (active, paused, nothing active) and the round trip of the `Closed` reason; manual checklist for closing the map and quitting with a save prompt, cancel, discard and the next start
+
+### M9.16 - Completed
+
+Read first: [mission.md](mission.md#completed), [actions.md](actions.md#complete-and-uncomplete), [data-model.md](data-model.md#completed-node)
+
+- [x] model and persistence: `completed_nodes` (node ID to original parent ID), optional element, part of the undo snapshot, round trip
+- [x] rules: `Completion` decides availability, the topmost nodes at `new day` and the date
+- [x] `complete` and `uncomplete` in the `node` and `record` context menus and the Tools submenu; `completed container` and `year / month / date` created and removed as needed, in one undo step
+- [x] `new day` completes the finished `nodes` of the `top list` under the confirmed date
+- [x] `reopen`, `start`, `start new`, `set TODO`, `set information` and `create` on a `completed node` `uncomplete` it first
+- [x] unit tests for the rules and the round trip; manual checklist: new day with finished nodes (also nested and with an unfinished child), `complete` and `uncomplete` from the context menu, undo of each, `reopen` of a completed node, folded container, second completion into the same date

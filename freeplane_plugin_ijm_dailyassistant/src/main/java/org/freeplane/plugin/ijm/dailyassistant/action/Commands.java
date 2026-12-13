@@ -11,9 +11,15 @@ public final class Commands {
 	private final Availability availability;
 	private final WorkActions work;
 	private final BoardActions boardActions;
+	private final Completion completion;
 
 	public Commands(Board board, Clock clock, RecordFactory records) {
+		this(board, clock, records, null);
+	}
+
+	public Commands(Board board, Clock clock, RecordFactory records, Completion completion) {
 		this.board = board;
+		this.completion = completion;
 		this.availability = new Availability(board);
 		this.work = new WorkActions(board, clock, records);
 		this.boardActions = new BoardActions(board, clock);
@@ -24,6 +30,10 @@ public final class Commands {
 			return board.liveItems().find(nodeId).isPresent();
 		if (command == Command.START_NEW)
 			return true;
+		if (command == Command.COMPLETE)
+			return completion != null && completion.canComplete(nodeId);
+		if (command == Command.UNCOMPLETE)
+			return completion != null && completion.canUncomplete(nodeId);
 		if (command == Command.MOVE_TO_RECURRING && !canMoveIntoRecurring(nodeId))
 			return false;
 		return availability.isAvailable(command.action(), nodeId);
@@ -31,7 +41,8 @@ public final class Commands {
 
 	public boolean isInContextMenu(Command command, String nodeId, boolean record) {
 		if (record)
-			return command == Command.REOPEN && isAvailable(command, nodeId);
+			return (command == Command.REOPEN || command == Command.COMPLETE || command == Command.UNCOMPLETE)
+					&& isAvailable(command, nodeId);
 		return command != Command.GOTO && command.action() != BoardAction.CREATE && isAvailable(command, nodeId);
 	}
 

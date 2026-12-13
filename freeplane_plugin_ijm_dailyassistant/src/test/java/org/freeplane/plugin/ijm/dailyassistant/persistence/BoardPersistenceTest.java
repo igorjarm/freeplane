@@ -105,6 +105,7 @@ public class BoardPersistenceTest {
 
 	private static Board fullBoard() {
 		Board board = new Board(CLOCK);
+		board.completedNodes().add("ID_completed", "ID_parent");
 		board.nodeEntries().setStatus("ID_active", Status.IN_PROGRESS);
 		board.nodeEntries().setStatus("ID_blocked", Status.TODO);
 		board.nodeEntries().setStatus("ID_blocked", Status.BLOCKED);

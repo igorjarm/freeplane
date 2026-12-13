@@ -43,10 +43,18 @@ class BoardXmlReader {
 		children(section(element, TOP_LIST), RECORD)
 				.forEach(record -> board.records().addToTopList(readRecord(record)));
 		readHistory(board, section(element, HISTORY));
+		readCompletedNodes(board, element);
 		section(element, TIME_LOG).getChildren()
 				.forEach(entry -> board.addTimeLogEntry(readTimeLogEntry(entry)));
 		readViewState(board.viewState(), section(element, VIEW_STATE));
 		return board;
+	}
+
+	private void readCompletedNodes(Board board, XMLElement element) {
+		if (element.getFirstChildNamed(COMPLETED_NODES) == null)
+			return;
+		for (XMLElement completed : children(section(element, COMPLETED_NODES), COMPLETED_NODE))
+			board.completedNodes().add(required(completed, NODE_ID), required(completed, ORIGINAL_PARENT_ID));
 	}
 
 	private void readNodeEntries(Board board, XMLElement parent) {

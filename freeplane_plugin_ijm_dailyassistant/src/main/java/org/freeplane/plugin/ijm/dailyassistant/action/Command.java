@@ -24,6 +24,8 @@ public enum Command {
 	MARK_URGENT(BoardAction.MARK_URGENT),
 	UNMARK_URGENT(BoardAction.UNMARK_URGENT),
 	REMOVE(BoardAction.REMOVE),
+	COMPLETE(null),
+	UNCOMPLETE(null),
 	GOTO(null);
 
 	private final BoardAction action;

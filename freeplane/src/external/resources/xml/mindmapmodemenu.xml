@@ -670,6 +670,8 @@
 				<Entry name="IjmDailyAssistant.node.set_todo" />
 				<Entry name="IjmDailyAssistant.node.mark_irrelevant" />
 				<Entry name="IjmDailyAssistant.node.reopen" />
+			<Entry name="IjmDailyAssistant.node.complete" />
+			<Entry name="IjmDailyAssistant.node.uncomplete" />
 				<Entry name="IjmDailyAssistant.node.set_information" />
 				<Entry builder="separator" />
 				<Entry name="IjmDailyAssistant.node.create_pending" />
@@ -847,6 +849,8 @@
 			<Entry name="IjmDailyAssistant.node.set_todo" />
 			<Entry name="IjmDailyAssistant.node.mark_irrelevant" />
 			<Entry name="IjmDailyAssistant.node.reopen" />
+			<Entry name="IjmDailyAssistant.node.complete" />
+			<Entry name="IjmDailyAssistant.node.uncomplete" />
 			<Entry name="IjmDailyAssistant.node.set_information" />
 			<Entry builder="separator" />
 			<Entry name="IjmDailyAssistant.node.create_pending" />

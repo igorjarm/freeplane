@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-12-11 21:32:58
+last_updated: 2026-12-13 01:54:00
 status: Q&A complete
 ---
 
@@ -28,7 +28,7 @@ status: Q&A complete
 | shortcut | `start` | selected `work item` or `node` |
 | shortcut | `stop`, `pause`, `resume`, `finish`, `goto` | the selection if it is a `work item`, otherwise the `active` item |
 
-`records` offer `goto` and, in their context menu only, `reopen`.
+`records` offer `goto` and, in their context menu only, `reopen`, `complete` and `uncomplete`.
 
 `rename date` is offered in the context menu of a date node of `history`, nowhere else: not on year or month nodes, not on `records`, no shortcut, Tools entry or toolbar button. Its target is that date, not a `node` or `work item`.
 
@@ -60,6 +60,8 @@ The context menu offers `move` as "Move to pending", "Move to recurring" and "Mo
 | `mark urgent` / `unmark urgent` | any `node` or `live item` without / with the flag |
 | `remove` | `live item`, not `active` |
 | `goto` | `work item` whose `node` exists |
+| `complete` | finished `node` (`DONE` or `irrelevant`) without a `live item`, not `completed`, not the map root, not inside a `completed container`, with no descendant that has a `live item` or an unfinished `status` |
+| `uncomplete` | `completed node` whose original parent still exists |
 | `rename date` | a date of `history`; the board exists |
 | `new day` | the board exists |
 
@@ -144,6 +146,7 @@ On a `node` without a `live item`:
 
 * The proposed date is the calendar day with the largest `active`, not `paused`, time of the sessions behind the `top list`.
   The session of a still `active` item counts up to now. A session across midnight counts for each day with its share. On a tie the later day is proposed.
+* After step 4, the finished `nodes` of the `top list` `records` are `completed` under the confirmed date, see [mission.md](mission.md#completed). All of it is the one undo step of `new day`.
 * Items in `recurring` leave the `bottom list` at `new day`. Of these, every `in progress` item becomes `TODO`, `blocked` and `TBD` items keep their `status`, and all of them count as never started (so `unblock` gives `TODO`). Appearance follows the new `status`. This also applies to a recurring `in progress` item that was sent back from `execution` and is not in the `bottom list`. Part of the one undo step of `new day`.
 
 ### Reminder
@@ -151,6 +154,12 @@ On a `node` without a `live item`:
 On the first `action` of a calendar day later than the last action date, a dialog asks to run `new day` now.
 Yes runs `new day`, then the `action` if still available. No runs the `action`. It is asked once per calendar day.
 `goto` only navigates: it never triggers the reminder and does not update the last action date.
+
+## complete and uncomplete
+
+* Rules, location and dates: [mission.md](mission.md#completed). Offered in the `node` and `record` context menus and the Tools submenu; registered, so hotkeys can be assigned. No toolbar button.
+* `complete` runs the `new day` reminder first, then moves the `node`. `uncomplete` the same.
+* `reopen`, `start`, `set TODO`, `set information` and `create` on a `completed node` and `start new` with a `completed node` as parent `uncomplete` it first, in the same undo step.
 
 ## Deleting nodes
 
