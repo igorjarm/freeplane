@@ -1,31 +1,13 @@
 ---
-description: Ordered implementation milestones of the ijm-daily-assistant, checked off as work proceeds.
-last_updated: 2026-12-13 01:54:00
-status: M7, M9.1, M9.2, M9.3, M9.5, M9.6, M9.7, M9.8, M9.9, M9.10 and M9.11 approved
+description: Retired archive of the ijm-daily-assistant milestones M0 to M9.16; active milestones are in tasks2.md.
+last_updated: 2026-12-18 21:05:00
+status: retired; M7, M9.1, M9.2, M9.3, M9.5, M9.6, M9.7, M9.8, M9.9, M9.10 and M9.11 approved
 ---
 
+> **RETIRED.** This file is history only. Do not read it unless a task refers to an `M...` number.
+> The active task file is [tasks2.md](tasks2.md), which also holds the reading list and rules that were here.
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
-
-# Reading before and checking after
-
-* Before any milestone, read in full: [mission.md](mission.md), [overview.md](overview.md), [tech-requirements.md](tech-requirements.md) and this file.
-* Then read in full every file under the milestone's "Read first", including the mocks listed there. Follow links in them that concern the milestone.
-* The specs don't repeat each other, so one file alone is never the whole description.
-* Before a milestone is called done, check the finished work against each of those files and report any deviation.
-
-# Rules
-
-* Milestones are layered: model, persistence, actions, integration, GUI.
-* After every milestone Freeplane builds, runs, functions properly, and shows the new features that are meant to be visible.
-* After each milestone, tell Igor explicitly whether there is something to test and see.
-    * If there is: say what, and give a manual checklist with the steps and expected results.
-    * If there is not: say so. A successful build is enough; no manual checklist.
-* Work stops after each milestone until Igor has approved it.
-* Commit per small step, when Igor has allowed committing.
-* After Igor approves a milestone, commit its changes without asking again. The message has a one-line summary and a description of what was done, written to aid someone doing a code review.
-* Every milestone includes: a successful build, unit tests for its logic, and spec updates.
-* Always record open points (unanswered questions, assumptions to confirm, work or constraints deferred) in the most appropriate location, so a new session finds them: those that block or concern a milestone under that milestone here, others in the spec they belong to.
-* Before starting a milestone, put its open points to Igor and resolve them. Once resolved, update the affected specs and remove the point.
+> Unfinished milestones `M8` and `M9.4` moved to [tasks2.md](tasks2.md) as `T2.1` and `T2.2`.
 
 # Milestones
 
@@ -107,20 +89,7 @@ Read first: [gui.md](gui.md), [actions.md](actions.md), [current-workflow.png](c
 
 ## M8 - Rare and unmapped action combinations
 
-Read first: [actions.md](actions.md), [data-model.md](data-model.md), [gui.md](gui.md)
-
-- [ ] list every `action` and item state combination that the specs don't cover or that is not useful
-- [ ] decide each one with Igor; expectation: such combinations are unavailable to the user
-- [ ] apply the decisions to specs, availability and tests
-
-Open points:
-
-* Question: `set TODO` on a started urgent item that was marked `irrelevant`, which shows only in `urgent`. Currently unavailable.
-* Question: `unblock` on a `node` without a `live item`. Currently `in progress` if it was blocked while `in progress`, otherwise `TODO`.
-* Question: `set TODO` on a started `TBD` item gives `TODO`, not `in progress` as `unblock` would.
-* Question: what happens to the `active` item while its `node` is cut and not yet pasted? Currently it stays `active`.
-* Question: `goto` in the context menu of a `node` only selects that `node` again.
-* Question: a never started urgent item whose `node` is cut is not shown, but the `urgent` alert still flashes.
+Moved to [tasks2.md](tasks2.md#t21---rare-and-unmapped-action-combinations) as `T2.1`, with its open points. Nothing was done here.
 
 ## M9 - Followup improvements
 
@@ -146,18 +115,7 @@ Read first: [actions.md](actions.md), [data-model.md](data-model.md), [mission.m
 
 ### M9.4 - Create from multiple selected `nodes`
 
-Read first: [actions.md](actions.md), [data-model.md](data-model.md), [gui.md](gui.md#drag-and-drop), [mission.md](mission.md#board-actions)
-
-- [ ] `create` in the `node` context menu creates a `work item` for every selected `node`
-
-Open points:
-
-* Conflict: [actions.md](actions.md#general-rules) says every `action` handles exactly one `node` or `work item`, with no multi-selection, and [mission.md](mission.md#board-actions) describes `create` for one `node`. Both change.
-* Question: only the `node` context menu, or also Tools submenu, shortcuts, toolbar and drag and drop?
-* Question: in which order are the items placed? Proposal: top to bottom as in the map.
-* Question: what happens with selected `nodes` that already have a `live item`? Proposal: they are skipped without a message; if all have one, the first is selected.
-* Question: what do the other `actions` in the `node` context menu do with several `nodes` selected?
-* Assumption to confirm: one undo step for all created items, and all three targets (`backlog`, `pending`, `urgent`).
+Moved to [tasks2.md](tasks2.md#t22---create-from-multiple-selected-nodes) as `T2.2`, with its open points. Nothing was done here.
 
 ### M9.5 - Light font for work items
 
@@ -260,6 +218,17 @@ Read first: [mission.md](mission.md#scope-of-a-board), [mission.md](mission.md#p
 - [x] `Closed` is not part of the configured reasons and not offered in the `pause` dialog
 - [x] after the next start the item is `active` and `paused`, the `paused` alert shows, the open pause is not counted as work time
 - [x] unit tests for the close command (active, paused, nothing active) and the round trip of the `Closed` reason; manual checklist for closing the map and quitting with a save prompt, cancel, discard and the next start
+
+### M9.15 - Keep the top list short
+
+Read first: [actions.md](actions.md#reopen), [data-model.md](data-model.md#record), [mission.md](mission.md#phases)
+
+- [x] `finish` and `reopen` update the existing latest `record` of the item in the `top list` instead of adding another one
+- [x] `reopen` of a `DONE` item whose latest `record` has a work session: the `record` becomes `in progress` and the item goes to the `bottom list`
+- [x] `reopen` of a `DONE` item whose latest `record` has no session: the `record` is removed; the item goes to the `bottom list`, or to `pending` when that was its only `record` in the `top list`
+- [x] unit tests for `finish` and `reopen` on the `top list`
+
+Note: backfilled from commit 0fe0fccb86, which changed no spec; the entries are derived from its code and tests.
 
 ### M9.16 - Completed
 
