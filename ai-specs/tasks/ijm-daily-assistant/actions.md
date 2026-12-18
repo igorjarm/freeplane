@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-12-13 01:54:00
+last_updated: 2026-12-18 21:05:00
 status: Q&A complete
 ---
 
@@ -52,7 +52,7 @@ The context menu offers `move` as "Move to pending", "Move to recurring" and "Mo
 | `finish` | `live item`, not `DONE` or `irrelevant`, not in `recurring` |
 | `reopen` | `DONE` `node`, with or without a `live item`; on a `record` only while the `node` exists |
 | `undetermine` | `live item`, not `TBD`, `DONE` or `irrelevant` |
-| `set TODO` | not `active`; `live item` that is `in progress` or `blocked`, or `TBD` or `irrelevant`; not on a started `irrelevant` item that shows only in `urgent` (see [tasks.md](tasks.md#m8---rare-and-unmapped-action-combinations)) |
+| `set TODO` | not `active`; `live item` that is `in progress` or `blocked`, or `TBD` or `irrelevant`; not on a started `irrelevant` item that shows only in `urgent` (see [tasks2.md](tasks2.md#t21---rare-and-unmapped-action-combinations)) |
 | `mark irrelevant` | `live item`, not `DONE` or `irrelevant`, not in `recurring` |
 | `set information` | `node` without a `live item` |
 | `create` | any `node` |

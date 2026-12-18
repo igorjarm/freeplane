@@ -1,8 +1,8 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-13 01:54:00
+last_updated: 2026-12-18 21:05:00
 status: functional Q&A complete, technical specifications derived
-followup: implement along tasks.md
+followup: implement along tasks2.md
 ---
 
 > **Status: authoritative.** This file is the source of truth for the project.
@@ -423,7 +423,8 @@ Elaborated from this file through Q&A with Igor.
 * `data-model.md` - data stored in the map
 * `interface.md` - interfaces and integrations within freeplane and with external systems
 * `tech-requirements.md` - platform constraints and stack choice
-* `tasks.md` - ordered implementation milestones, checked off as work proceeds
+* `tasks2.md` - the active task file: ordered implementation milestones, checked off as work proceeds, see [Task files](overview.md#task-files)
+* `tasks.md` - retired task file (`M0` to `M9.16`), history only
 
 # Working agreement
 
