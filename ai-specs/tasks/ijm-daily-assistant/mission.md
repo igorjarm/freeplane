@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-19 00:59:30
+last_updated: 2026-12-19 01:42:48
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks2.md
 ---
@@ -200,6 +200,8 @@ For work that comes back again and again. The user usually works on it with `sta
 
 Cancelling the date dialog aborts the whole `new day`, including step 1.
 
+Why the `active` item is stopped, also when `paused`: `new day` is usually triggered many hours after the work. Stopping the item puts it at the top of the `bottom list`, so the user does not have to search for it, and the `start work` alert that follows forces the user to think about the work of the day just ended before starting anything new. An item left `active` and `paused` across days would hide that decision.
+
 If the user forgot to run it, the `assistant` reminds them on the first `action` of a later calendar day, but never runs it by itself. `goto` doesn't count for this reminder.
 
 ## Completed
@@ -290,6 +292,7 @@ Only one alert is shown at a time. The table lists them by precedence, highest f
 | 2 | `urgent` - urgent first | an urgent item is `TODO` or `in progress` and the `active` item is not urgent | `urgent` | `Urgent - START URGENT TASK` | magenta |
 | 3 | `start work` - normal work | nothing is `active` | `work` | `Work - START A TASK` | magenta |
 
+* Why `paused` outranks `urgent`: `paused` means nobody is at the screen, so an `urgent` alert would not be seen. The user must `resume` first; then the `urgent` alert shows at once. With two alerts in a row it is more visible than one alert shown to nobody.
 * The goal is to be visibly irritating, impossible to miss.
 * While an urgent item is `active`, other waiting urgent items don't alert.
 * No snooze. An alert stops only when its cause is gone, or the `assistant` is hidden or closed.
