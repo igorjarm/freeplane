@@ -35,11 +35,13 @@ import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.awt.dnd.Autoscroll;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseWheelEvent;
+import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.print.PageFormat;
 import java.awt.print.Printable;
@@ -117,6 +119,8 @@ import org.freeplane.features.map.MapModel;
 import org.freeplane.features.map.NodeChangeEvent;
 import org.freeplane.features.map.NodeDeletionEvent;
 import org.freeplane.features.map.NodeModel;
+import org.freeplane.features.map.NodeOutline;
+import org.freeplane.features.map.NodeOutlines;
 import org.freeplane.features.map.NodeMoveEvent;
 import org.freeplane.features.map.NodeRelativePath;
 import org.freeplane.features.map.NodeSubtrees;
@@ -2594,6 +2598,7 @@ public class MapView extends JPanel implements Printable, Autoscroll, IMapChange
 	    paintChildren(g2, paintModes);
 	    if(isSpotlightEnabled())
 	    	paintDimmer(g2, paintModes);
+		paintOutlines(g2);
 		paintSelecteds(g2);
 		highlightEditor(g2);
 		paintSelectionRectangle(g);
@@ -2804,6 +2809,71 @@ public class MapView extends JPanel implements Printable, Autoscroll, IMapChange
 
 	private Collection<? extends NodeLinkModel> getLinksFrom(final NodeModel node) {
 		return LinkController.getController(getModeController()).getLinksFrom(node, this);
+	}
+
+	private static final float OUTLINE_REACH = 12f;
+
+	private void paintOutlines(final Graphics2D g) {
+		if (isPrinting() || currentRootView == null)
+			return;
+		final NodeOutlines outlines = getModeController().getExtension(NodeOutlines.class);
+		if (outlines == null)
+			return;
+		final Rectangle clip = g.getClipBounds();
+		if (clip == null)
+			return;
+		final int reach = (int) Math.ceil(OUTLINE_REACH * Math.max(zoom, 1f));
+		final Rectangle reachedClip = new Rectangle(clip.x - reach, clip.y - reach, clip.width + 2 * reach,
+				clip.height + 2 * reach);
+		final Color color = g.getColor();
+		final Stroke stroke = g.getStroke();
+		final Object antialiasing = g.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
+		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		try {
+			paintOutlines(currentRootView, outlines, g, reachedClip);
+		}
+		finally {
+			g.setColor(color);
+			g.setStroke(stroke);
+			if (antialiasing != null)
+				g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, antialiasing);
+		}
+	}
+
+	private void paintOutlines(final NodeView nodeView, final NodeOutlines outlines, final Graphics2D g,
+			final Rectangle reachedClip) {
+		final Rectangle viewBounds = SwingUtilities.convertRectangle(nodeView.getParent(), nodeView.getBounds(), this);
+		if (!viewBounds.intersects(reachedClip))
+			return;
+		if (nodeView.isContentVisible()) {
+			final NodeOutline outline = outlines.outlineOf(nodeView.getNode());
+			if (outline != null)
+				paintOutline(nodeView, outline, g, reachedClip);
+		}
+		final int count = nodeView.getComponentCount();
+		for (int i = 0; i < count; i++) {
+			final Component component = nodeView.getComponent(i);
+			if (component instanceof NodeView && ((NodeView) component).isSubtreeVisible())
+				paintOutlines((NodeView) component, outlines, g, reachedClip);
+		}
+	}
+
+	private void paintOutline(final NodeView nodeView, final NodeOutline outline, final Graphics2D g,
+			final Rectangle reachedClip) {
+		final JComponent content = nodeView.getContent();
+		if (content.getWidth() <= 2 || content.getHeight() <= 2)
+			return;
+		final Point location = new Point();
+		UITools.convertPointToAncestor(content, location, this);
+		final float width = Math.max(1f, outline.getUnzoomedWidth() * zoom);
+		final float offset = width / 2f;
+		final Rectangle2D.Float band = new Rectangle2D.Float(location.x - offset, location.y - offset,
+				content.getWidth() + 2 * offset, content.getHeight() + 2 * offset);
+		if (!band.intersects(reachedClip))
+			return;
+		g.setColor(outline.getColor());
+		g.setStroke(new BasicStroke(width));
+		g.draw(band);
 	}
 
 	private void paintSelecteds(final Graphics2D g) {

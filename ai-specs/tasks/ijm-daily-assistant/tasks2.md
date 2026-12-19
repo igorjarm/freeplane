@@ -1,7 +1,7 @@
 ---
 description: Active implementation milestones of the ijm-daily-assistant (T2.x), continuing the retired tasks.md.
-last_updated: 2026-12-18 21:05:00
-status: active; nothing approved yet
+last_updated: 2026-12-19 00:59:30
+status: active; T2.3 approved
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -66,3 +66,21 @@ Open points:
 * Question: what happens with selected `nodes` that already have a `live item`? Proposal: they are skipped without a message; if all have one, the first is selected.
 * Question: what do the other `actions` in the `node` context menu do with several `nodes` selected?
 * Assumption to confirm: one undo step for all created items, and all three targets (`backlog`, `pending`, `urgent`).
+
+## T2.3 - Highlight
+
+Read first: [mission.md](mission.md#highlight), [gui.md](gui.md#highlight), [interface.md](interface.md#required-core-changes), [data-model.md](data-model.md#appearance), [tech-requirements.md](tech-requirements.md#core-changes), [current-workflow.png](current-workflow.png)
+
+- [x] model: the set of highlighted node IDs, derived from `live items`, `top list` `records` and `history` `records`; rebuilt after every `board` change (including undo and redo) and on load; no Swing
+- [x] core hook `NodeOutlines`: generic extension of the mode controller giving color and width per `node`; `MapView` paints it per visible `node` view, on screen only, in the same pass as the selection frame and just before it, not for `nodes` drawn as a plain filled rectangle
+- [x] painting: black band, 1 px at 100% zoom scaled with the zoom, at least 1 px, directly against the content of the `node`, rectangular; layout of the `nodes` unchanged
+- [x] repaint on change, including the margin outside the `node` bounds, so nothing stale is left when a `highlight` appears or goes
+- [x] `Tools > Daily assistant > Show highlights` checkbox, on by default, remembered across restarts as a Freeplane setting, not stored in the map
+- [x] unit tests for the set (`live item` only, `record` only, both, neither; `remove`, `finish`, `new day`, `complete`, delete); the setting is a thin wrapper around a Freeplane property and is covered by the manual checklist; manual checklist: `create`, `finish`, `new day`, selection next to the band, zoom in and out, toggle and restart, export and print show none, undo and redo, a generated `board` of about 5,000 highlighted `nodes`
+- [x] Freeplane is built so Igor can test it
+
+Open points:
+
+* Assumption to confirm: the look of the band directly against the content, between closely stacked sibling `nodes`, where bands may overlap neighbours; tune it when Igor has seen it.
+* Assumption to confirm: painting stays smooth with thousands of highlighted `nodes` zoomed far out; measured with the generated `board`. If not, fall back to a stored border on the `node` as described in [mission.md](mission.md#highlight).
+* Assumption to confirm: `nodes` inside a `completed container` are highlighted too, but they are folded and out of sight.

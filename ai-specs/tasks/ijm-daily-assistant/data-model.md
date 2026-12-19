@@ -1,6 +1,6 @@
 ---
 description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
-last_updated: 2026-12-13 01:54:00
+last_updated: 2026-12-19 00:30:48
 status: Q&A complete
 ---
 
@@ -125,6 +125,7 @@ Part of the undo snapshot. The `status` and `node entry` of the `node` are not c
 * Manual changes of color or stop sign do not change the stored `status`. They stay until the next `action` on the `node` or the next time the map is loaded.
 * Loading the map reapplies color and stop sign from the node entry. It only adds what is missing and does not mark the map as modified.
 * Hand-set icons are never changed by the `assistant`.
+* The `highlight` is not stored on the `node` or in the map. The set of highlighted `nodes` is derived from the `board`: the node IDs of all `live items` and of all `records` in the `top list` and `history`. It is rebuilt after every change of the `board` and on load, and undo and redo follow the `board` automatically.
 
 ## Undo
 

@@ -1,6 +1,6 @@
 ---
 description: Platform constraints and stack choices for the ijm-daily-assistant.
-last_updated: 2026-12-18 21:05:00
+last_updated: 2026-12-19 00:30:48
 status: Q&A complete
 ---
 
@@ -32,13 +32,13 @@ status: Q&A complete
 
 ## Core changes
 
-Two hooks, see [interface.md](interface.md#required-core-changes): a delete confirmation hook and a before-close hook. Besides them only menu entries and English texts are added to core resource files.
+Three hooks, see [interface.md](interface.md#required-core-changes): a delete confirmation hook, a before-close hook and a node outline hook. Besides them only menu entries and English texts are added to core resource files.
 
 # Modularity
 
 Data model, interfaces, GUI and actions are separate modules with explicit interfaces, so a change in one doesn't force changes in another.
 
-* The data model is the package `model`, with `Board` as its entry point and `java.time.Clock` as the injected clock. The `record` class is `WorkRecord`, to avoid the clash with `java.lang.Record`.
+* The data model is the package `model`, with `Board` as its entry point; the set of highlighted `nodes` is derived from it there, without Swing and `java.time.Clock` as the injected clock. The `record` class is `WorkRecord`, to avoid the clash with `java.lang.Record`.
 * Persistence is the package `persistence`. It uses only the public interface of the model.
 * Action logic is the package `action`: `WorkActions`, `BoardActions`, `NewDay`, `Availability` and `Alerts`. What a `record` shows of its `node` comes through the `RecordFactory` interface.
 * The `status` colors are the package `appearance`. What the board shows is computed without Swing in the package `view`. The panel is the package `gui`. The connection to Freeplane is the package `integration`.

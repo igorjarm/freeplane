@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-12-11 21:19:21
+last_updated: 2026-12-19 00:59:30
 status: Q&A complete
 ---
 
@@ -126,6 +126,19 @@ The tree scrolls to the bottom when a board is opened and when `history` changes
 | `new day` reminder | "Run new day now?" yes / no |
 | `start new` | shows the path of the parent `node` ("New subnode of: <path>"); empty single-line input field, focused; buttons OK and Cancel; OK is disabled while the field is empty or blank; Enter confirms (when OK is enabled), Esc or Cancel aborts |
 | delete `node` with `live item` | warning; confirm or cancel |
+
+# Highlight
+
+Rules are in [mission.md](mission.md#highlight); this is how they look and behave.
+
+* Drawn by the map view around the content of the `node`, never part of the `node`: its size, colors, font and icons stay as they are, and the map layout does not change.
+* A black band, 1 px thick at 100% zoom, scaled with the zoom of the map, never thinner than 1 px. It lies directly against the content of the `node`, with no margin, so the red selection frame, which keeps its own distance, is drawn outside it when the `node` is selected.
+* The shape is a plain rectangle, without rounded corners, around the content of the `node`.
+* Not drawn for a `node` that is so small that the map view draws it as a plain filled rectangle (zoomed far out).
+* A band may overlap neighbouring `nodes` and their bands; it never hides the text or icons of a `node`, because it lies outside the content of its own `node` and is drawn below the red selection frame.
+* On screen only. Not drawn when the map is exported or printed.
+* `Tools > Daily assistant > Show highlights` is a checkbox, on by default, remembered across restarts. Unchecking it hides every `highlight` at once; checking it shows them again.
+* It appears and disappears at once when the `board` changes: `create`, `remove`, `finish`, `new day`, `start new`, `complete`, `uncomplete`, undo and redo, deleting a `node`, loading the map.
 
 # Alerts
 

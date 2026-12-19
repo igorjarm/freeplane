@@ -653,6 +653,7 @@
 			<Entry builder="separator" />
 			<Entry name="ijmDailyAssistantMenu" textKey="ijm.dailyassistant.menu" plugin="org.freeplane.plugin.ijm_dailyassistant">
 				<Entry name="IjmDailyAssistant.toggleBoard" />
+				<Entry name="IjmDailyAssistant.toggleHighlights" />
 				<Entry builder="separator" />
 				<Entry name="IjmDailyAssistant.addBoard" />
 				<Entry name="IjmDailyAssistant.newDay" />

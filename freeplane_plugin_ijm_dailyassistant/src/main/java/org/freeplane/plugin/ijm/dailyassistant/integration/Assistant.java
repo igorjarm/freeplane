@@ -32,9 +32,11 @@ import org.freeplane.features.map.MapModel;
 import org.freeplane.features.map.NodeDeletionEvent;
 import org.freeplane.features.map.NodeModel;
 import org.freeplane.features.map.NodeMoveEvent;
+import org.freeplane.features.map.NodeOutlines;
 import org.freeplane.features.map.mindmapmode.NodeDeletionInterceptor;
 import org.freeplane.features.mode.Controller;
 import org.freeplane.features.mode.ModeController;
+import org.freeplane.features.ui.IMapViewManager;
 import org.freeplane.plugin.ijm.dailyassistant.action.Availability;
 import org.freeplane.plugin.ijm.dailyassistant.action.BoardAction;
 import org.freeplane.plugin.ijm.dailyassistant.action.Command;
@@ -49,6 +51,7 @@ import org.freeplane.plugin.ijm.dailyassistant.gui.AssistantPanel;
 import org.freeplane.plugin.ijm.dailyassistant.gui.ToolButton;
 import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.BoardSnapshot;
+import org.freeplane.plugin.ijm.dailyassistant.model.Highlights;
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 import org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord;
 import org.freeplane.plugin.ijm.dailyassistant.persistence.BoardExtension;
@@ -68,6 +71,7 @@ public final class Assistant {
 	private final NodeLooks looks;
 	private final BoardTransaction transaction;
 	private final Dialogs dialogs = new Dialogs();
+	private final HighlightOutlines outlines = new HighlightOutlines();
 	private final List<AssistantAction> actions = new ArrayList<>();
 	private boolean deletingByUser;
 	private AssistantPanel panel;
@@ -93,11 +97,34 @@ public final class Assistant {
 				boardChanged();
 			}
 		});
+		installHighlights();
 		modeController.addExtension(NodeDeletionInterceptor.class, (NodeDeletionInterceptor) this::interceptDeletion);
 		controller.addExtension(MapClosingListener.class, (MapClosingListener) this::beforeMapClosing);
 		mapController.addNodeChangeListener(event -> boardMapChanged(event.getNode().getMap()));
 		if (!GraphicsEnvironment.isHeadless())
 			installPanel();
+	}
+
+	private void installHighlights() {
+		ShowHighlightsAction toggle = new ShowHighlightsAction(shown -> {
+			outlines.show(shown);
+			repaintMapViews();
+		});
+		modeController.addAction(toggle);
+		outlines.show(ShowHighlightsAction.isShown());
+		modeController.addExtension(NodeOutlines.class, outlines);
+	}
+
+	private void updateHighlights() {
+		outlines.update(boardMaps.boardMap().orElse(null),
+				boardMaps.board().map(Highlights::of).orElse(Highlights.none()));
+		repaintMapViews();
+	}
+
+	private void repaintMapViews() {
+		IMapViewManager views = modeController.getController().getMapViewManager();
+		if (views != null)
+			views.getMapViews().forEach(Component::repaint);
 	}
 
 	private void installPanel() {
@@ -113,6 +140,7 @@ public final class Assistant {
 	}
 
 	private void boardChanged() {
+		updateHighlights();
 		refreshActions();
 		schedulePanelRefresh();
 	}
