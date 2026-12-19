@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-18 21:05:00
+last_updated: 2026-12-19 00:59:30
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks2.md
 ---
@@ -27,6 +27,7 @@ The following terms MUST be used throughout the specifications and always mean t
 6. `action` - something the user does with the `assistant`
 7. `completed container` - the `node` titled `>>> COMPLETED <<<` that the `assistant` creates and keeps, see [Completed](#completed)
 8. `completed node` - a finished `node` that the `assistant` has moved into a `completed container`
+9. `highlight` - the visual mark that shows a `node` has been on the `board`, see [Highlight](#highlight)
 
 ## Status
 
@@ -249,6 +250,28 @@ Colors are taken from [current-workflow.png](current-workflow.png).
 * The black "high visibility" style is not used by the `assistant`.
 * The `meeting`, `call`, `message` and `chore items` icons are set by hand. The `assistant` shows them on the `work item` and gives them no behaviour.
 * `nodes` colored before using the `assistant` have no `status` until a `work item` is created or a `status` is set. Old colors are not imported.
+
+## Highlight
+
+A visual cue in the map that shows the user which `nodes` have been on the `board`, so the map can be organized and structured around `work items`.
+
+* **Which nodes:** every `node` that has a `live item`, or a `record` in the `top list` or in `history`. In other words: a `node` that has been on the `board`. `remove`, `finish` and `new day` therefore do not clear the `highlight` of a `node` that has a `record`. It goes only when the `node` has neither a `live item` nor any `record`: when a `node` never had a `record` and loses its `live item`, or when its `records` are gone.
+* **One look for all:** a single color and thickness. It does not vary with `status`, `urgent`, `active`, `paused`, `blocked`, nor between a `live item` and a `record` only; the fill color already shows the `status`.
+* **Color:** black, fixed; not configurable.
+* **Thickness:** 1 px at 100% zoom, scaled with the zoom of the map, but never thinner than 1 px while the `node` itself is drawn.
+* **Folded parents:** no hint. A folded `node` shows a `highlight` only when it has one itself; `nodes` inside a folded branch are not signalled on their ancestors, in line with parent `nodes` never changing their appearance automatically.
+* **Switch:** a checkbox entry "Show highlights" in the Tools submenu, on by default. It can have a keyboard shortcut like the other `assistant` entries. The choice is remembered across restarts as a Freeplane setting, not stored in the map. It is not an `action` on the `board`.
+* **Where it shows:** on screen, in every view of the `board map`. Exports and printing do not include it. Other maps, which the `assistant` ignores, show none.
+* **Appearance of the node stays intact:** size, color, font and icons are not changed. The `highlight` is drawn by the map view around the `node`, outside its content, and is never stored on the `node` or in the map. It therefore also never travels with a copy of a `node`, and a border the user set by hand is neither used nor changed.
+* **No margin:** the band lies directly against the content of the `node`, with no gap between them. The red selection frame is drawn further out, so both stay visible when the `node` is selected.
+
+Why it is not narrower: a `highlight` limited to `live items` would vanish on `finish`, while the `node` and its `record` stay in the map. Marking everything that has ever been on the `board` keeps the cue stable and simple, at the price of its meaning being "has been on the `board`", not "is on the `board`".
+
+How the number of highlighted `nodes` stays small, and why it is not a rendering problem:
+
+* `new day` moves finished `nodes` into a `completed container`, which is folded and out of sight, see [Completed](#completed).
+* The user plans to delete old `records` together with their `nodes` about once a year, which removes their `highlight` with them. Nothing is deleted from `history` yet in the first version, see [History](#history).
+* Painting is cheap even with thousands of highlighted `nodes`: it costs one set lookup per `node` that is actually painted, so only the visible part of the map counts, not the number of highlighted `nodes`. If that proves wrong, the fallback is a stored border on the `node`.
 
 ## Alerts
 
