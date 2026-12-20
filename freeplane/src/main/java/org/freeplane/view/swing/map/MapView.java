@@ -2943,14 +2943,14 @@ public class MapView extends JPanel implements Printable, Autoscroll, IMapChange
 		if (Boolean.TRUE.equals(selected.getMainView().getClientProperty(INLINE_EDITOR_ACTIVE))) {
 			return;
 		}
-		final RoundRectangle2D.Float roundRectClip = getRoundRectangleAround(selected, 4, 15);
+		final RoundRectangle2D.Float roundRectClip = getRoundRectangleAround(selected, 4, 0);
 		g.draw(roundRectClip);
 	}
 
 	private void highlightSelected(final Graphics2D g, final NodeView selected, final PaintingMode[] paintedModes) {
 		final java.awt.Shape highlightClip;
 		if (MapView.drawsRectangleForSelection)
-			highlightClip = getRoundRectangleAround(selected, 4, 15);
+			highlightClip = getRoundRectangleAround(selected, 4, 0);
 		else
 			highlightClip = getRoundRectangleAround(selected, 4, 2);
 		final java.awt.Shape oldClip = g.getClip();
