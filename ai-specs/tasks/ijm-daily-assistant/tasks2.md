@@ -1,6 +1,6 @@
 ---
 description: Active implementation milestones of the ijm-daily-assistant (T2.x), continuing the retired tasks.md.
-last_updated: 2026-12-19 00:59:30
+last_updated: 2026-12-20 19:11:31
 status: active; T2.3 approved
 ---
 
@@ -17,6 +17,7 @@ status: active; T2.3 approved
 
 # Rules
 
+* Milestones are listed in ascending number order, `T2.1` first. A new milestone is appended at the end of the Milestones section, never inserted above an existing one.
 * Milestones are layered: model, persistence, actions, integration, GUI.
 * After every milestone Freeplane builds, runs, functions properly, and shows the new features that are meant to be visible.
 * After each milestone, tell Igor explicitly whether there is something to test and see.
@@ -84,3 +85,16 @@ Open points:
 * Assumption to confirm: the look of the band directly against the content, between closely stacked sibling `nodes`, where bands may overlap neighbours; tune it when Igor has seen it.
 * Assumption to confirm: painting stays smooth with thousands of highlighted `nodes` zoomed far out; measured with the generated `board`. If not, fall back to a stored border on the `node` as described in [mission.md](mission.md#highlight).
 * Assumption to confirm: `nodes` inside a `completed container` are highlighted too, but they are folded and out of sight.
+
+## T2.4 - Less visible completed container
+
+Read first: [mission.md](mission.md#completed), [actions.md](actions.md#complete-and-uncomplete), [data-model.md](data-model.md#appearance)
+
+- [x] `completed container` gets font size 8 and `#A4A4A4` text and edge when a `node` is completed into it (created or reused); year, month, date and `completed nodes` unchanged
+- [x] specs updated
+- [x] Freeplane is built so Igor can test it
+- [ ] Igor approves
+
+Open points:
+
+* Assumption to confirm: no unit test, since the change is formatting calls on Freeplane objects; covered by the manual checklist.

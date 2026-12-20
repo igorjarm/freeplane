@@ -1,14 +1,21 @@
 package org.freeplane.plugin.ijm.dailyassistant.integration;
 
+import java.awt.Color;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.Year;
 import java.util.Collections;
 
+import org.freeplane.features.edge.EdgeController;
+import org.freeplane.features.edge.EdgeModel;
+import org.freeplane.features.edge.mindmapmode.MEdgeController;
 import org.freeplane.features.map.IMapSelection;
 import org.freeplane.features.map.NodeModel;
 import org.freeplane.features.map.mindmapmode.MMapController;
 import org.freeplane.features.mode.ModeController;
+import org.freeplane.features.nodestyle.NodeStyleController;
+import org.freeplane.features.nodestyle.NodeStyleModel;
+import org.freeplane.features.nodestyle.mindmapmode.MNodeStyleController;
 
 final class CompletedStructure {
 	private final ModeController modeController;
@@ -23,6 +30,7 @@ final class CompletedStructure {
 		NodeModel parent = node.getParentNode();
 		boolean containerExisted = child(parent, CompletedContainer.TITLE) != null;
 		NodeModel container = childOrCreate(parent, CompletedContainer.TITLE);
+		makeLessVisible(container);
 		NodeModel year = childOrCreate(container, Year.from(date).toString());
 		NodeModel month = childOrCreate(year, YearMonth.from(date).toString());
 		NodeModel day = childOrCreate(month, date.toString());
@@ -35,6 +43,20 @@ final class CompletedStructure {
 		NodeModel emptied = node.getParentNode();
 		mapController().moveNodes(Collections.singletonList(node), originalParent, originalParent.getChildCount());
 		deleteEmptyScaffolding(emptied);
+	}
+
+	private void makeLessVisible(NodeModel container) {
+		Color grey = Color.decode(CompletedContainer.GREY);
+		MNodeStyleController styles = (MNodeStyleController) modeController.getExtension(NodeStyleController.class);
+		if (!Integer.valueOf(CompletedContainer.FONT_SIZE).equals(NodeStyleModel.getFontSize(container)))
+			styles.setFontSize(container, CompletedContainer.FONT_SIZE);
+		if (!grey.equals(NodeStyleModel.getColor(container)))
+			styles.setColor(container, grey);
+		EdgeModel edge = EdgeModel.getModel(container);
+		if (edge == null || !grey.equals(edge.getColor())) {
+			MEdgeController edges = (MEdgeController) modeController.getExtension(EdgeController.class);
+			edges.setColor(container, grey);
+		}
 	}
 
 	private void deleteEmptyScaffolding(NodeModel node) {

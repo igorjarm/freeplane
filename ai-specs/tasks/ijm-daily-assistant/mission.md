@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-19 01:42:48
+last_updated: 2026-12-20 18:27:09
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks2.md
 ---
@@ -211,6 +211,7 @@ If the user forgot to run it, the `assistant` reminds them on the first `action`
 * **When:** `new day` completes the `nodes` of the `records` that were in the `top list` and whose `status` is still `DONE` or `irrelevant` at that point (a `node` reopened since stays). `complete` does it for one `node` at any time.
 * **Which nodes:** a `node` is completable when it is `DONE` or `irrelevant`, has no `live item` and is not yet `completed`, is not the map root and is not inside a `completed container`, and none of its descendants has a `live item` or an unfinished `status` (`TODO`, `in progress`, `blocked`, `TBD`). A `node` that fails this at `new day` stays where it is and a line is logged. The whole subtree moves with the `node`. When a finished `node` and its finished descendant are both candidates, only the topmost moves.
 * **Where:** the `completed container` is a child of the parent of the `node`, created as its last child, folded, when missing. Inside it a tree `year / month / date` is created as needed, ordered by date, for example `>>> COMPLETED <<< / 2026 / 2026-12 / 2026-12-13 / node`. A `completed node` is appended at the end of its date. Existing parts are found by exact title.
+* **Less visible:** the `completed container` gets font size 8 and grey (`#A4A4A4`) text and edge, as direct formatting, when the `assistant` creates it and again whenever a `node` is completed into an existing one, so older containers turn grey at their next use. Only the container: the year, month and date `nodes` and the `completed nodes` keep their look. `uncomplete` and `new day` do not restyle anything else.
 * **Which date:** at `new day` the confirmed date. For `complete` the date of the latest finishing `record` of the `node` (today if it is in the `top list` or has none).
 * **uncomplete:** puts the `node` back as the last child of its original parent, which is stored by the `assistant`. Not available when that parent no longer exists. Date, month, year and `completed container` nodes left empty are deleted again.
 * `reopen`, `start`, `start new` (on it as parent), `set TODO`, `set information` and `create` on a `completed node` first `uncomplete` it, in the same undo step.
