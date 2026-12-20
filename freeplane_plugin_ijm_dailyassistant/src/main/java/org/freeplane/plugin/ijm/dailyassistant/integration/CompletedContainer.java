@@ -5,8 +5,6 @@ import java.util.regex.Pattern;
 import org.freeplane.features.map.NodeModel;
 
 final class CompletedContainer {
-	static final String TITLE = ">>> COMPLETED <<<";
-
 	static final int FONT_SIZE = 8;
 	static final String GREY = "#A4A4A4";
 
@@ -16,7 +14,11 @@ final class CompletedContainer {
 	}
 
 	static boolean isContainer(NodeModel node) {
-		return TITLE.equals(textOf(node));
+		return CompletedTitle.isContainerTitle(textOf(node));
+	}
+
+	static boolean isDate(NodeModel node) {
+		return CompletedTitle.isDateTitle(textOf(node));
 	}
 
 	static boolean isPeriod(NodeModel node) {
@@ -32,6 +34,16 @@ final class CompletedContainer {
 			if (isContainer(ancestor))
 				return true;
 		return false;
+	}
+
+	static int countCompleted(NodeModel container) {
+		int count = 0;
+		for (NodeModel year : container.getChildren())
+			for (NodeModel month : year.getChildren())
+				for (NodeModel day : month.getChildren())
+					if (CompletedContainer.isDate(day))
+						count += day.getChildCount();
+		return count;
 	}
 
 	static String textOf(NodeModel node) {

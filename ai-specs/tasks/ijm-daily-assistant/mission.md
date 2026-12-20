@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-20 18:27:09
+last_updated: 2026-12-20 19:26:09
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks2.md
 ---
@@ -25,7 +25,7 @@ The following terms MUST be used throughout the specifications and always mean t
    * a `live item` - the current work item of a node, in `backlog`, `pending`, `recurring`, `urgent` or the `bottom list`
    * a `record` - a frozen past entry in the `top list` or `history`
 6. `action` - something the user does with the `assistant`
-7. `completed container` - the `node` titled `>>> COMPLETED <<<` that the `assistant` creates and keeps, see [Completed](#completed)
+7. `completed container` - the `node` titled `>>> COMPLETED : n <<<`, with `n` the number of `completed nodes` in it, that the `assistant` creates and keeps; the older title `>>> COMPLETED <<<` without a number is a legacy `completed container`, see [Completed](#completed)
 8. `completed node` - a finished `node` that the `assistant` has moved into a `completed container`
 9. `highlight` - the visual mark that shows a `node` has been on the `board`, see [Highlight](#highlight)
 
@@ -212,6 +212,7 @@ If the user forgot to run it, the `assistant` reminds them on the first `action`
 * **Which nodes:** a `node` is completable when it is `DONE` or `irrelevant`, has no `live item` and is not yet `completed`, is not the map root and is not inside a `completed container`, and none of its descendants has a `live item` or an unfinished `status` (`TODO`, `in progress`, `blocked`, `TBD`). A `node` that fails this at `new day` stays where it is and a line is logged. The whole subtree moves with the `node`. When a finished `node` and its finished descendant are both candidates, only the topmost moves.
 * **Where:** the `completed container` is a child of the parent of the `node`, created as its last child, folded, when missing. Inside it a tree `year / month / date` is created as needed, ordered by date, for example `>>> COMPLETED <<< / 2026 / 2026-12 / 2026-12-13 / node`. A `completed node` is appended at the end of its date. Existing parts are found by exact title.
 * **Less visible:** the `completed container` gets font size 8 and grey (`#A4A4A4`) text and edge, as direct formatting, when the `assistant` creates it and again whenever a `node` is completed into an existing one, so older containers turn grey at their next use. Only the container: the year, month and date `nodes` and the `completed nodes` keep their look. `uncomplete` and `new day` do not restyle anything else.
+* **Count in the title:** the title is `>>> COMPLETED : n <<<`, `n` in plain digits without separators, for example `>>> COMPLETED : 1234 <<<`. `n` is recounted from the tree, not incremented: the number of `nodes` that are direct children of the date `nodes` of the container. Descendants of a `completed node`, and `nodes` placed by hand directly under the container, a year or a month, are not counted. `complete`, `uncomplete` and `new day` recount the container they change and rewrite the title when it differs, so manual edits inside a container show up at the next of these `actions` on it. A legacy container is found by its old title and gets the new title the same way, also by `uncomplete`. A container is found by either title form, exactly as written; any other title is not a container. An emptied container is deleted as before, so `0` is shown only for a moment.
 * **Which date:** at `new day` the confirmed date. For `complete` the date of the latest finishing `record` of the `node` (today if it is in the `top list` or has none).
 * **uncomplete:** puts the `node` back as the last child of its original parent, which is stored by the `assistant`. Not available when that parent no longer exists. Date, month, year and `completed container` nodes left empty are deleted again.
 * `reopen`, `start`, `start new` (on it as parent), `set TODO`, `set information` and `create` on a `completed node` first `uncomplete` it, in the same undo step.

@@ -1,6 +1,6 @@
 ---
 description: Active implementation milestones of the ijm-daily-assistant (T2.x), continuing the retired tasks.md.
-last_updated: 2026-12-20 19:11:31
+last_updated: 2026-12-20 19:26:09
 status: active; T2.3 approved
 ---
 
@@ -98,3 +98,19 @@ Read first: [mission.md](mission.md#completed), [actions.md](actions.md#complete
 Open points:
 
 * Assumption to confirm: no unit test, since the change is formatting calls on Freeplane objects; covered by the manual checklist.
+
+## T2.5 - Number of completed nodes in the completed container title
+
+Read first: [mission.md](mission.md#completed), [actions.md](actions.md#complete-and-uncomplete), [data-model.md](data-model.md#appearance)
+
+- [x] title `>>> COMPLETED : n <<<`, `n` recounted from the tree (direct children of the date `nodes`), by `complete`, `uncomplete` and `new day`
+- [x] legacy container `>>> COMPLETED <<<` found and converted by the same `actions`
+- [x] unit tests for title format, recognition and the recount
+- [x] specs updated
+- [x] Freeplane is built so Igor can test it
+- [ ] Igor approves
+
+Open points:
+
+* Assumption to confirm: a container whose title was edited by hand is not recognized, so a new one is created next to it.
+

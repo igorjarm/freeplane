@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-12-20 18:27:09
+last_updated: 2026-12-20 19:26:09
 status: Q&A complete
 ---
 
@@ -158,6 +158,7 @@ Yes runs `new day`, then the `action` if still available. No runs the `action`. 
 ## complete and uncomplete
 
 * Rules, location and dates: [mission.md](mission.md#completed). Offered in the `node` and `record` context menus and the Tools submenu; registered, so hotkeys can be assigned. No toolbar button.
+* The `completed container` title carries the number of `completed nodes`, recounted by `complete`, `uncomplete` and `new day`, also converting a legacy container, see [mission.md](mission.md#completed); part of the same undo step.
 * The `completed container` is given its less visible look whenever a `node` is completed into it, see [mission.md](mission.md#completed); part of the same undo step.
 * `complete` runs the `new day` reminder first, then moves the `node`. `uncomplete` the same.
 * `reopen`, `start`, `set TODO`, `set information` and `create` on a `completed node` and `start new` with a `completed node` as parent `uncomplete` it first, in the same undo step.

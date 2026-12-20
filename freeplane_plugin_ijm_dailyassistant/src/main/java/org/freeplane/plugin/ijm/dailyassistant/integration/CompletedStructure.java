@@ -16,6 +16,8 @@ import org.freeplane.features.mode.ModeController;
 import org.freeplane.features.nodestyle.NodeStyleController;
 import org.freeplane.features.nodestyle.NodeStyleModel;
 import org.freeplane.features.nodestyle.mindmapmode.MNodeStyleController;
+import org.freeplane.features.text.TextController;
+import org.freeplane.features.text.mindmapmode.MTextController;
 
 final class CompletedStructure {
 	private final ModeController modeController;
@@ -28,13 +30,16 @@ final class CompletedStructure {
 
 	void complete(NodeModel node, LocalDate date) {
 		NodeModel parent = node.getParentNode();
-		boolean containerExisted = child(parent, CompletedContainer.TITLE) != null;
-		NodeModel container = childOrCreate(parent, CompletedContainer.TITLE);
+		NodeModel existing = findContainer(parent);
+		boolean containerExisted = existing != null;
+		NodeModel container = containerExisted ? existing
+				: creator.createChild(parent, CompletedTitle.of(0), parent.getChildCount());
 		makeLessVisible(container);
 		NodeModel year = childOrCreate(container, Year.from(date).toString());
 		NodeModel month = childOrCreate(year, YearMonth.from(date).toString());
 		NodeModel day = childOrCreate(month, date.toString());
 		mapController().moveNodes(Collections.singletonList(node), day, day.getChildCount());
+		refreshTitle(container);
 		if (!containerExisted)
 			fold(container);
 	}
@@ -42,7 +47,31 @@ final class CompletedStructure {
 	void uncomplete(NodeModel node, NodeModel originalParent) {
 		NodeModel emptied = node.getParentNode();
 		mapController().moveNodes(Collections.singletonList(node), originalParent, originalParent.getChildCount());
-		deleteEmptyScaffolding(emptied);
+		NodeModel container = containerOf(emptied);
+		if (!deleteEmptyScaffolding(emptied) && container != null)
+			refreshTitle(container);
+	}
+
+	private static NodeModel findContainer(NodeModel parent) {
+		for (NodeModel child : parent.getChildren())
+			if (CompletedContainer.isContainer(child))
+				return child;
+		return null;
+	}
+
+	private static NodeModel containerOf(NodeModel node) {
+		for (NodeModel current = node; current != null; current = current.getParentNode())
+			if (CompletedContainer.isContainer(current))
+				return current;
+		return null;
+	}
+
+	private void refreshTitle(NodeModel container) {
+		String title = CompletedTitle.of(CompletedContainer.countCompleted(container));
+		if (!title.equals(CompletedContainer.textOf(container))) {
+			MTextController texts = (MTextController) modeController.getExtension(TextController.class);
+			texts.setNodeText(container, title);
+		}
 	}
 
 	private void makeLessVisible(NodeModel container) {
@@ -59,12 +88,15 @@ final class CompletedStructure {
 		}
 	}
 
-	private void deleteEmptyScaffolding(NodeModel node) {
+	private boolean deleteEmptyScaffolding(NodeModel node) {
+		boolean containerDeleted = false;
 		while (node != null && node.getChildCount() == 0 && (CompletedContainer.isPeriod(node) || CompletedContainer.isContainer(node))) {
 			NodeModel parent = node.getParentNode();
+			containerDeleted |= CompletedContainer.isContainer(node);
 			mapController().deleteNode(node);
 			node = parent;
 		}
+		return containerDeleted;
 	}
 
 	private NodeModel childOrCreate(NodeModel parent, String title) {

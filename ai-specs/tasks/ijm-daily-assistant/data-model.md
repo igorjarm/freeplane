@@ -1,6 +1,6 @@
 ---
 description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
-last_updated: 2026-12-20 18:27:09
+last_updated: 2026-12-20 19:26:09
 status: Q&A complete
 ---
 
@@ -124,6 +124,7 @@ Part of the undo snapshot. The `status` and `node entry` of the `node` are not c
 * The `assistant` sets background and text color as direct formatting on the `node`, overwriting manual colors.
 * Manual changes of color or stop sign do not change the stored `status`. They stay until the next `action` on the `node` or the next time the map is loaded.
 * Loading the map reapplies color and stop sign from the node entry. It only adds what is missing and does not mark the map as modified.
+* The count in the `completed container` title is not stored by the `assistant`; it is the title text of the `node` and is recounted from the `nodes` under the container.
 * The `completed container` gets font size 8, text color and edge color `#A4A4A4` as direct formatting, set when a `node` is completed into it; the `completed node` itself is not changed.
 * Hand-set icons are never changed by the `assistant`.
 * The `highlight` is not stored on the `node` or in the map. The set of highlighted `nodes` is derived from the `board`: the node IDs of all `live items` and of all `records` in the `top list` and `history`. It is rebuilt after every change of the `board` and on load, and undo and redo follow the `board` automatically.
