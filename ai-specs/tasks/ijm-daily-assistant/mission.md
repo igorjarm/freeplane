@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-20 19:26:09
+last_updated: 2026-12-20 19:45:14
 status: functional Q&A complete, technical specifications derived
 followup: implement along tasks2.md
 ---
@@ -262,7 +262,7 @@ A visual cue in the map that shows the user which `nodes` have been on the `boar
 * **Which nodes:** every `node` that has a `live item`, or a `record` in the `top list` or in `history`. In other words: a `node` that has been on the `board`. `remove`, `finish` and `new day` therefore do not clear the `highlight` of a `node` that has a `record`. It goes only when the `node` has neither a `live item` nor any `record`: when a `node` never had a `record` and loses its `live item`, or when its `records` are gone.
 * **One look for all:** a single color and thickness. It does not vary with `status`, `urgent`, `active`, `paused`, `blocked`, nor between a `live item` and a `record` only; the fill color already shows the `status`.
 * **Color:** black, fixed; not configurable.
-* **Thickness:** 1 px at 100% zoom, scaled with the zoom of the map, but never thinner than 1 px while the `node` itself is drawn.
+* **Thickness:** 2 px at 100% zoom, scaled with the zoom of the map, but never thinner than 1 px while the `node` itself is drawn.
 * **Folded parents:** no hint. A folded `node` shows a `highlight` only when it has one itself; `nodes` inside a folded branch are not signalled on their ancestors, in line with parent `nodes` never changing their appearance automatically.
 * **Switch:** a checkbox entry "Show highlights" in the Tools submenu, on by default. It can have a keyboard shortcut like the other `assistant` entries. The choice is remembered across restarts as a Freeplane setting, not stored in the map. It is not an `action` on the `board`.
 * **Where it shows:** on screen, in every view of the `board map`. Exports and printing do not include it. Other maps, which the `assistant` ignores, show none.

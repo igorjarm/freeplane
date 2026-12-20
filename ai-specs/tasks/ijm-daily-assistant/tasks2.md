@@ -1,6 +1,6 @@
 ---
 description: Active implementation milestones of the ijm-daily-assistant (T2.x), continuing the retired tasks.md.
-last_updated: 2026-12-20 19:26:09
+last_updated: 2026-12-20 19:45:14
 status: active; T2.3 approved
 ---
 
@@ -74,7 +74,7 @@ Read first: [mission.md](mission.md#highlight), [gui.md](gui.md#highlight), [int
 
 - [x] model: the set of highlighted node IDs, derived from `live items`, `top list` `records` and `history` `records`; rebuilt after every `board` change (including undo and redo) and on load; no Swing
 - [x] core hook `NodeOutlines`: generic extension of the mode controller giving color and width per `node`; `MapView` paints it per visible `node` view, on screen only, in the same pass as the selection frame and just before it, not for `nodes` drawn as a plain filled rectangle
-- [x] painting: black band, 1 px at 100% zoom scaled with the zoom, at least 1 px, directly against the content of the `node`, rectangular; layout of the `nodes` unchanged
+- [x] painting: black band, 2 px at 100% zoom scaled with the zoom, at least 1 px, directly against the content of the `node`, rectangular; layout of the `nodes` unchanged
 - [x] repaint on change, including the margin outside the `node` bounds, so nothing stale is left when a `highlight` appears or goes
 - [x] `Tools > Daily assistant > Show highlights` checkbox, on by default, remembered across restarts as a Freeplane setting, not stored in the map
 - [x] unit tests for the set (`live item` only, `record` only, both, neither; `remove`, `finish`, `new day`, `complete`, delete); the setting is a thin wrapper around a Freeplane property and is covered by the manual checklist; manual checklist: `create`, `finish`, `new day`, selection next to the band, zoom in and out, toggle and restart, export and print show none, undo and redo, a generated `board` of about 5,000 highlighted `nodes`

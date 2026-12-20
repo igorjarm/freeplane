@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-12-19 00:59:30
+last_updated: 2026-12-20 19:45:14
 status: Q&A complete
 ---
 
@@ -132,7 +132,7 @@ The tree scrolls to the bottom when a board is opened and when `history` changes
 Rules are in [mission.md](mission.md#highlight); this is how they look and behave.
 
 * Drawn by the map view around the content of the `node`, never part of the `node`: its size, colors, font and icons stay as they are, and the map layout does not change.
-* A black band, 1 px thick at 100% zoom, scaled with the zoom of the map, never thinner than 1 px. It lies directly against the content of the `node`, with no margin, so the red selection frame, which keeps its own distance, is drawn outside it when the `node` is selected.
+* A black band, 2 px thick at 100% zoom, scaled with the zoom of the map, never thinner than 1 px. It lies directly against the content of the `node`, with no margin, so the red selection frame, which keeps its own distance, is drawn outside it when the `node` is selected.
 * The shape is a plain rectangle, without rounded corners, around the content of the `node`.
 * Not drawn for a `node` that is so small that the map view draws it as a plain filled rectangle (zoomed far out).
 * A band may overlap neighbouring `nodes` and their bands; it never hides the text or icons of a `node`, because it lies outside the content of its own `node` and is drawn below the red selection frame.

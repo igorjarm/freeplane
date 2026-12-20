@@ -9,7 +9,7 @@ import org.freeplane.features.map.NodeOutlines;
 import org.freeplane.plugin.ijm.dailyassistant.model.Highlights;
 
 final class HighlightOutlines implements NodeOutlines {
-	private static final NodeOutline OUTLINE = new NodeOutline(Color.BLACK, 1f);
+	private static final NodeOutline OUTLINE = new NodeOutline(Color.BLACK, 2f);
 
 	private MapModel boardMap;
 	private Highlights highlights = Highlights.none();
