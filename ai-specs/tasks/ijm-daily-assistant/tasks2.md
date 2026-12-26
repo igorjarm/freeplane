@@ -1,7 +1,7 @@
 ---
 description: Active implementation milestones of the ijm-daily-assistant (T2.x), continuing the retired tasks.md.
-last_updated: 2026-12-26 17:52:52
-status: active; T2.3 approved; T2.6 implemented, awaiting Igor
+last_updated: 2026-12-26 18:13:40
+status: active; T2.3 approved; T2.6 committed; T2.7 implemented, awaiting Igor
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -136,3 +136,16 @@ Open points:
 * Assumption to confirm: `goto` on a row whose `node` is inside a folded `completed container` unfolds the whole path.
 * Deferred: a quick-pick popup to reach a `bookmark` without expanding the pane, see [mission.md](mission.md#bookmarks).
 
+## T2.7 - No start on recurring items
+
+Read first: [mission.md](mission.md#recurring), [actions.md](actions.md#recurring-items)
+
+- [x] `start` is unavailable for every item in `recurring`, also for its entry in the `bottom list`; `start new` and all other `actions` stay as they are
+- [x] unit tests
+- [x] specs updated
+- [x] Freeplane is built so Igor can test it
+- [ ] Igor approves
+
+Open points:
+
+* Assumption to confirm: a recurring item that is already started on an old board can't be started again after `stop`; it leaves the `bottom list` at `new day`. `start new` is the way to continue.

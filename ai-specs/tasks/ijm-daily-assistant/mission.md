@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-26 17:37:07
+last_updated: 2026-12-26 18:13:40
 status: functional Q&A complete, technical specifications derived; bookmarks added, awaiting Igor's review
 followup: implement along tasks2.md
 ---
@@ -116,7 +116,7 @@ Concepts currently missing in freeplane:
 
 | Action | Effect | Resulting `status` |
 |---|---|---|
-| `start` | The `work item` becomes `active` and the first entry of the `bottom list`. A previously `active` item stops being `active`, gets a `record` in the `top list` and stays in the `bottom list` right below. Available from `backlog`, `pending`, `recurring`, `urgent` and the `bottom list`, not for `blocked` or `TBD` items. A `recurring` item also becomes the first entry of the `bottom list` but stays in `recurring`. Also available on a `node` without a `live item`, whatever its `status`: the new item goes straight to the top of the `bottom list`. | `in progress` |
+| `start` | The `work item` becomes `active` and the first entry of the `bottom list`. A previously `active` item stops being `active`, gets a `record` in the `top list` and stays in the `bottom list` right below. Available from `backlog`, `pending`, `urgent` and the `bottom list`, not for `blocked` or `TBD` items, and never for an item in `recurring`, see [Recurring](#recurring). Also available on a `node` without a `live item`, whatever its `status`: the new item goes straight to the top of the `bottom list`. | `in progress` |
 | `start new` | Asks the user for a name, creates a new `subnode` with that name as the last child of the selected `node` and `start`s it at once, as `start` does on a `node` without a `live item`. Available on any `node` and any `live item`, whatever its `status`. The target `node`, its `status` and its `live item` are not changed by it, except that an `active` target is stopped like any previously `active` item. The new `subnode` is never urgent. Cancelling the name dialog changes nothing. | `in progress` (the new `subnode`) |
 | `pause` | The `active` item stays `active` and is marked `paused`. The user picks a reason from a configurable list, with optional free text. The list is read from a file the user edits, see [Pause reasons](#pause-reasons). | `in progress` |
 | `resume` | Removes `paused`; work on the same item continues. | `in progress` |
@@ -182,11 +182,11 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 
 ## Recurring
 
-For work that comes back again and again. The user usually works on it with `start new`, which leaves the recurring item as it is and does the work in a new `subnode`; `start` on the recurring item itself works as well.
+For work that comes back again and again. The user works on it with `start new`, which leaves the recurring item as it is and does the work in a new `subnode`. `start` is not available for an item in `recurring`.
 
-* An item in `recurring` never leaves it by working on it. `start` also puts it into the `bottom list`; it then shows in both, like a started urgent item shows in `urgent` and `execution`.
+* An item in `recurring` never leaves it by working on it. `start` is not available for it, neither on its row in `recurring` nor on an entry it may still have in the `bottom list`; such an entry can only exist on a board saved before this rule. An item that is already `active` or started keeps `stop`, `pause`, `resume`, `block` and the other `actions`, and shows in both places until `new day`, like a started urgent item shows in `urgent` and `execution`.
 * `finish` and `mark irrelevant` are not available for it. It leaves `recurring` only by `move` to `backlog` or `pending`, or by `remove`.
-* `block`, `unblock`, `undetermine` and `set TODO` work as for any `live item`; a `blocked` or `TBD` item stays in `recurring` and can't be started.
+* `block`, `unblock`, `undetermine` and `set TODO` work as for any `live item`; a `blocked` or `TBD` item stays in `recurring`.
 * The urgent flag works as in `backlog` and `pending`: the item stays in `recurring`, also shows in `urgent`, and can't be moved until the flag is removed.
 * `recurring` has no `status` of its own. `create` with target `recurring` sets `TODO` as everywhere else.
 * `new day` takes started recurring items out of the `bottom list` and resets them, see [New day](#new-day).

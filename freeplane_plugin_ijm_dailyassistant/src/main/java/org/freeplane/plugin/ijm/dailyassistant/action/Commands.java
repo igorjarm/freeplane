@@ -30,6 +30,8 @@ public final class Commands {
 			return board.liveItems().find(nodeId).isPresent();
 		if (command == Command.START_NEW)
 			return true;
+		if (command == Command.START && board.liveItems().isRecurring(nodeId))
+			return false;
 		if (command == Command.BOOKMARK)
 			return !board.bookmarks().contains(nodeId);
 		if (command == Command.REMOVE_BOOKMARK)

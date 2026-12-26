@@ -27,6 +27,43 @@ public class RecurringItemsTest extends ActionTestBase {
 	}
 
 	@Test
+	public void aRecurringItemCannotBeStartedButCanStillBeUsedAsAParent() {
+		recurring("a");
+
+		assertThat(commands.isAvailable(Command.START, "a")).isFalse();
+		assertThat(commands.isAvailable(Command.START_NEW, "a")).isTrue();
+	}
+
+	@Test
+	public void aStartedRecurringItemCannotBeStartedAgainFromAnyOfItsPlaces() {
+		recurring("a");
+		work.start("a");
+		work.stop("a");
+
+		assertThat(items.placesOf("a")).containsExactlyInAnyOrder(Place.RECURRING, Place.BOTTOM_LIST);
+		assertThat(commands.isAvailable(Command.START, "a")).isFalse();
+	}
+
+	@Test
+	public void anActiveRecurringItemKeepsItsOtherActions() {
+		recurring("a");
+		work.start("a");
+
+		assertThat(commands.isAvailable(Command.STOP, "a")).isTrue();
+		assertThat(commands.isAvailable(Command.PAUSE, "a")).isTrue();
+		assertThat(commands.isAvailable(Command.BLOCK, "a")).isTrue();
+		assertThat(commands.isAvailable(Command.START_NEW, "a")).isTrue();
+	}
+
+	@Test
+	public void anItemMovedOutOfRecurringCanBeStartedAgain() {
+		recurring("a");
+		commands.execute(Command.MOVE_TO_PENDING, "a");
+
+		assertThat(commands.isAvailable(Command.START, "a")).isTrue();
+	}
+
+	@Test
 	public void startKeepsTheItemInRecurringAndAddsItToTheBottomList() {
 		recurring("a", "b");
 		pending("c");

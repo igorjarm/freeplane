@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-12-26 17:37:07
+last_updated: 2026-12-26 18:13:40
 status: Q&A complete
 ---
 
@@ -45,7 +45,7 @@ The context menu offers `move` as "Move to pending", "Move to recurring" and "Mo
 
 | Action | Available when |
 |---|---|
-| `start` | `node` without a `live item`, whatever its `status`; or a `live item`, not `active`, not `blocked`, `TBD`, `DONE` or `irrelevant` |
+| `start` | `node` without a `live item`, whatever its `status`; or a `live item`, not `active`, not in `recurring` (also not its entry in the `bottom list`), not `blocked`, `TBD`, `DONE` or `irrelevant` |
 | `start new` | any `node` that exists, or any `live item` whose `node` exists, whatever the `status` |
 | `pause` | the `active` item, not `paused` |
 | `resume` | the `active` item, `paused` |
@@ -95,7 +95,7 @@ On a `node` without a `live item`:
 
 ## Recurring items
 
-* `start` on an item in `recurring` (from `recurring` or from its entry in the `bottom list`) makes it `active` and the first entry of the `bottom list`; it stays in `recurring`. If it is already in the `bottom list`, that entry moves to the top. Everything else is as for `start` on any `live item`.
+* `start` is not available for an item in `recurring`, from `recurring`, from its entry in the `bottom list`, the `node` context menu, the toolbar, shortcuts or the Tools entry. The way to work on it is `start new`. The rule is in `Commands`; the work logic itself still handles a started recurring item, which can exist on a board saved earlier and keeps `stop`, `pause`, `resume` and the other `actions` until `new day`.
 * `start new` on a recurring item leaves it in `recurring` and changes nothing about it, as for any parent.
 * `finish` and `mark irrelevant` are disabled for it, so it never becomes `DONE` or `irrelevant` through these.
 * `stop` leaves it in `recurring` and in the `bottom list`; its `status` stays `in progress` until `new day`.
