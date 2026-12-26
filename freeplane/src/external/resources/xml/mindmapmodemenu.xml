@@ -686,6 +686,9 @@
 				<Entry name="IjmDailyAssistant.node.mark_urgent" />
 				<Entry name="IjmDailyAssistant.node.unmark_urgent" />
 				<Entry name="IjmDailyAssistant.node.remove" />
+				<Entry builder="separator" />
+				<Entry name="IjmDailyAssistant.node.bookmark" />
+				<Entry name="IjmDailyAssistant.node.remove_bookmark" />
 			</Entry>
 			<Entry builder="separator" />
 			<Entry name="SetAcceleratorOnNextClickAction" />
@@ -865,6 +868,9 @@
 			<Entry name="IjmDailyAssistant.node.mark_urgent" />
 			<Entry name="IjmDailyAssistant.node.unmark_urgent" />
 			<Entry name="IjmDailyAssistant.node.remove" />
+			<Entry builder="separator" />
+			<Entry name="IjmDailyAssistant.node.bookmark" />
+			<Entry name="IjmDailyAssistant.node.remove_bookmark" />
 		</Entry>
 		<Entry builder="separator" />
 		<Entry name="AlwaysUnfoldedNodeAction" usedBy = "EDITOR" />

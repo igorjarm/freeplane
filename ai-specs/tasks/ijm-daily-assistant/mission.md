@@ -1,7 +1,7 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-20 19:45:14
-status: functional Q&A complete, technical specifications derived
+last_updated: 2026-12-26 17:37:07
+status: functional Q&A complete, technical specifications derived; bookmarks added, awaiting Igor's review
 followup: implement along tasks2.md
 ---
 
@@ -28,6 +28,7 @@ The following terms MUST be used throughout the specifications and always mean t
 7. `completed container` - the `node` titled `>>> COMPLETED : n <<<`, with `n` the number of `completed nodes` in it, that the `assistant` creates and keeps; the older title `>>> COMPLETED <<<` without a number is a legacy `completed container`, see [Completed](#completed)
 8. `completed node` - a finished `node` that the `assistant` has moved into a `completed container`
 9. `highlight` - the visual mark that shows a `node` has been on the `board`, see [Highlight](#highlight)
+10. `bookmark` - a reference on the `board` to a `node`, kept in the `bookmarks` list to find concept `nodes` again. It is neither a `work item` nor a `record`. A `node` has at most one. It is not Freeplane's built-in bookmark, which the `assistant` neither uses nor changes. See [Bookmarks](#bookmarks)
 
 ## Status
 
@@ -149,6 +150,8 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 | `new day` | See [New day](#new-day). |
 | `complete` | Moves a finished `node` into a `completed container`, see [Completed](#completed). | unchanged |
 | `uncomplete` | Moves a `completed node` back to its original parent. | unchanged |
+| `bookmark` | Adds the selected `node` as the last `bookmark`, see [Bookmarks](#bookmarks). If the `node` already has one, its row is selected and nothing else changes. No `status` change. | unchanged |
+| `remove bookmark` | Takes the `bookmark` off the `board`. The `node` is not changed. | unchanged |
 | `rename date` | Corrects the date of a day in `history`: all its `records` move to the new date, unchanged. Offered on a date of `history` only. The new date must not be in the future, must differ from the old one and must not exist in `history` yet; there is no merging of days. The time log is not changed. Never triggers the `new day` reminder. |
 
 #### Pause reasons
@@ -163,7 +166,8 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 
 * Every `action` is available from a context menu, on the `work item` or the `node`.
 * `start`, `stop`, `pause`, `resume`, `finish` and `goto` can also have keyboard shortcuts. `start new` is offered in the context menus only.
-* Drag and drop moves and reorders items. Dragging a map `node` onto `pending`, `backlog`, `recurring` or `urgent` is `create`.
+* Drag and drop moves and reorders items. Dragging a map `node` onto `pending`, `backlog`, `recurring` or `urgent` is `create`. Dragging a map `node` onto `bookmarks` is `bookmark`, and a `bookmark` row can be reordered within `bookmarks`.
+* `bookmark` and `remove bookmark` are also available in the `node` context menu and in the Tools submenu; `remove bookmark` and `goto` in the context menu of a `bookmark` row. Both `actions` can have keyboard shortcuts.
 * The `top list` and `history` are read-only: their `records` never change. They offer `goto` and, in the context menu, `reopen` while the `node` is `DONE`. The one exception is `rename date`, which changes only the date a day of `history` is filed under; it is offered in the context menu of a date of `history`.
 
 ## Urgent
@@ -186,6 +190,20 @@ For work that comes back again and again. The user usually works on it with `sta
 * The urgent flag works as in `backlog` and `pending`: the item stays in `recurring`, also shows in `urgent`, and can't be moved until the flag is removed.
 * `recurring` has no `status` of its own. `create` with target `recurring` sets `TODO` as everywhere else.
 * `new day` takes started recurring items out of the `bottom list` and resets them, see [New day](#new-day).
+
+## Bookmarks
+
+To organize concept `nodes`: `recurring` is for starting new child `nodes`, `bookmarks` is for finding concept `nodes` again. Any `node` can be bookmarked, whatever its `status`, with or without a `live item`.
+
+* **Entity:** a `bookmark` is not a `work item` and has no `status`, place on the `board` or phase. It offers none of the work or board `actions`, only `goto` and `remove bookmark`.
+* **Subpane:** `bookmarks`, titled `Bookmarks`, between `history` and `urgent`. A flat list, ordered by the user, newest at the bottom, reorderable by drag and drop. There are no groups.
+* **Row:** looks like a `record` in the `top list` and `history` (tree font, path title without the map root shortened from the left, tooltip with the full path), without the grey overlay and without any icon of its own. A row is live, not frozen: it follows the `node` when it is renamed, moved or recolored, and shows the colors and icons the `node` has. It has no name of its own. Click selects, double click is `goto`.
+* **On the map:** a `node` with a `bookmark` shows a bookmark icon, drawn by the map view as a state icon. It is never stored on the `node` or in the map, never travels with a copy, and cannot be removed by hand except through `remove bookmark`. A `bookmark` adds no `highlight`.
+* **Independent of work:** a `node` can have a `bookmark` and also a `live item` or `records`. `finish`, `remove`, `new day`, `complete` and `uncomplete` never change a `bookmark`. A `bookmarked` `node` and a `node` with a bookmarked descendant stay completable; the row then shows the new path inside the `completed container`, and `goto` unfolds down to the `node`.
+* **Collapsed use:** the pane is usually kept collapsed. A collapsed pane lists nothing, so the user expands it, double clicks a row and collapses it again. On first opening it is collapsed; the choice and the height are remembered like for the other subpanes. A quick pick without expanding is a possible future improvement.
+* **Scope:** `bookmarks` belong to the `board`, so only to the `board map`. Other maps show no `bookmarks`, and bookmarks to `nodes` in another map do not exist.
+* **Lifecycle:** deleting a `bookmarked` `node` removes its `bookmark` without a warning, in the same undo step. Cut hides the row, and a paste back into the `board map` restores it; a `node` pasted anywhere else loses it, a copy of a `node` gets none, and moving a `node` to another map counts as deleting it.
+* **Never alerts:** no alert belongs to `bookmarks`; it never flashes and its title never changes.
 
 ## New day
 
@@ -233,6 +251,7 @@ If the user forgot to run it, the `assistant` reminds them on the first `action`
 * Hovering over a `record` in the `top list` or in `history` shows the full path and, below it, when its work session started and how long was worked in it, for example `09:32 : 1d 23h 59m 59s`. Hovering over the `active` `work item` shows the same line for its running work session, pauses excluded, and frozen while it is `paused`. See [gui.md](gui.md#record-hint).
 * `records` keep the title and color they had when made. A task finished later doesn't turn earlier days green.
 * Cutting a `node` never warns. Pasting it back into the `board map` keeps its data; otherwise its `live item` is dropped.
+* Deleting a `node` that only has a `bookmark` never warns; the `bookmark` goes with it, see [Bookmarks](#bookmarks).
 * Deleting a `node` that has a `live item`: the `assistant` warns first. If confirmed, the `live item` is removed. `records` keep their text, `goto` is disabled for them.
 
 ## Colors and icons
@@ -260,6 +279,7 @@ Colors are taken from [current-workflow.png](current-workflow.png).
 A visual cue in the map that shows the user which `nodes` have been on the `board`, so the map can be organized and structured around `work items`.
 
 * **Which nodes:** every `node` that has a `live item`, or a `record` in the `top list` or in `history`. In other words: a `node` that has been on the `board`. `remove`, `finish` and `new day` therefore do not clear the `highlight` of a `node` that has a `record`. It goes only when the `node` has neither a `live item` nor any `record`: when a `node` never had a `record` and loses its `live item`, or when its `records` are gone.
+* **Bookmarks add none:** a `bookmark` is not a `live item` or a `record`, so a `node` that only has a `bookmark` is not highlighted; a `node` with both gets the `highlight` from the `live item` or `record`, see [Bookmarks](#bookmarks).
 * **One look for all:** a single color and thickness. It does not vary with `status`, `urgent`, `active`, `paused`, `blocked`, nor between a `live item` and a `record` only; the fill color already shows the `status`.
 * **Color:** black, fixed; not configurable.
 * **Thickness:** 2 px at 100% zoom, scaled with the zoom of the map, but never thinner than 1 px while the `node` itself is drawn.
@@ -315,19 +335,20 @@ Colors follow `current-workflow.png`, the mocks mimic them as closely as possibl
 
 ![gui-1-layout](gui/gui-1-layout.png)
 
-Four vertically resizable subpanes:
+Five vertically resizable subpanes:
 
 1. `history` - collapsible tree of `records` per day
-2. `urgent` - collapsible list of urgent `work items`
-3. `recurring` - collapsible list of the `live items` in `recurring`, user ordered
-4. `work` - three collapsible sections:
+2. `bookmarks` - collapsible list of `bookmarks`, user ordered, see [Bookmarks](#bookmarks)
+3. `urgent` - collapsible list of urgent `work items`
+4. `recurring` - collapsible list of the `live items` in `recurring`, user ordered
+5. `work` - three collapsible sections:
    * `execution` - `top list` and `bottom list`
    * `pending`
    * `backlog`
 
 The title of the `work` subpane is `Work - ` followed by the title of the `active` item, for example `Work - Topic 1 / Epic 1 / Task 1`, and `Work` while nothing is `active`. A long item title is shortened as on `work items`, a tooltip shows the full path.
 
-All sections are collapsible. On first opening `backlog` is collapsed and `urgent`, `recurring`, `work`, `execution` and `pending` are expanded; for `history` see [History](#history).
+All sections are collapsible. On first opening `bookmarks` and `backlog` are collapsed and `urgent`, `recurring`, `work`, `execution` and `pending` are expanded; for `history` see [History](#history).
 
 A status bar at the bottom is reserved for future use.
 
@@ -418,7 +439,7 @@ unfinished items stay in the `bottom list`, and the `start work` alert flashes.
 
 ## Known differences between mocks and text
 
-* all mocks: the `recurring` subpane between `urgent` and `work` is not shown.
+* all mocks: the `bookmarks` subpane between `history` and `urgent` and the `recurring` subpane between `urgent` and `work` are not shown.
 * `gui-1-layout`: expanded history dates show the collapsed triangle; an urgent `TODO` item is shown without the `urgent` alert.
 * `gui-2-alerts`: two alerts are shown at once; by the text only the one with the highest precedence is shown.
 * `gui-day-2-3` to `gui-day-2-7`: some unfinished items are missing from the `bottom list`; by the text, every started and unfinished item is listed there.

@@ -30,6 +30,10 @@ public final class Commands {
 			return board.liveItems().find(nodeId).isPresent();
 		if (command == Command.START_NEW)
 			return true;
+		if (command == Command.BOOKMARK)
+			return !board.bookmarks().contains(nodeId);
+		if (command == Command.REMOVE_BOOKMARK)
+			return board.bookmarks().contains(nodeId);
 		if (command == Command.COMPLETE)
 			return completion != null && completion.canComplete(nodeId);
 		if (command == Command.UNCOMPLETE)
@@ -43,10 +47,17 @@ public final class Commands {
 		if (record)
 			return (command == Command.REOPEN || command == Command.COMPLETE || command == Command.UNCOMPLETE)
 					&& isAvailable(command, nodeId);
-		return command != Command.GOTO && command.action() != BoardAction.CREATE && isAvailable(command, nodeId);
+		return command != Command.GOTO && !isBookmarkCommand(command) && command.action() != BoardAction.CREATE
+				&& isAvailable(command, nodeId);
+	}
+
+	public static boolean isBookmarkCommand(Command command) {
+		return command == Command.BOOKMARK || command == Command.REMOVE_BOOKMARK;
 	}
 
 	public boolean changesNothing(Command command, String nodeId) {
+		if (command == Command.BOOKMARK)
+			return board.bookmarks().contains(nodeId);
 		return command.action() == BoardAction.CREATE && board.liveItems().find(nodeId).isPresent();
 	}
 
@@ -115,6 +126,12 @@ public final class Commands {
 		case REMOVE:
 			boardActions.remove(nodeId);
 			break;
+		case BOOKMARK:
+			board.bookmarks().add(nodeId);
+			break;
+		case REMOVE_BOOKMARK:
+			board.bookmarks().remove(nodeId);
+			break;
 		default:
 			throw new IllegalArgumentException("not a board change: " + command);
 		}
@@ -134,6 +151,16 @@ public final class Commands {
 
 	public void create(String nodeId, Place place, int index) {
 		boardActions.create(nodeId, place, index);
+	}
+
+	public void bookmark(String nodeId, int index) {
+		if (board.bookmarks().contains(nodeId))
+			throw new IllegalStateException("already bookmarked: " + nodeId);
+		board.bookmarks().add(nodeId, index);
+	}
+
+	public void moveBookmark(String nodeId, int index) {
+		board.bookmarks().move(nodeId, index);
 	}
 
 	private boolean canMoveIntoRecurring(String nodeId) {

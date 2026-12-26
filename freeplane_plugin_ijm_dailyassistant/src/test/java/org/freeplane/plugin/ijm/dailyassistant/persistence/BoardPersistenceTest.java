@@ -106,6 +106,9 @@ public class BoardPersistenceTest {
 	private static Board fullBoard() {
 		Board board = new Board(CLOCK);
 		board.completedNodes().add("ID_completed", "ID_parent");
+		board.bookmarks().add("ID_concept");
+		board.bookmarks().add("ID_active");
+		board.bookmarks().add("ID_first_concept", 0);
 		board.nodeEntries().setStatus("ID_active", Status.IN_PROGRESS);
 		board.nodeEntries().setStatus("ID_blocked", Status.TODO);
 		board.nodeEntries().setStatus("ID_blocked", Status.BLOCKED);
@@ -186,6 +189,35 @@ public class BoardPersistenceTest {
 
 		assertThat(loaded.liveItems().in(Place.RECURRING)).isEmpty();
 		assertThat(loaded.liveItems().in(Place.PENDING)).containsExactly("ID_2");
+	}
+
+	@Test
+	public void keepsTheOrderOfBookmarks() throws Exception {
+		Board loaded = boardOf(withAssistant.load(mapWithBoard(fullBoard())));
+
+		assertThat(loaded.bookmarks().all()).containsExactly("ID_first_concept", "ID_concept", "ID_active");
+	}
+
+	@Test
+	public void boardSavedBeforeBookmarksReadsWithNoBookmarksAndTheirPaneCollapsed() throws Exception {
+		String old = mapWithHook("<ijm_daily_assistant_board format_version=\"1\"><node_entries/>"
+				+ "<backlog/><pending/><bottom_list/><without_place/><top_list/><history/><time_log/><view_state/>"
+				+ "</ijm_daily_assistant_board>");
+
+		Board loaded = boardOf(withAssistant.load(old));
+
+		assertThat(loaded.bookmarks().all()).isEmpty();
+		assertThat(loaded.viewState().collapsedSections()).containsExactly(Section.BOOKMARKS);
+	}
+
+	@Test
+	public void rememberedExpandedBookmarksPaneStaysExpandedWithoutBookmarks() throws Exception {
+		Board board = new Board(CLOCK);
+		board.viewState().collapsedSections().remove(Section.BOOKMARKS);
+
+		Board loaded = boardOf(withAssistant.load(mapWithBoard(board)));
+
+		assertThat(loaded.viewState().collapsedSections()).containsExactly(Section.BACKLOG);
 	}
 
 	@Test

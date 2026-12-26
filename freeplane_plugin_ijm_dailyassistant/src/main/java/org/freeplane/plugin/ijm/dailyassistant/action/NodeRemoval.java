@@ -29,6 +29,7 @@ public final class NodeRemoval {
 		Set<String> missing = new LinkedHashSet<>();
 		board.nodeEntries().all().stream().map(NodeEntry::nodeId).forEach(missing::add);
 		board.liveItems().all().stream().map(LiveItem::nodeId).forEach(missing::add);
+		missing.addAll(board.bookmarks().all());
 		missing.removeIf(exists);
 		missing.forEach(this::forget);
 	}

@@ -14,6 +14,7 @@ public final class Board {
 	private final LiveItems liveItems;
 	private final Records records = new Records();
 	private final CompletedNodes completedNodes = new CompletedNodes();
+	private final Bookmarks bookmarks = new Bookmarks();
 	private final List<TimeLogEntry> timeLog = new ArrayList<>();
 	private final ViewState viewState;
 	private LocalDate lastActionDate;
@@ -38,6 +39,10 @@ public final class Board {
 
 	public CompletedNodes completedNodes() {
 		return completedNodes;
+	}
+
+	public Bookmarks bookmarks() {
+		return bookmarks;
 	}
 
 	public ViewState viewState() {
@@ -80,7 +85,10 @@ public final class Board {
 		recordsCopy.replaceWith(records);
 		CompletedNodes completedCopy = new CompletedNodes();
 		completedCopy.replaceWith(completedNodes);
-		return new BoardSnapshot(nodeEntries.all(), itemsCopy, recordsCopy, completedCopy, timeLog(), lastActionDate);
+		Bookmarks bookmarksCopy = new Bookmarks();
+		bookmarksCopy.replaceWith(bookmarks);
+		return new BoardSnapshot(nodeEntries.all(), itemsCopy, recordsCopy, completedCopy, bookmarksCopy, timeLog(),
+				lastActionDate);
 	}
 
 	public void restore(BoardSnapshot snapshot) {
@@ -88,6 +96,7 @@ public final class Board {
 		liveItems.replaceWith(snapshot.liveItems);
 		records.replaceWith(snapshot.records);
 		completedNodes.replaceWith(snapshot.completedNodes);
+		bookmarks.replaceWith(snapshot.bookmarks);
 		timeLog.clear();
 		timeLog.addAll(snapshot.timeLog);
 		lastActionDate = snapshot.lastActionDate;
@@ -100,6 +109,7 @@ public final class Board {
 			liveItems.remove(nodeId);
 		nodeEntries.remove(nodeId);
 		completedNodes.remove(nodeId);
+		bookmarks.remove(nodeId);
 	}
 
 	public void unmarkUrgent(String nodeId) {

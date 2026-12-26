@@ -97,7 +97,9 @@ final class PanelController implements PanelListener {
 	}
 
 	private void perform(DropRules.Effect effect, String nodeId, Area source, Area target, int shownIndex) {
-		if (effect == DropRules.Effect.SELECT)
+		if (target == Area.BOOKMARKS)
+			performOnBookmarks(effect, nodeId, shownIndex);
+		else if (effect == DropRules.Effect.SELECT)
 			assistant.reveal(nodeId);
 		else if (target == Area.URGENT)
 			assistant.run(Command.CREATE_URGENT, nodeId);
@@ -116,6 +118,21 @@ final class PanelController implements PanelListener {
 		}
 	}
 
+	private void performOnBookmarks(DropRules.Effect effect, String nodeId, int shownIndex) {
+		if (effect == DropRules.Effect.SELECT) {
+			assistant.revealBookmark(nodeId);
+			return;
+		}
+		List<String> list = assistant.board().bookmarks().all();
+		List<String> shown = new ArrayList<>(list);
+		shown.removeIf(id -> !assistant.nodeExists(id));
+		int index = DropRules.insertionIndex(list, shown, shownIndex, nodeId);
+		if (effect == DropRules.Effect.BOOKMARK)
+			assistant.bookmark(nodeId, index);
+		else if (effect == DropRules.Effect.REORDER_BOOKMARK)
+			assistant.moveBookmark(nodeId, index);
+	}
+
 	private static Place placeOf(Area target) {
 		switch (target) {
 		case PENDING:
@@ -132,7 +149,8 @@ final class PanelController implements PanelListener {
 		if (item.isPresent())
 			return DropRules.forItem(item.get().area(), target, assistant.canMove(item.get().nodeId()));
 		return draggedNode(dropped)
-				.map(node -> DropRules.forNode(target, assistant.hasLiveItem(node.getID())))
+				.map(node -> DropRules.forNode(target, assistant.hasLiveItem(node.getID()),
+						assistant.hasBookmark(node.getID())))
 				.orElse(DropRules.Effect.REJECT);
 	}
 

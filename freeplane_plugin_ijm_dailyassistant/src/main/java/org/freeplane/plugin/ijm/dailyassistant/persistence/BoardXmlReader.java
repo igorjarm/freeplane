@@ -44,9 +44,14 @@ class BoardXmlReader {
 				.forEach(record -> board.records().addToTopList(readRecord(record)));
 		readHistory(board, section(element, HISTORY));
 		readCompletedNodes(board, element);
+		boolean hasBookmarks = element.getFirstChildNamed(BOOKMARKS) != null;
+		if (hasBookmarks)
+			children(section(element, BOOKMARKS), BOOKMARK).forEach(bookmark -> board.bookmarks().add(required(bookmark, NODE_ID)));
 		section(element, TIME_LOG).getChildren()
 				.forEach(entry -> board.addTimeLogEntry(readTimeLogEntry(entry)));
 		readViewState(board.viewState(), section(element, VIEW_STATE));
+		if (!hasBookmarks)
+			board.viewState().collapsedSections().add(Section.BOOKMARKS);
 		return board;
 	}
 

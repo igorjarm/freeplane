@@ -26,6 +26,8 @@ public enum Command {
 	REMOVE(BoardAction.REMOVE),
 	COMPLETE(null),
 	UNCOMPLETE(null),
+	BOOKMARK(null),
+	REMOVE_BOOKMARK(null),
 	GOTO(null);
 
 	private final BoardAction action;

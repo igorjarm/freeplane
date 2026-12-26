@@ -15,6 +15,8 @@ public final class Selection {
 					&& view.topList().get(ref.position()).nodeId().equals(ref.nodeId()));
 		if (contains(view, selected.area(), selected.nodeId()))
 			return Optional.of(selected);
+		if (selected.area() == Area.BOOKMARKS)
+			return Optional.empty();
 		return liveItem(view, selected.nodeId());
 	}
 
@@ -41,6 +43,8 @@ public final class Selection {
 			return view.backlog();
 		case URGENT:
 			return view.urgent();
+		case BOOKMARKS:
+			return view.bookmarks();
 		default:
 			throw new IllegalArgumentException("not an area of live items: " + area);
 		}

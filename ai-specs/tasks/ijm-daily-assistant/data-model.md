@@ -1,6 +1,6 @@
 ---
 description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
-last_updated: 2026-12-20 19:26:09
+last_updated: 2026-12-26 17:52:52
 status: Q&A complete
 ---
 
@@ -27,9 +27,12 @@ That child name must stay unique, because Freeplane's own readers would otherwis
 | `top_list`, `history/day[date]` | `record`: `node_id`, `title`, `status`, `urgent`, `background_color`, `text_color`, `without_session` (only if `true`), `session_start` and `work_seconds` (only when known), child `icon[name]` |
 | `time_log` | `work` and `pause`: `node_id`, `start`, `end`; `pause` also `reason` (free text, or `Closed` for a pause made by closing the `board map` or freeplane; the label as chosen; older boards hold `LUNCH`, `CALL`, `INTERRUPTION`, `PRIVATE`, `OTHER`, read as they are), `note` |
 | `completed_nodes` | `completed_node`: `node_id`, `original_parent_id` |
+| `bookmarks` | `bookmark` in order: `node_id` |
 | `view_state` | `collapsed_section`, `expanded_year`, `expanded_month`, `expanded_date`, each with `value` |
 
 `completed_nodes` is optional and additive like `recurring`: absent in boards saved before it existed and then read as empty; the format version stays 1.
+
+`bookmarks` is optional and additive in the same way: absent in boards saved before it existed and then read as empty; the format version stays 1. It is always written, also when empty; its absence marks a board saved before bookmarks, which is read with the `bookmarks` pane collapsed.
 
 The `recurring` list is optional and additive: it is absent in boards saved before it existed and then read as empty. The format version stays 1. A started recurring item has one `live_item` in `recurring` and one in `bottom_list`, with the same `node_id`.
 
@@ -45,6 +48,7 @@ The `recurring` list is optional and additive: it is absent in boards saved befo
 | `top list` | `records`, oldest first |
 | `history` | `records` grouped by date |
 | completed nodes | node ID to original parent ID, see [mission.md](mission.md#completed) |
+| `bookmarks` | node IDs in the user's order, see [Bookmark](#bookmark) |
 | time log | |
 | last action date | for the `new day` reminder |
 | view state | see [View state](#view-state) |
@@ -89,6 +93,16 @@ A frozen snapshot. Never changed after creation.
 
 A `record` belongs to the `top list` or to one `history` date. Its date is the one confirmed at `new day`, or the one set later by `rename date`; the time log keeps the real times and is not changed by it.
 
+## Bookmark
+
+At most one per `node`. Not part of any `node entry`: a `node` can have a `bookmark` without a `status`, a `live item` or a `record`.
+
+| Field | Notes |
+|---|---|
+| node ID | title, colors and icons are read from the `node`; nothing else is stored |
+
+Part of the undo snapshot, in its list order. A deleted `node` loses its `bookmark` with it; undo restores both. A cut `node` hides its `bookmark` like a `live item`, and entries of still missing `nodes` are dropped at the next load, as in [interface.md](interface.md#cut-and-paste).
+
 ## Completed node
 
 | Field | Notes |
@@ -114,10 +128,10 @@ Part of the undo snapshot. The `status` and `node entry` of the `node` are not c
 
 ## Copy, move, delete
 
-* A copied `node` gets no `status`, no urgent flag, no `work item` and no `records`. It keeps only the visual appearance.
+* A copied `node` gets no `status`, no urgent flag, no `work item`, no `records` and no `bookmark`. It keeps only the visual appearance.
 * Cut and paste within the `board map` keeps all data linked.
 * Moving a `node` to another map counts as deleting it.
-* A deleted `node` loses its `live item`. Its `records` and time log entries stay, with `goto` disabled.
+* A deleted `node` loses its `live item` and its `bookmark`. Its `records` and time log entries stay, with `goto` disabled.
 
 ## Appearance
 
@@ -127,6 +141,7 @@ Part of the undo snapshot. The `status` and `node entry` of the `node` are not c
 * The count in the `completed container` title is not stored by the `assistant`; it is the title text of the `node` and is recounted from the `nodes` under the container.
 * The `completed container` gets font size 8, text color and edge color `#A4A4A4` as direct formatting, set when a `node` is completed into it; the `completed node` itself is not changed.
 * Hand-set icons are never changed by the `assistant`.
+* The bookmark icon on a `node` is a state icon drawn by the map view for every `node` ID in `bookmarks`. It is not stored on the `node` or in the map, and not part of the `highlight` set. It is never an icon of the `node`, so the `assistant` never adds or removes a hand-set icon for it.
 * The `highlight` is not stored on the `node` or in the map. The set of highlighted `nodes` is derived from the `board`: the node IDs of all `live items` and of all `records` in the `top list` and `history`. It is rebuilt after every change of the `board` and on load, and undo and redo follow the `board` automatically.
 
 ## Undo

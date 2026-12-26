@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-12-20 19:45:14
+last_updated: 2026-12-26 17:52:52
 status: Q&A complete
 ---
 
@@ -18,12 +18,12 @@ A panel of its own left of the map, standard Freeplane look. From left to right:
 Content, top to bottom:
 
 1. toolbar
-2. `history`, `urgent`, `recurring` and `work` subpanes, in this order, vertically resizable, see [mission.md](mission.md#gui-layout)
+2. `history`, `bookmarks`, `urgent`, `recurring` and `work` subpanes, in this order, vertically resizable, see [mission.md](mission.md#gui-layout)
 3. status bar, empty, reserved
 
 Dragging the dividers between the subpanes changes their heights. The heights are kept in Freeplane's settings, the same for every map.
 The title bar of the `work` subpane reads `Work - <title of the active item>`, text only, and `Work` while nothing is `active` or the `active` item's `node` is not in the map. Only the item title is shortened, by the same method as on the rows. The tooltip of the title bar shows the full path.
-A click on a title bar collapses or expands a subpane or section. The `history` subpane starts expanded.
+A click on a title bar collapses or expands a subpane or section. The `history` subpane starts expanded, the `bookmarks` subpane starts collapsed.
 A `live item` whose `node` is not in the map, for example while cut, is not shown.
 
 ## Toolbar
@@ -86,6 +86,20 @@ Framed. `records` keep their colors; a transparent grey overlay over them gives 
 * Scrolled to the bottom when a board is opened and when a `record` is added. Otherwise the scroll position is kept.
 * The mouse wheel scrolls the `work` subpane once the `top list` can't scroll further in that direction.
 
+## Bookmarks subpane
+
+Titled `Bookmarks`, between `history` and `urgent`; collapsible by its title bar, collapsed on first opening. Rules are in [mission.md](mission.md#bookmarks); this is how it looks and behaves.
+
+* Rows: one per `bookmark`, user ordered, reorderable by drag and drop. A row has the path title and the colors and hand-set icons of its `node`, like a `record`, without the grey overlay, and no bookmark icon of its own. Title shortened from the left, tooltip with the full path, path only, no extra line.
+* A row follows its `node` live: rename, move, color and icon changes show at once.
+* Click selects. Double click is `goto`. Right click selects the row and opens a context menu with `goto` and `remove bookmark`. At most one item is selected in the whole panel, as for other rows.
+* A `bookmark` whose `node` is not in the map, for example while cut, is not shown.
+* An empty pane shows no placeholder text.
+* No alert belongs to it: it never flashes and its title never changes. No toolbar button.
+* The bookmark icon on the map `node` is a state icon drawn by the map view, see [interface.md](interface.md#freeplane-integration-points).
+* When `bookmark` finds an existing `bookmark`, the pane is expanded, and the row is scrolled to and selected.
+* Its height is kept like that of the other subpanes. The saved heights of the four earlier subpanes no longer match five, so the default heights apply once after the update.
+
 ## Urgent subpane
 
 Ordered by the time of flagging, newest at the bottom. Not reorderable.
@@ -109,9 +123,12 @@ The tree scrolls to the bottom when a board is opened and when `history` changes
 | unfinished, not `active` item in `execution` | `backlog`, `pending`, `recurring` | `move`; for an item already in `recurring` onto `recurring` it only takes it out of the `bottom list` |
 | map `node` | `backlog`, `pending`, `recurring` | `create` at the drop position; the `node` does not move |
 | map `node` | `urgent` | `create` with target `urgent` |
+| map `node` | `bookmarks` | `bookmark` at the drop position; the `node` does not move |
+| `bookmark` row | `bookmarks` | reorder |
 
-* If the dragged `node` already has a `live item`, it is selected and nothing changes.
-* A drop on the title bar of a section or of the `recurring` subpane adds the item at the end, also when it is collapsed. A collapsed section or subpane stays collapsed.
+* If the dragged `node` already has a `live item`, it is selected and nothing changes. If it already has a `bookmark`, the row is selected and nothing changes.
+* A `bookmark` row dragged onto `backlog`, `pending`, `recurring`, `urgent` or `execution` is rejected, and so is a `work item` or `record` dragged onto `bookmarks`.
+* A drop on the title bar of a section or of the `recurring` or `bookmarks` subpane adds the item at the end, also when it is collapsed. A collapsed section or subpane stays collapsed.
 * Dragging an item from `recurring` onto `execution` or the `bottom list` is rejected: dragging never starts an item.
 * A line shows where the item will be inserted.
 * All other drops are rejected. Dragging never starts an item.
@@ -138,6 +155,7 @@ Rules are in [mission.md](mission.md#highlight); this is how they look and behav
 * A band may overlap neighbouring `nodes` and their bands; it never hides the text or icons of a `node`, because it lies outside the content of its own `node` and is drawn below the red selection frame.
 * On screen only. Not drawn when the map is exported or printed.
 * `Tools > Daily assistant > Show highlights` is a checkbox, on by default, remembered across restarts. Unchecking it hides every `highlight` at once; checking it shows them again.
+* A `bookmark` adds no `highlight`; the bookmark icon and the `highlight` are independent.
 * It appears and disappears at once when the `board` changes: `create`, `remove`, `finish`, `new day`, `start new`, `complete`, `uncomplete`, undo and redo, deleting a `node`, loading the map.
 
 # Alerts

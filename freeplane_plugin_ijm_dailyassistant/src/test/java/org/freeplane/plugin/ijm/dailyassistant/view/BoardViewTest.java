@@ -45,6 +45,21 @@ public class BoardViewTest {
 	}
 
 	@Test
+	public void bookmarksAreListedInOrderWithoutTheOnesWhoseNodeIsMissingAndNeverShowAsActive() {
+		board.bookmarks().add("b");
+		board.bookmarks().add("cut");
+		board.bookmarks().add("a");
+		board.liveItems().add(new LiveItem("a", false, false), Place.PENDING, 0);
+		board.liveItems().activate("a");
+
+		BoardView view = BoardView.of(board, BoardViewTest::node);
+
+		assertThat(view.bookmarks()).extracting(ItemView::title).containsExactly("title b", "title a");
+		assertThat(view.bookmarks()).extracting(ItemView::isActive).containsExactly(false, false);
+		assertThat(view.bottomList()).extracting(ItemView::isActive).containsExactly(true);
+	}
+
+	@Test
 	public void namesTheActiveItemOnlyWhileOneIsShown() {
 		board.liveItems().add(new LiveItem("a", false, false), Place.PENDING, 0);
 		board.liveItems().add(new LiveItem("cut", false, false), Place.PENDING, 1);

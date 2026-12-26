@@ -21,6 +21,7 @@ public final class BoardView {
 	private final List<ItemView> recurring;
 	private final List<ItemView> backlog;
 	private final List<ItemView> urgent;
+	private final List<ItemView> bookmarks;
 
 	private BoardView(Board board, Function<String, Optional<ItemView>> nodes, Clock clock) {
 		LocalDate today = LocalDate.now(clock);
@@ -31,6 +32,8 @@ public final class BoardView {
 		recurring = liveItems(board, board.liveItems().in(Place.RECURRING), nodes, clock);
 		backlog = liveItems(board, board.liveItems().in(Place.BACKLOG), nodes, clock);
 		urgent = liveItems(board, board.liveItems().urgent(), nodes, clock);
+		bookmarks = board.bookmarks().all().stream().map(nodes).filter(Optional::isPresent).map(Optional::get)
+				.collect(Collectors.toList());
 	}
 
 	public static BoardView of(Board board, Function<String, Optional<ItemView>> nodes) {
@@ -77,6 +80,10 @@ public final class BoardView {
 
 	public List<ItemView> urgent() {
 		return urgent;
+	}
+
+	public List<ItemView> bookmarks() {
+		return bookmarks;
 	}
 
 	private static List<ItemView> liveItems(Board board, List<String> nodeIds,

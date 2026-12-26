@@ -20,6 +20,70 @@ public class CommandsTest extends ActionTestBase {
 	}
 
 	@Test
+	public void bookmarkingIsAvailableForAnyNodeWithoutABookmark() {
+		assertThat(commands.isAvailable(Command.BOOKMARK, "a")).isTrue();
+		assertThat(commands.isAvailable(Command.REMOVE_BOOKMARK, "a")).isFalse();
+
+		commands.execute(Command.BOOKMARK, "a");
+
+		assertThat(commands.isAvailable(Command.BOOKMARK, "a")).isFalse();
+		assertThat(commands.isAvailable(Command.REMOVE_BOOKMARK, "a")).isTrue();
+		assertThat(board.bookmarks().all()).containsExactly("a");
+	}
+
+	@Test
+	public void bookmarkingAnAlreadyBookmarkedNodeChangesNothing() {
+		assertThat(commands.changesNothing(Command.BOOKMARK, "a")).isFalse();
+
+		commands.execute(Command.BOOKMARK, "a");
+
+		assertThat(commands.changesNothing(Command.BOOKMARK, "a")).isTrue();
+	}
+
+	@Test
+	public void removingABookmarkLeavesTheRestOfTheBoardAlone() {
+		pending("a");
+		work.start("a");
+		commands.execute(Command.BOOKMARK, "a");
+
+		commands.execute(Command.REMOVE_BOOKMARK, "a");
+
+		assertThat(board.bookmarks().all()).isEmpty();
+		assertThat(items.activeNodeId()).contains("a");
+		assertThat(status("a")).isEqualTo(org.freeplane.plugin.ijm.dailyassistant.model.Status.IN_PROGRESS);
+	}
+
+	@Test
+	public void bookmarkingTouchesNeitherTheStatusNorTheLastActionDate() {
+		commands.execute(Command.BOOKMARK, "a");
+
+		assertThat(board.nodeEntries().find("a")).isEmpty();
+		assertThat(items.find("a")).isEmpty();
+		assertThat(board.lastActionDate()).isEmpty();
+	}
+
+	@Test
+	public void bookmarksAreNeverInTheContextMenuOfAnItemOrRecord() {
+		pending("a");
+		commands.execute(Command.BOOKMARK, "a");
+
+		assertThat(commands.isInContextMenu(Command.BOOKMARK, "a", false)).isFalse();
+		assertThat(commands.isInContextMenu(Command.REMOVE_BOOKMARK, "a", false)).isFalse();
+		assertThat(commands.isInContextMenu(Command.REMOVE_BOOKMARK, "a", true)).isFalse();
+	}
+
+	@Test
+	public void bookmarksAtPositionsAndReorderingKeepEveryBookmark() {
+		commands.bookmark("a", 0);
+		commands.bookmark("b", 0);
+		commands.bookmark("c", 1);
+
+		commands.moveBookmark("b", 2);
+
+		assertThat(board.bookmarks().all()).containsExactly("c", "a", "b");
+	}
+
+	@Test
 	public void movesToTheEndOfTheTarget() {
 		pending("a", "b");
 
@@ -140,7 +204,12 @@ public class CommandsTest extends ActionTestBase {
 	}
 
 	private static void prepare(ActionTestBase fixture, Command command) {
-		if (command == Command.SET_INFORMATION || command.name().startsWith("CREATE") || command == Command.MARK_URGENT)
+		if (command == Command.REMOVE_BOOKMARK) {
+			fixture.board.bookmarks().add("a");
+			return;
+		}
+		if (command == Command.SET_INFORMATION || command.name().startsWith("CREATE") || command == Command.MARK_URGENT
+				|| command == Command.BOOKMARK)
 			return;
 		if (command == Command.UNMARK_URGENT) {
 			fixture.urgent("a");

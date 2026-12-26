@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-12-20 19:26:09
+last_updated: 2026-12-26 17:37:07
 status: Q&A complete
 ---
 
@@ -22,11 +22,14 @@ status: Q&A complete
 |---|---|---|
 | context menu on a `work item` | all that are available for it | that item |
 | context menu on a `node` | all that are available for it | that `node` or its `live item` |
-| drag and drop | `move`, `create` | dragged item or map `node`, see [gui.md](gui.md#drag-and-drop) |
+| drag and drop | `move`, `create`, `bookmark`, reorder of `bookmarks` | dragged item or map `node`, see [gui.md](gui.md#drag-and-drop) |
+| context menu on a `bookmark` row | `goto`, `remove bookmark` | that `bookmark` |
 | toolbar | see [gui.md](gui.md#toolbar) | |
 | Tools submenu | add board, `new day`, work and board actions | same as shortcuts |
 | shortcut | `start` | selected `work item` or `node` |
 | shortcut | `stop`, `pause`, `resume`, `finish`, `goto` | the selection if it is a `work item`, otherwise the `active` item |
+
+`bookmark` and `remove bookmark` act on the selected map `node` from the `node` context menu, the Tools submenu and shortcuts, and `remove bookmark` on the selected `bookmark` row from its context menu. A `bookmark` row is not a `work item`: `start`, `stop`, `pause`, `resume` and `finish` never act on it. `goto` by shortcut or Tools entry acts on a selected `bookmark` row, otherwise as before. No toolbar button.
 
 `records` offer `goto` and, in their context menu only, `reopen`, `complete` and `uncomplete`.
 
@@ -59,7 +62,9 @@ The context menu offers `move` as "Move to pending", "Move to recurring" and "Mo
 | `move` | `live item` in `backlog`, `pending` or `recurring`, or unfinished and not `active` in `execution`; never while flagged urgent. "Move to recurring" is not offered for an item already in `recurring` that is not in the `bottom list` |
 | `mark urgent` / `unmark urgent` | any `node` or `live item` without / with the flag |
 | `remove` | `live item`, not `active` |
-| `goto` | `work item` whose `node` exists |
+| `goto` | `work item` or `bookmark` whose `node` exists |
+| `bookmark` | any `node` that exists and has no `bookmark`. The `node` context menu and the Tools entry offer `bookmark` or `remove bookmark`, whichever applies, as with `mark urgent` and `unmark urgent`. Dropping an already bookmarked `node` on the pane only selects its row |
+| `remove bookmark` | `node` with a `bookmark`, or the selected `bookmark` row |
 | `complete` | finished `node` (`DONE` or `irrelevant`) without a `live item`, not `completed`, not the map root, not inside a `completed container`, with no descendant that has a `live item` or an unfinished `status` |
 | `uncomplete` | `completed node` whose original parent still exists |
 | `rename date` | a date of `history`; the board exists |
@@ -163,9 +168,18 @@ Yes runs `new day`, then the `action` if still available. No runs the `action`. 
 * `complete` runs the `new day` reminder first, then moves the `node`. `uncomplete` the same.
 * `reopen`, `start`, `set TODO`, `set information` and `create` on a `completed node` and `start new` with a `completed node` as parent `uncomplete` it first, in the same undo step.
 
+## bookmark and remove bookmark
+
+* Rules: [mission.md](mission.md#bookmarks). Neither is a work or board change: no `status`, `live item`, `record`, time log or last action date is touched, and neither triggers the `new day` reminder, like `goto`.
+* `bookmark` appends the `node` as the last `bookmark`; dropped on the pane it is inserted at the drop position. A `node` that already has one is not added again: the pane is expanded and its row is selected.
+* `bookmark` and `remove bookmark` work the same on a `completed node`, a `node` inside a `completed container`, the map root, and a `node` with or without a `live item`; none of them `uncomplete`s or changes anything else.
+* `remove bookmark` removes the drawn bookmark icon at once. The `node` and everything else stay.
+* Reorder by drag and drop is one undo step. `bookmark` and `remove bookmark` are one undo step each, see [data-model.md](data-model.md#undo).
+* A `bookmark` row is never started, finished, moved to the `board` phases or turned into a `work item`; the context menu offers only `goto` and `remove bookmark`.
+
 ## Deleting nodes
 
-* Deleting a `node` that has a `live item`, or an ancestor of such a `node`, asks for confirmation first.
+* Deleting a `node` that has a `live item`, or an ancestor of such a `node`, asks for confirmation first. A `bookmark` alone never asks: it goes with the `node`, in the same undo step.
 * Cut never warns. If the `node` is not pasted back into the `board map`, its `live item` is dropped without a message.
 * Deleting the `node` of the `active` item stops it first, so it gets a `record`.
 * A confirmed deletion also removes the node entry. Undo restores the `node` and the board in one step.

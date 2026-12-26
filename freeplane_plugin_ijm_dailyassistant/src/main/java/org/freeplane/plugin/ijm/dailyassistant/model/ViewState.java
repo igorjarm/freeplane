@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 public final class ViewState {
-	private final Set<Section> collapsedSections = EnumSet.of(Section.BACKLOG);
+	private final Set<Section> collapsedSections = EnumSet.of(Section.BOOKMARKS, Section.BACKLOG);
 	private final Set<Year> expandedYears = new TreeSet<>();
 	private final Set<YearMonth> expandedMonths = new TreeSet<>();
 	private final Set<LocalDate> expandedDates = new TreeSet<>();

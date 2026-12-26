@@ -49,10 +49,12 @@ public class AssistantPanel extends JPanel {
 	private final HistoryTree history;
 	private final RowPanel urgent = new RowPanel();
 	private final RowPanel recurring = new RowPanel();
+	private final RowPanel bookmarks = new RowPanel();
 	private final ItemSection execution;
 	private final ItemSection pending;
 	private final ItemSection backlog;
 	private final SubPane historyPane;
+	private final SubPane bookmarksPane;
 	private final SubPane urgentPane;
 	private final SubPane recurringPane;
 	private final SubPane workPane;
@@ -70,6 +72,11 @@ public class AssistantPanel extends JPanel {
 		pending = section("pending", Area.PENDING, Section.PENDING);
 		backlog = section("backlog", Area.BACKLOG, Section.BACKLOG);
 		historyPane = new SubPane(text("history"), history, c -> remember(Section.HISTORY, c));
+		WidthTrackingPanel bookmarkRows = new WidthTrackingPanel();
+		bookmarks.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
+		bookmarkRows.add(bookmarks);
+		bookmarksPane = new SubPane(text("bookmarks"), bookmarkRows, c -> remember(Section.BOOKMARKS, c));
+		DropArea.install(bookmarksPane, bookmarks, Area.BOOKMARKS, listener, bookmarks::showInsertionAt);
 		WidthTrackingPanel urgentRows = new WidthTrackingPanel();
 		urgent.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
 		urgentRows.add(urgent);
@@ -112,7 +119,9 @@ public class AssistantPanel extends JPanel {
 		if (shownBoard == null)
 			return;
 		Set<Section> collapsed = shownBoard.viewState().collapsedSections();
-		if (item.area() == Area.URGENT)
+		if (item.area() == Area.BOOKMARKS)
+			collapsed.remove(Section.BOOKMARKS);
+		else if (item.area() == Area.URGENT)
 			collapsed.remove(Section.URGENT);
 		else if (item.area() == Area.RECURRING)
 			collapsed.remove(Section.RECURRING);
@@ -166,6 +175,9 @@ public class AssistantPanel extends JPanel {
 		if (opened)
 			selected = null;
 		rows.clear();
+		bookmarks.removeAll();
+		view.bookmarks().forEach(item -> bookmarks.add(rows.row(ItemRef.live(Area.BOOKMARKS, item.nodeId()), item)));
+		bookmarks.revalidate();
 		urgent.removeAll();
 		view.urgent().forEach(item -> urgent.add(rows.row(ItemRef.live(Area.URGENT, item.nodeId()), item)));
 		urgent.revalidate();
@@ -205,10 +217,10 @@ public class AssistantPanel extends JPanel {
 
 	private JPanel boardCard() {
 		PaneHeights heights = PaneHeights.parse(
-				ResourceController.getResourceController().getProperty(PANE_HEIGHTS, ""), new double[] { 3, 2, 2, 5 });
+				ResourceController.getResourceController().getProperty(PANE_HEIGHTS, ""), new double[] { 3, 2, 2, 2, 5 });
 		StackedPanes panes = new StackedPanes(heights,
 				resized -> ResourceController.getResourceController().setProperty(PANE_HEIGHTS, resized.format()),
-				historyPane, urgentPane, recurringPane, workPane);
+				historyPane, bookmarksPane, urgentPane, recurringPane, workPane);
 		JLabel statusBar = new JLabel(" ");
 		statusBar.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));
 		JPanel card = new JPanel(new BorderLayout());
@@ -231,6 +243,7 @@ public class AssistantPanel extends JPanel {
 	private void applyCollapsedSections(Set<Section> collapsed) {
 		Set<Section> sections = collapsed.isEmpty() ? EnumSet.noneOf(Section.class) : EnumSet.copyOf(collapsed);
 		historyPane.setCollapsed(sections.contains(Section.HISTORY));
+		bookmarksPane.setCollapsed(sections.contains(Section.BOOKMARKS));
 		urgentPane.setCollapsed(sections.contains(Section.URGENT));
 		recurringPane.setCollapsed(sections.contains(Section.RECURRING));
 		workPane.setCollapsed(sections.contains(Section.WORK));

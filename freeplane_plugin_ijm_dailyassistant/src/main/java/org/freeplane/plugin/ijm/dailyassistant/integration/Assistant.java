@@ -8,7 +8,9 @@ import java.awt.event.MouseEvent;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -21,6 +23,10 @@ import java.util.stream.Collectors;
 import javax.swing.SwingUtilities;
 
 import org.freeplane.core.util.LogUtils;
+import org.freeplane.features.icon.IStateIconProvider;
+import org.freeplane.features.icon.IconController;
+import org.freeplane.features.icon.UIIcon;
+import org.freeplane.features.icon.factory.IconStoreFactory;
 import org.freeplane.features.map.IMapChangeListener;
 import org.freeplane.features.map.IMapLifeCycleListener;
 import org.freeplane.features.map.IMapSelection;
@@ -56,6 +62,7 @@ import org.freeplane.plugin.ijm.dailyassistant.model.Place;
 import org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord;
 import org.freeplane.plugin.ijm.dailyassistant.persistence.BoardExtension;
 import org.freeplane.plugin.ijm.dailyassistant.view.BoardView;
+import org.freeplane.plugin.ijm.dailyassistant.view.Area;
 import org.freeplane.plugin.ijm.dailyassistant.view.ItemRef;
 import org.freeplane.plugin.ijm.dailyassistant.view.Selection;
 
@@ -76,6 +83,7 @@ public final class Assistant {
 	private boolean deletingByUser;
 	private AssistantPanel panel;
 	private boolean panelRefreshPending;
+	private Set<String> iconedBookmarks = new HashSet<>();
 
 	public Assistant(ModeController modeController, Clock clock) {
 		this.modeController = modeController;
@@ -98,6 +106,7 @@ public final class Assistant {
 			}
 		});
 		installHighlights();
+		installBookmarkIcons();
 		modeController.addExtension(NodeDeletionInterceptor.class, (NodeDeletionInterceptor) this::interceptDeletion);
 		controller.addExtension(MapClosingListener.class, (MapClosingListener) this::beforeMapClosing);
 		mapController.addNodeChangeListener(event -> boardMapChanged(event.getNode().getMap()));
@@ -113,6 +122,46 @@ public final class Assistant {
 		modeController.addAction(toggle);
 		outlines.show(ShowHighlightsAction.isShown());
 		modeController.addExtension(NodeOutlines.class, outlines);
+	}
+
+	private void installBookmarkIcons() {
+		UIIcon icon = IconStoreFactory.ICON_STORE.getUIIcon("node-bookmark.svg");
+		modeController.getExtension(IconController.class).addStateIconProvider(new IStateIconProvider() {
+			@Override
+			public UIIcon getStateIcon(NodeModel node) {
+				return isBookmarkedBoardNode(node) ? icon : null;
+			}
+
+			@Override
+			public boolean mustIncludeInIconRegistry() {
+				return false;
+			}
+		});
+	}
+
+	private boolean isBookmarkedBoardNode(NodeModel node) {
+		return node.getID() != null && boardMaps.isBoardMap(node.getMap())
+				&& boardMaps.board().filter(board -> board.bookmarks().contains(node.getID())).isPresent();
+	}
+
+	private void refreshBookmarkIcons() {
+		Set<String> bookmarked = new HashSet<>(boardMaps.board().map(board -> board.bookmarks().all())
+				.orElse(Collections.emptyList()));
+		Set<String> changed = new HashSet<>(bookmarked);
+		changed.addAll(iconedBookmarks);
+		Set<String> unchanged = new HashSet<>(bookmarked);
+		unchanged.retainAll(iconedBookmarks);
+		changed.removeAll(unchanged);
+		iconedBookmarks = bookmarked;
+		MapModel map = boardMaps.boardMap().orElse(null);
+		if (map == null)
+			return;
+		MapController mapController = modeController.getMapController();
+		for (String nodeId : changed) {
+			NodeModel node = map.getNodeForID(nodeId);
+			if (node != null)
+				mapController.nodeRefresh(node);
+		}
 	}
 
 	private void updateHighlights() {
@@ -141,6 +190,7 @@ public final class Assistant {
 
 	private void boardChanged() {
 		updateHighlights();
+		refreshBookmarkIcons();
 		refreshActions();
 		schedulePanelRefresh();
 	}
@@ -214,6 +264,50 @@ public final class Assistant {
 				&& boardMaps.board().filter(board -> board.liveItems().find(nodeId).isPresent()).isPresent();
 	}
 
+	boolean hasBookmark(String nodeId) {
+		return nodeId != null
+				&& boardMaps.board().filter(board -> board.bookmarks().contains(nodeId)).isPresent();
+	}
+
+	void bookmark(String nodeId, int index) {
+		editableBoardMap().ifPresent(map -> {
+			Commands commands = commands();
+			if (commands.isAvailable(Command.BOOKMARK, nodeId))
+				performBookmarkChange(map, () -> commands.bookmark(nodeId, index));
+		});
+	}
+
+	void moveBookmark(String nodeId, int index) {
+		editableBoardMap().ifPresent(map -> {
+			if (!board().bookmarks().contains(nodeId) || board().bookmarks().indexOf(nodeId) == index)
+				return;
+			Commands commands = commands();
+			performBookmarkChange(map, () -> commands.moveBookmark(nodeId, index));
+		});
+	}
+
+	void revealBookmark(String nodeId) {
+		if (panel == null || !hasBookmark(nodeId) || !nodeExists(nodeId))
+			return;
+		refreshPanel();
+		panel.reveal(ItemRef.live(Area.BOOKMARKS, nodeId));
+	}
+
+	private void runBookmarkCommand(Command command, String nodeId) {
+		editableBoardMap().ifPresent(map -> {
+			Commands commands = commands();
+			if (commands.changesNothing(command, nodeId))
+				revealBookmark(nodeId);
+			else if (commands.isAvailable(command, nodeId))
+				performBookmarkChange(map, () -> commands.execute(command, nodeId));
+		});
+	}
+
+	private void performBookmarkChange(MapModel map, Runnable change) {
+		transaction.perform(map, board(), change);
+		refreshActions();
+	}
+
 	boolean canMove(String nodeId) {
 		return editableBoardMap().isPresent() && new Availability(board()).isAvailable(BoardAction.MOVE, nodeId);
 	}
@@ -224,6 +318,13 @@ public final class Assistant {
 
 	List<Command> commandsFor(ItemRef item) {
 		List<Command> available = new ArrayList<>();
+		if (item.area() == Area.BOOKMARKS) {
+			if (nodeExists(item.nodeId()))
+				available.add(Command.GOTO);
+			if (editableBoardMap().isPresent() && hasBookmark(item.nodeId()))
+				available.add(Command.REMOVE_BOOKMARK);
+			return available;
+		}
 		if (editableBoardMap().isPresent() && nodeExists(item.nodeId())) {
 			Commands commands = commands();
 			for (Command command : Command.values())
@@ -268,7 +369,7 @@ public final class Assistant {
 			return;
 		switch (button) {
 		case START:
-			run(Command.START, selectedItem().get().nodeId());
+			run(Command.START, selectedWorkItem().get().nodeId());
 			break;
 		case PAUSE_RESUME:
 			run(board().liveItems().isPaused() ? Command.RESUME : Command.PAUSE, activeNodeId().get());
@@ -304,7 +405,7 @@ public final class Assistant {
 		if (!editableBoardMap().isPresent())
 			return enabled;
 		enabled.add(ToolButton.NEW_DAY);
-		if (selectedItem().filter(item -> isAvailableForItem(Command.START, item)).isPresent())
+		if (selectedWorkItem().filter(item -> isAvailableForItem(Command.START, item)).isPresent())
 			enabled.add(ToolButton.START);
 		if (activeNodeId().isPresent()) {
 			enabled.add(ToolButton.PAUSE_RESUME);
@@ -338,6 +439,14 @@ public final class Assistant {
 
 	private Optional<ItemRef> selectedItem() {
 		return panel == null ? Optional.empty() : panel.selectedItem();
+	}
+
+	private Optional<ItemRef> selectedWorkItem() {
+		return selectedItem().filter(item -> item.area() != Area.BOOKMARKS);
+	}
+
+	private Optional<ItemRef> selectedItemFor(Command command) {
+		return command == Command.GOTO ? selectedItem() : selectedWorkItem();
 	}
 
 	private boolean canAddBoard() {
@@ -416,15 +525,15 @@ public final class Assistant {
 	}
 
 	private boolean isAvailableForSelection(Command command) {
-		if (isItemTargeted(command) && selectedItem().isPresent())
-			return isAvailableForItem(command, selectedItem().get());
+		if (isItemTargeted(command) && selectedWorkItem().isPresent())
+			return isAvailableForItem(command, selectedWorkItem().get());
 		Optional<NodeModel> node = selectedBoardNode();
 		return node.isPresent() && commands().isAvailable(command, idOf(node.get()));
 	}
 
 	private void runForSelection(Command command) {
-		if (isItemTargeted(command) && selectedItem().isPresent())
-			run(command, selectedItem().get().nodeId());
+		if (isItemTargeted(command) && selectedWorkItem().isPresent())
+			run(command, selectedWorkItem().get().nodeId());
 		else
 			runForSelectedNode(command);
 	}
@@ -438,7 +547,7 @@ public final class Assistant {
 	}
 
 	private boolean isAvailableForActive(Command command) {
-		Optional<ItemRef> item = selectedItem();
+		Optional<ItemRef> item = selectedItemFor(command);
 		if (item.isPresent())
 			return isAvailableForItem(command, item.get());
 		Optional<String> activeNodeId = activeNodeId();
@@ -456,7 +565,7 @@ public final class Assistant {
 	}
 
 	private void runForActive(Command command) {
-		Optional<String> target = selectedItem().map(ItemRef::nodeId);
+		Optional<String> target = selectedItemFor(command).map(ItemRef::nodeId);
 		if (!target.isPresent())
 			target = activeNodeId();
 		target.ifPresent(nodeId -> run(command, nodeId));
@@ -469,6 +578,10 @@ public final class Assistant {
 		}
 		if (command == Command.START_NEW) {
 			startNew(nodeId);
+			return;
+		}
+		if (Commands.isBookmarkCommand(command)) {
+			runBookmarkCommand(command, nodeId);
 			return;
 		}
 		if (command == Command.COMPLETE) {
@@ -717,7 +830,8 @@ public final class Assistant {
 		boolean changed = false;
 		for (NodeModel node : nodes) {
 			String id = idOf(node);
-			if (board.liveItems().find(id).isPresent() || board.nodeEntries().find(id).isPresent()) {
+			if (board.liveItems().find(id).isPresent() || board.nodeEntries().find(id).isPresent()
+						|| board.bookmarks().contains(id)) {
 				removal.delete(id);
 				changed = true;
 			}

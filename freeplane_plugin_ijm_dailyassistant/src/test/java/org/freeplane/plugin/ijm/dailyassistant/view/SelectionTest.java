@@ -36,6 +36,18 @@ public class SelectionTest {
 	}
 
 	@Test
+	public void aSelectedBookmarkStaysUntilItIsRemovedAndNeverTurnsIntoALiveItem() {
+		board.liveItems().add(new LiveItem("a", false, false), Place.PENDING, 0);
+		board.bookmarks().add("a");
+		ItemRef selected = ItemRef.live(Area.BOOKMARKS, "a");
+		assertThat(Selection.follow(selected, view())).contains(selected);
+
+		board.bookmarks().remove("a");
+
+		assertThat(Selection.follow(selected, view())).isEmpty();
+	}
+
+	@Test
 	public void keepsARecordOnlyAtItsPosition() {
 		board.records().addToTopList(new WorkRecord("a", "a", Status.DONE, false, Collections.emptyList(), null, null));
 

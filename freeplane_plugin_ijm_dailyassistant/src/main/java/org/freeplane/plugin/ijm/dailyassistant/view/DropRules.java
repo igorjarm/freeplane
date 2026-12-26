@@ -5,14 +5,22 @@ import java.util.List;
 
 public final class DropRules {
 	public enum Effect {
-		MOVE, CREATE, SELECT, REJECT
+		MOVE, CREATE, SELECT, REJECT, BOOKMARK, REORDER_BOOKMARK
 	}
 
 	private DropRules() {
 	}
 
 	public static Effect forItem(Area source, Area target, boolean movable) {
+		if (source == Area.BOOKMARKS)
+			return target == Area.BOOKMARKS ? Effect.REORDER_BOOKMARK : Effect.REJECT;
 		return isMovableArea(source) && isPlanningArea(target) && movable ? Effect.MOVE : Effect.REJECT;
+	}
+
+	public static Effect forNode(Area target, boolean hasLiveItem, boolean hasBookmark) {
+		if (target == Area.BOOKMARKS)
+			return hasBookmark ? Effect.SELECT : Effect.BOOKMARK;
+		return forNode(target, hasLiveItem);
 	}
 
 	public static Effect forNode(Area target, boolean hasLiveItem) {

@@ -34,7 +34,7 @@ class RowRegistry {
 		row.setAlignmentX(ItemRow.CENTER_ALIGNMENT);
 		row.addMouseListener(mouseListener(ref, row));
 		if (ref.area() == Area.PENDING || ref.area() == Area.RECURRING || ref.area() == Area.BACKLOG
-				|| ref.area() == Area.EXECUTION)
+				|| ref.area() == Area.EXECUTION || ref.area() == Area.BOOKMARKS)
 			DragSource.getDefaultDragSource().createDefaultDragGestureRecognizer(row, DnDConstants.ACTION_MOVE,
 					event -> event.startDrag(DragSource.DefaultMoveDrop, new ItemDrag(ref)));
 		rows.put(ref, row);

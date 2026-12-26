@@ -1,7 +1,7 @@
 ---
 description: Active implementation milestones of the ijm-daily-assistant (T2.x), continuing the retired tasks.md.
-last_updated: 2026-12-20 19:45:14
-status: active; T2.3 approved
+last_updated: 2026-12-26 17:52:52
+status: active; T2.3 approved; T2.6 implemented, awaiting Igor
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -113,4 +113,26 @@ Read first: [mission.md](mission.md#completed), [actions.md](actions.md#complete
 Open points:
 
 * Assumption to confirm: a container whose title was edited by hand is not recognized, so a new one is created next to it.
+
+## T2.6 - Bookmarks
+
+Read first: [mission.md](mission.md#bookmarks), [gui.md](gui.md#bookmarks-subpane), [actions.md](actions.md#bookmark-and-remove-bookmark), [data-model.md](data-model.md#bookmark), [interface.md](interface.md#freeplane-integration-points), [tech-requirements.md](tech-requirements.md)
+
+- [x] model: ordered list of node IDs in the `Board`, at most one per `node`, part of the undo snapshot; no Swing
+- [x] persistence: optional `bookmarks` list in the board XML, format version stays 1; round trip test, including a board without it and a save by a Freeplane without the `assistant`
+- [x] actions: `bookmark` and `remove bookmark` (one undo step each), reorder, `goto` on a row; availability; none of them touches the `new day` reminder or the last action date; deleting a `node` removes its `bookmark`, cut hides it, a copy gets none
+- [x] integration: registered Freeplane actions, `node` context menu and Tools entries with the swap of `bookmark` and `remove bookmark`, translation keys (English), bookmark icon as state icon through `IStateIconProvider` driven by the list
+- [x] GUI: `Bookmarks` subpane between `history` and `urgent`, collapsed on first opening, live rows like `records` without grey overlay and without own icon, double click `goto`, context menu `goto` and `remove bookmark`, drag and drop as in [gui.md](gui.md#drag-and-drop), height and collapsed state remembered, never alerts
+- [x] unit tests for the model, availability and persistence; manual checklist: add by menu, drop and drag, reorder, double click `goto`, rename and move a `node` and watch the row follow, a `node` with `live item` and `bookmark` (highlight and icon both), `complete` and `new day` with a bookmarked `node`, delete and undo, cut and paste, copy, close and reopen the map, collapsed on first start
+- [x] specs updated
+- [x] Freeplane is built so Igor can test it
+- [ ] Igor approves
+
+Open points:
+
+* Assumption to confirm: the state icon takes space in the icon area of the `node`, so the `node` can become slightly wider, unlike the `highlight`, which never changes the layout. Igor to see it.
+* Assumption to confirm: which icon is used. Proposal: Freeplane's existing `node-bookmark.svg`, since Igor does not use the built-in bookmarks. Otherwise a new one.
+* Question: whether state icons show in exports and printing; to be checked in the code. Not specified; `bookmarks` should preferably not appear in exports.
+* Assumption to confirm: `goto` on a row whose `node` is inside a folded `completed container` unfolds the whole path.
+* Deferred: a quick-pick popup to reach a `bookmark` without expanding the pane, see [mission.md](mission.md#bookmarks).
 

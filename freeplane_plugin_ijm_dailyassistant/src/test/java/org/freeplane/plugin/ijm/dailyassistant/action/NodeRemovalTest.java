@@ -38,6 +38,26 @@ public class NodeRemovalTest extends ActionTestBase {
 	}
 
 	@Test
+	public void deletingANodeRemovesItsBookmark() {
+		board.bookmarks().add("a");
+		board.bookmarks().add("b");
+
+		removal.delete("a");
+
+		assertThat(board.bookmarks().all()).containsExactly("b");
+	}
+
+	@Test
+	public void missingNodesLoseTheirBookmarks() {
+		board.bookmarks().add("gone");
+		board.bookmarks().add("kept");
+
+		removal.forgetMissing("kept"::equals);
+
+		assertThat(board.bookmarks().all()).containsExactly("kept");
+	}
+
+	@Test
 	public void snapshotRestoresTheBoardButNotTheViewState() {
 		urgent("a");
 		pending("b");

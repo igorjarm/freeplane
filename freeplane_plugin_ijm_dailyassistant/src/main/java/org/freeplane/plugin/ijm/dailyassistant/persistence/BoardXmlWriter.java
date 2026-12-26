@@ -28,6 +28,7 @@ class BoardXmlWriter {
 		writeRecords(board.records().topList(), child(element, TOP_LIST));
 		writeHistory(board, child(element, HISTORY));
 		writeCompletedNodes(board, child(element, COMPLETED_NODES));
+		writeBookmarks(board, child(element, BOOKMARKS));
 		writeTimeLog(board.timeLog(), child(element, TIME_LOG));
 		writeViewState(board.viewState(), child(element, VIEW_STATE));
 		return element;
@@ -96,6 +97,10 @@ class BoardXmlWriter {
 			element.setAttribute(NODE_ID, nodeId);
 			element.setAttribute(ORIGINAL_PARENT_ID, originalParentId);
 		});
+	}
+
+	private void writeBookmarks(Board board, XMLElement parent) {
+		board.bookmarks().all().forEach(nodeId -> child(parent, BOOKMARK).setAttribute(NODE_ID, nodeId));
 	}
 
 	private void writeTimeLog(List<TimeLogEntry> entries, XMLElement parent) {

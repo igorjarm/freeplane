@@ -34,6 +34,25 @@ public class DropRulesTest {
 	}
 
 	@Test
+	public void bookmarksTakeNodesAndReorderOnlyTheirOwnRows() {
+		assertThat(DropRules.forNode(Area.BOOKMARKS, false, false)).isEqualTo(DropRules.Effect.BOOKMARK);
+		assertThat(DropRules.forNode(Area.BOOKMARKS, true, false)).isEqualTo(DropRules.Effect.BOOKMARK);
+		assertThat(DropRules.forNode(Area.BOOKMARKS, false, true)).isEqualTo(DropRules.Effect.SELECT);
+		assertThat(DropRules.forNode(Area.PENDING, false, true)).isEqualTo(DropRules.Effect.CREATE);
+		assertThat(DropRules.forItem(Area.BOOKMARKS, Area.BOOKMARKS, false)).isEqualTo(DropRules.Effect.REORDER_BOOKMARK);
+	}
+
+	@Test
+	public void aBookmarkRowIsRejectedEverywhereElseAndNothingElseIsAcceptedOnBookmarks() {
+		for (Area target : new Area[] { Area.PENDING, Area.RECURRING, Area.BACKLOG, Area.URGENT, Area.EXECUTION,
+				Area.TOP_LIST, Area.HISTORY })
+			assertThat(DropRules.forItem(Area.BOOKMARKS, target, true)).isEqualTo(DropRules.Effect.REJECT);
+		for (Area source : new Area[] { Area.PENDING, Area.RECURRING, Area.BACKLOG, Area.URGENT, Area.EXECUTION,
+				Area.TOP_LIST, Area.HISTORY })
+			assertThat(DropRules.forItem(source, Area.BOOKMARKS, true)).isEqualTo(DropRules.Effect.REJECT);
+	}
+
+	@Test
 	public void insertsBeforeTheShownItemEvenIfSomeAreNotShown() {
 		assertThat(DropRules.insertionIndex(asList("a", "cut", "b"), asList("a", "b"), 1, "new")).isEqualTo(2);
 		assertThat(DropRules.insertionIndex(asList("a", "b", "c"), asList("a", "b", "c"), 2, "a")).isEqualTo(1);

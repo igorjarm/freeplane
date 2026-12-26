@@ -54,10 +54,10 @@ public class BoardTest {
 	}
 
 	@Test
-	public void firstViewExpandsEverythingButBacklogAndOldHistory() {
+	public void firstViewExpandsEverythingButBookmarksBacklogAndOldHistory() {
 		ViewState viewState = board.viewState();
 
-		assertThat(viewState.collapsedSections()).containsExactly(Section.BACKLOG);
+		assertThat(viewState.collapsedSections()).containsExactlyInAnyOrder(Section.BOOKMARKS, Section.BACKLOG);
 		assertThat(viewState.expandedYears()).containsExactly(Year.of(2026));
 		assertThat(viewState.expandedMonths()).containsExactly(YearMonth.of(2026, 11));
 		assertThat(viewState.expandedDates()).isEmpty();

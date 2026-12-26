@@ -44,6 +44,9 @@ final class BoardFormat {
 	static final String COMPLETED_NODE = "completed_node";
 	static final String ORIGINAL_PARENT_ID = "original_parent_id";
 
+	static final String BOOKMARKS = "bookmarks";
+	static final String BOOKMARK = "bookmark";
+
 	static final String TIME_LOG = "time_log";
 	static final String WORK = "work";
 	static final String PAUSE = "pause";
