@@ -1,6 +1,6 @@
 ---
 description: Data the ijm-daily-assistant stores in the map file and the rules it obeys.
-last_updated: 2026-12-26 17:52:52
+last_updated: 2026-12-26 19:00:25
 status: Q&A complete
 ---
 
@@ -143,6 +143,10 @@ Part of the undo snapshot. The `status` and `node entry` of the `node` are not c
 * Hand-set icons are never changed by the `assistant`.
 * The bookmark icon on a `node` is a state icon drawn by the map view for every `node` ID in `bookmarks`. It is not stored on the `node` or in the map, and not part of the `highlight` set. It is never an icon of the `node`, so the `assistant` never adds or removes a hand-set icon for it.
 * The `highlight` is not stored on the `node` or in the map. The set of highlighted `nodes` is derived from the `board`: the node IDs of all `live items` and of all `records` in the `top list` and `history`. It is rebuilt after every change of the `board` and on load, and undo and redo follow the `board` automatically.
+
+## Summary of work done
+
+* Nothing is stored. The text is computed from the `records` of the `top list` or of one date of `history` and, for the `top list`, from the running session in the time log, see [mission.md](mission.md#summary-of-work-done). It is not part of undo.
 
 ## Undo
 

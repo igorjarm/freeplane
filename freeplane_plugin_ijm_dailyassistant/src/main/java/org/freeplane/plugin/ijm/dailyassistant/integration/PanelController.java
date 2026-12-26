@@ -58,12 +58,29 @@ final class PanelController implements PanelListener {
 			entry.addActionListener(event -> assistant.run(command, item.nodeId()));
 			menu.add(entry);
 		}
+		if (item.area() == Area.TOP_LIST)
+			menu.add(summaryEntry(null));
 		return menu;
+	}
+
+	@Override
+	public JPopupMenu menuForHistoryRecord(ItemRef item, LocalDate date) {
+		JPopupMenu menu = menuFor(item);
+		if (date != null)
+			menu.add(summaryEntry(date));
+		return menu;
+	}
+
+	private JMenuItem summaryEntry(LocalDate date) {
+		JMenuItem entry = new JMenuItem(TextUtils.getText("IjmDailyAssistant.summary.text"));
+		entry.addActionListener(event -> assistant.showSummary(date));
+		return entry;
 	}
 
 	@Override
 	public JPopupMenu menuForHistoryDate(LocalDate date) {
 		JPopupMenu menu = new JPopupMenu();
+		menu.add(summaryEntry(date));
 		if (assistant.canRenameHistoryDate()) {
 			JMenuItem entry = new JMenuItem(TextUtils.getText("IjmDailyAssistant.history.rename_date.text"));
 			entry.addActionListener(event -> assistant.renameHistoryDate(date));

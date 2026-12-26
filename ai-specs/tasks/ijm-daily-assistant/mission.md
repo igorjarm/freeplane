@@ -1,7 +1,7 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-26 18:13:40
-status: functional Q&A complete, technical specifications derived; bookmarks added, awaiting Igor's review
+last_updated: 2026-12-26 19:00:25
+status: functional Q&A complete, technical specifications derived; summary of work done added, awaiting Igor's review
 followup: implement along tasks2.md
 ---
 
@@ -152,6 +152,7 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 | `uncomplete` | Moves a `completed node` back to its original parent. | unchanged |
 | `bookmark` | Adds the selected `node` as the last `bookmark`, see [Bookmarks](#bookmarks). If the `node` already has one, its row is selected and nothing else changes. No `status` change. | unchanged |
 | `remove bookmark` | Takes the `bookmark` off the `board`. The `node` is not changed. | unchanged |
+| `summary of work done` | Shows the work done in the `top list`, or on one date of `history`, as text that can be edited and copied to the clipboard, see [Summary of work done](#summary-of-work-done). Changes nothing on the `board`. | unchanged |
 | `rename date` | Corrects the date of a day in `history`: all its `records` move to the new date, unchanged. Offered on a date of `history` only. The new date must not be in the future, must differ from the old one and must not exist in `history` yet; there is no merging of days. The time log is not changed. Never triggers the `new day` reminder. |
 
 #### Pause reasons
@@ -168,7 +169,7 @@ an interrupted item waits in the `bottom list` until the user consciously starts
 * `start`, `stop`, `pause`, `resume`, `finish` and `goto` can also have keyboard shortcuts. `start new` is offered in the context menus only.
 * Drag and drop moves and reorders items. Dragging a map `node` onto `pending`, `backlog`, `recurring` or `urgent` is `create`. Dragging a map `node` onto `bookmarks` is `bookmark`, and a `bookmark` row can be reordered within `bookmarks`.
 * `bookmark` and `remove bookmark` are also available in the `node` context menu and in the Tools submenu; `remove bookmark` and `goto` in the context menu of a `bookmark` row. Both `actions` can have keyboard shortcuts.
-* The `top list` and `history` are read-only: their `records` never change. They offer `goto` and, in the context menu, `reopen` while the `node` is `DONE`. The one exception is `rename date`, which changes only the date a day of `history` is filed under; it is offered in the context menu of a date of `history`.
+* The `top list` and `history` are read-only: their `records` never change. They offer `goto`, `summary of work done` and, in the context menu, `reopen` while the `node` is `DONE`. The one exception is `rename date`, which changes only the date a day of `history` is filed under; it is offered in the context menu of a date of `history`.
 
 ## Urgent
 
@@ -243,6 +244,21 @@ If the user forgot to run it, the `assistant` reminds them on the first `action`
 * Running `new day` twice for the same date appends to that date.
 * On first opening, the current year and month are expanded and all dates collapsed. The user's choices are remembered.
 * Read-only, except that a date can be renamed with `rename date`. Nothing can be deleted from `history` in the first version.
+
+## Summary of work done
+
+To see and copy what was worked on in a day, for a report or for logging time by hand. It is read-only and derived from the `records`; nothing is stored.
+
+* **Where:** in the context menu of a `record` in the `top list`, which summarizes the whole `top list`, and in the context menu of a date of `history` and of a `record` under it, which summarize that whole date. It is not offered anywhere else: no toolbar button, Tools entry or shortcut. It works whenever a `board` exists, also when the `board map` is read-only.
+* **One line per unique `work item`:** a `node` appears once, however many `records` it has in the list. Different `nodes` with the same path are different lines. A deleted `node` still appears: its `records` keep their text.
+* **Line:** `<path> - <work time>`, for example `Topic 1 / Epic 1 / Task 1 - 2h 35m 10s`.
+  * `<path>` is the title of the last `record` of the `node` in the list, so renaming a `node` later never changes the summary of a past day.
+  * `<work time>` is the sum of the work time of all `records` of the `node` in the list, in the format of the [record hint](gui.md#record-hint). A `record` without work time, made without a work session or before the session was stored, counts as `0s`; a `node` that has only such `records` shows `0s`.
+* **Order:** by the first `record` of each `node` in the list, so the day reads as it was worked.
+* **No header and no total:** only the lines, so the text pastes anywhere.
+* **The `active` item in the `top list` summary:** the work time of its running session, pauses excluded and frozen while `paused`, is counted up to the moment the summary is made. It is added to the line of its `node`, or becomes a last line when the `node` has no `record` in the `top list`. That line ends with ` (running)`, or ` (paused)` while the item is `paused`, for example `Topic 1 / Task 1 - 1h 5m 0s (paused)`. A date of `history` has no such line.
+* **Dialog:** the text is shown in an editable text area with the buttons `Copy` and `Close`. `Copy` puts the text as shown, edits included, on the clipboard and closes the dialog; Enter does the same, Esc closes. The title names the list: `Today` for the `top list`, otherwise the date. Edits never change the `board`; they are lost when the dialog closes. The text is a snapshot taken when the dialog opens.
+* **Not a board change:** it is not an undo step, never triggers the `new day` reminder and does not update the last action date, like `goto`.
 
 ## Work item appearance and link to the node
 

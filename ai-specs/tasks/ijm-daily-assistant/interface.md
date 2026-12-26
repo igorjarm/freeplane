@@ -1,6 +1,6 @@
 ---
 description: Integration points of the ijm-daily-assistant with Freeplane; there are no external integrations.
-last_updated: 2026-12-26 17:37:07
+last_updated: 2026-12-26 19:00:25
 status: Q&A complete
 ---
 
@@ -45,6 +45,7 @@ status: Q&A complete
 | undo | the mode controller's undoable actors |
 | `highlight` | the `NodeOutlines` extension of the mode controller, see [Required core changes](#required-core-changes); the plugin keeps the set of highlighted node IDs, derived from the `board` and rebuilt after every `board` change and on load; not stored in the map |
 | bookmark icon on the `node` | Freeplane's `IStateIconProvider`, registered on the mode controller's `IconController` like the built-in bookmarks do, but driven by the `assistant`'s own `bookmarks` list and its own icon, never by Freeplane's `MapBookmarks`; nothing is stored on the `node`. The `assistant` neither reads nor changes Freeplane's built-in bookmarks |
+| copy of the summary | the system clipboard through the AWT toolkit, as plain text, from the `Copy` button of a dialog; nothing is read from the clipboard |
 | new `subnode` of `start new` | Freeplane's own new-child creation, as last child; its undo is part of the same undo step as the `start` |
 
 # Required core changes

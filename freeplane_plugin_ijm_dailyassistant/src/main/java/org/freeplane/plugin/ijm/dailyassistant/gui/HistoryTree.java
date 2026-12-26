@@ -98,13 +98,23 @@ class HistoryTree extends JTree {
 						menu.show(HistoryTree.this, e.getX(), e.getY());
 					return;
 				}
+				LocalDate date = dateOf(path);
 				refOf(path).ifPresent(ref -> {
-					JPopupMenu menu = listener.menuFor(ref);
+					JPopupMenu menu = listener.menuForHistoryRecord(ref, date);
 					if (menu.getComponentCount() > 0)
 						menu.show(HistoryTree.this, e.getX(), e.getY());
 				});
 			}
 		});
+	}
+
+	private static LocalDate dateOf(TreePath path) {
+		for (Object component : path.getPath()) {
+			Object shown = ((DefaultMutableTreeNode) component).getUserObject();
+			if (shown instanceof LocalDate)
+				return (LocalDate) shown;
+		}
+		return null;
 	}
 
 	private Optional<ItemRef> refOf(TreePath path) {

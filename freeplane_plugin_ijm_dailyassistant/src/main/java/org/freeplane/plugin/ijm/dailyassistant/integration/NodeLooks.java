@@ -55,6 +55,13 @@ final class NodeLooks {
 				snapshot.textColor, false));
 	}
 
+	Optional<String> titleOf(MapModel map, String nodeId) {
+		NodeModel node = map.getNodeForID(nodeId);
+		if (node != null)
+			return Optional.of(snapshotOf(node).title);
+		return Optional.ofNullable(lastSeen.get(nodeId)).map(snapshot -> snapshot.title);
+	}
+
 	String pathOf(NodeModel node) {
 		TextController texts = modeController.getExtension(TextController.class);
 		if (node.getParentNode() == null)

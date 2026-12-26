@@ -4,6 +4,9 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dialog;
 import java.awt.FlowLayout;
+import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
+import java.awt.event.ActionEvent;
 import java.awt.Window;
 import java.awt.event.KeyEvent;
 import java.time.LocalDate;
@@ -14,7 +17,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
 import java.util.Optional;
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
@@ -128,6 +134,48 @@ class Dialogs {
 		SwingUtilities.invokeLater(name::requestFocusInWindow);
 		dialog.setVisible(true);
 		return SubnodeName.of(result[0]);
+	}
+
+	void showSummary(LocalDate date, String summary) {
+		Window owner = UITools.getCurrentRootComponent() instanceof Window
+				? (Window) UITools.getCurrentRootComponent()
+				: null;
+		String list = date == null ? text("summary.today") : date.toString();
+		JDialog dialog = new JDialog(owner, text("summary.title") + " - " + list, Dialog.ModalityType.APPLICATION_MODAL);
+		JTextArea area = new JTextArea(summary, 10, 60);
+		area.setCaretPosition(0);
+		JButton copy = new JButton(text("summary.copy"));
+		JButton close = new JButton(text("summary.close"));
+		Runnable copyAndClose = () -> {
+			Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(area.getText()), null);
+			dialog.dispose();
+		};
+		copy.addActionListener(event -> copyAndClose.run());
+		close.addActionListener(event -> dialog.dispose());
+		area.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "copyAndClose");
+		area.getActionMap().put("copyAndClose", new AbstractAction() {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public void actionPerformed(ActionEvent event) {
+				copyAndClose.run();
+			}
+		});
+		dialog.getRootPane().registerKeyboardAction(event -> dialog.dispose(),
+				KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
+		dialog.getRootPane().setDefaultButton(copy);
+		JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+		buttons.add(copy);
+		buttons.add(close);
+		JPanel content = new JPanel(new BorderLayout(0, 6));
+		content.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+		content.add(new JScrollPane(area), BorderLayout.CENTER);
+		content.add(buttons, BorderLayout.SOUTH);
+		dialog.setContentPane(content);
+		dialog.pack();
+		dialog.setLocationRelativeTo(owner);
+		SwingUtilities.invokeLater(area::requestFocusInWindow);
+		dialog.setVisible(true);
 	}
 
 	Optional<LocalDate> askHistoryDate(LocalDate oldDate, Function<LocalDate, HistoryDates.Check> check) {

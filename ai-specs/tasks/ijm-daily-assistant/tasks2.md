@@ -1,7 +1,7 @@
 ---
 description: Active implementation milestones of the ijm-daily-assistant (T2.x), continuing the retired tasks.md.
-last_updated: 2026-12-26 18:13:40
-status: active; T2.3 approved; T2.6 committed; T2.7 implemented, awaiting Igor
+last_updated: 2026-12-26 19:10:45
+status: active; T2.3 to T2.8 approved (T2.1 and T2.2 open)
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -93,7 +93,7 @@ Read first: [mission.md](mission.md#completed), [actions.md](actions.md#complete
 - [x] `completed container` gets font size 8 and `#A4A4A4` text and edge when a `node` is completed into it (created or reused); year, month, date and `completed nodes` unchanged
 - [x] specs updated
 - [x] Freeplane is built so Igor can test it
-- [ ] Igor approves
+- [x] Igor approves
 
 Open points:
 
@@ -108,7 +108,7 @@ Read first: [mission.md](mission.md#completed), [actions.md](actions.md#complete
 - [x] unit tests for title format, recognition and the recount
 - [x] specs updated
 - [x] Freeplane is built so Igor can test it
-- [ ] Igor approves
+- [x] Igor approves
 
 Open points:
 
@@ -126,7 +126,7 @@ Read first: [mission.md](mission.md#bookmarks), [gui.md](gui.md#bookmarks-subpan
 - [x] unit tests for the model, availability and persistence; manual checklist: add by menu, drop and drag, reorder, double click `goto`, rename and move a `node` and watch the row follow, a `node` with `live item` and `bookmark` (highlight and icon both), `complete` and `new day` with a bookmarked `node`, delete and undo, cut and paste, copy, close and reopen the map, collapsed on first start
 - [x] specs updated
 - [x] Freeplane is built so Igor can test it
-- [ ] Igor approves
+- [x] Igor approves
 
 Open points:
 
@@ -144,8 +144,27 @@ Read first: [mission.md](mission.md#recurring), [actions.md](actions.md#recurrin
 - [x] unit tests
 - [x] specs updated
 - [x] Freeplane is built so Igor can test it
-- [ ] Igor approves
+- [x] Igor approves
 
 Open points:
 
 * Assumption to confirm: a recurring item that is already started on an old board can't be started again after `stop`; it leaves the `bottom list` at `new day`. `start new` is the way to continue.
+
+## T2.8 - Summary of work done
+
+Read first: [mission.md](mission.md#summary-of-work-done), [actions.md](actions.md#summary-of-work-done), [gui.md](gui.md#dialogs), [data-model.md](data-model.md#summary-of-work-done), [interface.md](interface.md#freeplane-integration-points), [tech-requirements.md](tech-requirements.md)
+
+- [x] summary logic in `action` or `view`, no Swing: group `records` by node ID in the order of the first `record`, path of the last `record`, sum of work times (`0s` for `records` without), the running session of the `active` item with ` (running)` or ` (paused)`; line `<path> - <work time>`; time format of [gui.md](gui.md#record-hint) reused
+- [x] integration: `summary of work done` in the context menu of `top list` `records`, `history` dates and `history` `records`; the list or date is resolved from the clicked row; the dialog; clipboard through the AWT toolkit; translation keys (English)
+- [x] no undo step, no `new day` reminder, no update of the last action date; works when the `board map` is read-only
+- [x] unit tests for the summary: one `node` several `records`, renamed `node`, same path for different `nodes`, no work time, order, running and paused `active` item with and without `records`, empty list, a deleted `node`, a `history` date; the dialog and clipboard are covered by the manual checklist: `top list` with the `active` item running and paused, a `history` date from a record and from the date node, edit the text and copy, Esc, a read-only map
+- [x] specs updated
+- [x] Freeplane is built so Igor can test it
+- [x] Igor approves
+
+Open points:
+
+* Assumption to confirm: the dialog size (fixed width, about 10 lines, scrolls) is a first guess; tune it when Igor has seen it.
+* Assumption to confirm: a `record` with work time known only partly is not marked; `0s` can understate old data.
+* Assumption to confirm: nodes with identical paths stay separate lines, which can look like a duplicate in the text.
+* Assumption to confirm: Enter in the text area copies and closes, as specified, so a new line can't be typed in it; lines can be edited and deleted. The dialog is 10 lines high and 60 characters wide, scrolls, and is not resizable by design of this first version.

@@ -1,6 +1,6 @@
 ---
 description: Every user action of the ijm-daily-assistant with its trigger, availability and effect.
-last_updated: 2026-12-26 18:13:40
+last_updated: 2026-12-26 19:00:25
 status: Q&A complete
 ---
 
@@ -31,7 +31,9 @@ status: Q&A complete
 
 `bookmark` and `remove bookmark` act on the selected map `node` from the `node` context menu, the Tools submenu and shortcuts, and `remove bookmark` on the selected `bookmark` row from its context menu. A `bookmark` row is not a `work item`: `start`, `stop`, `pause`, `resume` and `finish` never act on it. `goto` by shortcut or Tools entry acts on a selected `bookmark` row, otherwise as before. No toolbar button.
 
-`records` offer `goto` and, in their context menu only, `reopen`, `complete` and `uncomplete`.
+`records` offer `goto` and, in their context menu only, `reopen`, `complete`, `uncomplete` and `summary of work done`.
+
+`summary of work done` is offered in the context menu of a `record` in the `top list` and of a date node and a `record` of `history`, nowhere else: no shortcut, Tools entry or toolbar button. Its target is the whole `top list` or the whole date of the `history`, not the `node` or `record` under the mouse.
 
 `rename date` is offered in the context menu of a date node of `history`, nowhere else: not on year or month nodes, not on `records`, no shortcut, Tools entry or toolbar button. Its target is that date, not a `node` or `work item`.
 
@@ -67,6 +69,7 @@ The context menu offers `move` as "Move to pending", "Move to recurring" and "Mo
 | `remove bookmark` | `node` with a `bookmark`, or the selected `bookmark` row |
 | `complete` | finished `node` (`DONE` or `irrelevant`) without a `live item`, not `completed`, not the map root, not inside a `completed container`, with no descendant that has a `live item` or an unfinished `status` |
 | `uncomplete` | `completed node` whose original parent still exists |
+| `summary of work done` | a `record` of the `top list` or `history`, or a date of `history`; the board exists, whether or not the `board map` is editable |
 | `rename date` | a date of `history`; the board exists |
 | `new day` | the board exists |
 
@@ -146,6 +149,15 @@ On a `node` without a `live item`:
 * The expanded state of the date follows it. The year and month of the new date are expanded, the new date is selected and shown. A year or month left without dates disappears.
 * Never triggers the `new day` reminder and does not update the last action date, like `goto`.
 * One undo step, see [data-model.md](data-model.md#undo). Cancelling changes nothing.
+
+## summary of work done
+
+* Rules, content and dialog: [mission.md](mission.md#summary-of-work-done). The dialog is described in [gui.md](gui.md#dialogs).
+* The target is the whole `top list`, or the whole date of `history`, whichever contains the `record` or date that was clicked.
+* Grouping is by node ID, in the order of the first `record` of each `node`. The path is that of the last `record`; the time is the sum of the work times of the `records`, `0s` for those without.
+* In the `top list` summary the `active` item's running session is added: computed when the dialog opens, pauses excluded, frozen while `paused`, marked ` (running)` or ` (paused)`. If the `node` of the `active` item has no `record` in the `top list`, its line comes last. If its `node` is missing (for example while cut), the title is the one last seen.
+* An empty list can't be reached: there is no `record` or date to click.
+* It changes nothing: no undo step, no `new day` reminder, no update of the last action date. Cancelling (`Close` or Esc) changes nothing.
 
 ## new day
 

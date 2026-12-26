@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-12-26 17:52:52
+last_updated: 2026-12-26 19:00:25
 status: Q&A complete
 ---
 
@@ -80,6 +80,8 @@ The tooltip of a `record` in the `top list` and in `history` shows the full path
 
 ## Top list
 
+The context menu of a `record` offers `summary of work done` for the whole `top list`, see [mission.md](mission.md#summary-of-work-done).
+
 Framed. `records` keep their colors; a transparent grey overlay over them gives the grayed out look.
 
 * As high as its `records`, at most 5 of them, then it has a vertical scrollbar inside the frame. Titles are shortened to the width left beside it. The `bottom list` is not limited.
@@ -110,7 +112,7 @@ Titled `Recurring`, between `urgent` and `work`; collapsible by its title bar, e
 
 ## History
 
-Read-only tree as in [mission.md](mission.md#history). Its `records` offer selection, `goto` and `reopen`, without the grey overlay. A date node offers `rename date` in its context menu; year and month nodes offer nothing.
+Read-only tree as in [mission.md](mission.md#history). Its `records` offer selection, `goto`, `reopen` and `summary of work done`, without the grey overlay. A date node offers `rename date` and `summary of work done` in its context menu; year and month nodes offer nothing.
 
 A year or month that `new day` adds to `history` appears expanded; its dates are collapsed.
 The tree scrolls to the bottom when a board is opened and when `history` changes.
@@ -139,6 +141,7 @@ The tree scrolls to the bottom when a board is opened and when `history` changes
 |---|---|
 | `pause` | reason from a single drop-down, filled from the configured list, see [mission.md](mission.md#pause-reasons); optional text; the last reason used is preselected, the first of the list when there is none or it is no longer in the list; Enter confirms; Cancel leaves the item not paused |
 | `new day` | proposed date, editable; confirm or cancel |
+| `summary of work done` | title `Summary of work done - Today` for the `top list`, `Summary of work done - <date>` for a date of `history`; an editable multi-line text area with the lines, a fixed width and a height of about 10 lines that scrolls; buttons `Copy` and `Close`; Enter copies and closes, Esc closes; the text area is focused with nothing selected |
 | `rename date` | the same date control as `new day`, prefilled with the old date; OK and Cancel; OK is disabled, with a short message, while the date is unchanged, in the future or already in `history` |
 | `new day` reminder | "Run new day now?" yes / no |
 | `start new` | shows the path of the parent `node` ("New subnode of: <path>"); empty single-line input field, focused; buttons OK and Cancel; OK is disabled while the field is empty or blank; Enter confirms (when OK is enabled), Esc or Cancel aborts |

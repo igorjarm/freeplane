@@ -59,12 +59,14 @@ import org.freeplane.plugin.ijm.dailyassistant.model.Board;
 import org.freeplane.plugin.ijm.dailyassistant.model.BoardSnapshot;
 import org.freeplane.plugin.ijm.dailyassistant.model.Highlights;
 import org.freeplane.plugin.ijm.dailyassistant.model.Place;
+import org.freeplane.plugin.ijm.dailyassistant.model.SessionTimes;
 import org.freeplane.plugin.ijm.dailyassistant.model.WorkRecord;
 import org.freeplane.plugin.ijm.dailyassistant.persistence.BoardExtension;
 import org.freeplane.plugin.ijm.dailyassistant.view.BoardView;
 import org.freeplane.plugin.ijm.dailyassistant.view.Area;
 import org.freeplane.plugin.ijm.dailyassistant.view.ItemRef;
 import org.freeplane.plugin.ijm.dailyassistant.view.Selection;
+import org.freeplane.plugin.ijm.dailyassistant.view.WorkSummary;
 
 public final class Assistant {
 	private static final String KEY_PREFIX = "IjmDailyAssistant.";
@@ -262,6 +264,24 @@ public final class Assistant {
 	boolean hasLiveItem(String nodeId) {
 		return nodeId != null
 				&& boardMaps.board().filter(board -> board.liveItems().find(nodeId).isPresent()).isPresent();
+	}
+
+	void showSummary(LocalDate date) {
+		Optional<MapModel> boardMap = boardMaps.boardMap();
+		if (!boardMap.isPresent())
+			return;
+		MapModel map = boardMap.get();
+		Board board = board();
+		List<WorkRecord> records = date == null ? board.records().topList() : board.records().historyOf(date);
+		Optional<WorkSummary.RunningWork> running = date == null ? runningWork(map, board) : Optional.empty();
+		dialogs.showSummary(date, WorkSummary.of(records, running));
+	}
+
+	private Optional<WorkSummary.RunningWork> runningWork(MapModel map, Board board) {
+		return board.liveItems().activeNodeId().flatMap(nodeId -> SessionTimes
+				.runningSession(board.timeLog(), nodeId, clock.instant())
+				.map(session -> new WorkSummary.RunningWork(nodeId, looks.titleOf(map, nodeId).orElse(null),
+						session.workTime, board.liveItems().isPaused())));
 	}
 
 	boolean hasBookmark(String nodeId) {
