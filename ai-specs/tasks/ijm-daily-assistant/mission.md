@@ -1,6 +1,6 @@
 ---
 description: Functional specification, glossary and source of truth for the "ijm-daily-assistant"; technical specs are derived from and validated against this file.
-last_updated: 2026-12-26 19:00:25
+last_updated: 2026-12-27 16:14:19
 status: functional Q&A complete, technical specifications derived; summary of work done added, awaiting Igor's review
 followup: implement along tasks2.md
 ---
@@ -197,7 +197,7 @@ For work that comes back again and again. The user works on it with `start new`,
 To organize concept `nodes`: `recurring` is for starting new child `nodes`, `bookmarks` is for finding concept `nodes` again. Any `node` can be bookmarked, whatever its `status`, with or without a `live item`.
 
 * **Entity:** a `bookmark` is not a `work item` and has no `status`, place on the `board` or phase. It offers none of the work or board `actions`, only `goto` and `remove bookmark`.
-* **Subpane:** `bookmarks`, titled `Bookmarks`, between `history` and `urgent`. A flat list, ordered by the user, newest at the bottom, reorderable by drag and drop. There are no groups.
+* **Subpane:** `bookmarks`, titled `Bookmarks`, between `history` and `recurring`. A flat list, ordered by the user, newest at the bottom, reorderable by drag and drop. There are no groups.
 * **Row:** looks like a `record` in the `top list` and `history` (tree font, path title without the map root shortened from the left, tooltip with the full path), without the grey overlay and without any icon of its own. A row is live, not frozen: it follows the `node` when it is renamed, moved or recolored, and shows the colors and icons the `node` has. It has no name of its own. Click selects, double click is `goto`.
 * **On the map:** a `node` with a `bookmark` shows a bookmark icon, drawn by the map view as a state icon. It is never stored on the `node` or in the map, never travels with a copy, and cannot be removed by hand except through `remove bookmark`. A `bookmark` adds no `highlight`.
 * **Independent of work:** a `node` can have a `bookmark` and also a `live item` or `records`. `finish`, `remove`, `new day`, `complete` and `uncomplete` never change a `bookmark`. A `bookmarked` `node` and a `node` with a bookmarked descendant stay completable; the row then shows the new path inside the `completed container`, and `goto` unfolds down to the `node`.
@@ -355,14 +355,16 @@ Five vertically resizable subpanes:
 
 1. `history` - collapsible tree of `records` per day
 2. `bookmarks` - collapsible list of `bookmarks`, user ordered, see [Bookmarks](#bookmarks)
-3. `urgent` - collapsible list of urgent `work items`
-4. `recurring` - collapsible list of the `live items` in `recurring`, user ordered
+3. `recurring` - collapsible list of the `live items` in `recurring`, user ordered
+4. `urgent` - collapsible list of urgent `work items`
 5. `work` - three collapsible sections:
    * `execution` - `top list` and `bottom list`
    * `pending`
    * `backlog`
 
 The title of the `work` subpane is `Work - ` followed by the title of the `active` item, for example `Work - Topic 1 / Epic 1 / Task 1`, and `Work` while nothing is `active`. A long item title is shortened as on `work items`, a tooltip shows the full path.
+
+Why this order: `history`, `bookmarks` and `recurring` are usually collapsed, out of the way until they are needed. This was learned from daily use. They are therefore kept together at the top, so that `urgent` and `work`, which are in use all day, follow directly below them and the collapsed title bars don't separate them.
 
 All sections are collapsible. On first opening `bookmarks` and `backlog` are collapsed and `urgent`, `recurring`, `work`, `execution` and `pending` are expanded; for `history` see [History](#history).
 
@@ -455,7 +457,7 @@ unfinished items stay in the `bottom list`, and the `start work` alert flashes.
 
 ## Known differences between mocks and text
 
-* all mocks: the `bookmarks` subpane between `history` and `urgent` and the `recurring` subpane between `urgent` and `work` are not shown.
+* all mocks: the `bookmarks` subpane between `history` and `recurring` and the `recurring` subpane between `bookmarks` and `urgent` are not shown.
 * `gui-1-layout`: expanded history dates show the collapsed triangle; an urgent `TODO` item is shown without the `urgent` alert.
 * `gui-2-alerts`: two alerts are shown at once; by the text only the one with the highest precedence is shown.
 * `gui-day-2-3` to `gui-day-2-7`: some unfinished items are missing from the `bottom list`; by the text, every started and unfinished item is listed there.

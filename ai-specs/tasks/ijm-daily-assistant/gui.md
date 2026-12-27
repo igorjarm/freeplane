@@ -1,6 +1,6 @@
 ---
 description: Screen layout, components and interaction of the ijm-daily-assistant panel.
-last_updated: 2026-12-26 19:00:25
+last_updated: 2026-12-27 16:14:19
 status: Q&A complete
 ---
 
@@ -18,7 +18,7 @@ A panel of its own left of the map, standard Freeplane look. From left to right:
 Content, top to bottom:
 
 1. toolbar
-2. `history`, `bookmarks`, `urgent`, `recurring` and `work` subpanes, in this order, vertically resizable, see [mission.md](mission.md#gui-layout)
+2. `history`, `bookmarks`, `recurring`, `urgent` and `work` subpanes, in this order, vertically resizable, see [mission.md](mission.md#gui-layout)
 3. status bar, empty, reserved
 
 Dragging the dividers between the subpanes changes their heights. The heights are kept in Freeplane's settings, the same for every map.
@@ -90,7 +90,7 @@ Framed. `records` keep their colors; a transparent grey overlay over them gives 
 
 ## Bookmarks subpane
 
-Titled `Bookmarks`, between `history` and `urgent`; collapsible by its title bar, collapsed on first opening. Rules are in [mission.md](mission.md#bookmarks); this is how it looks and behaves.
+Titled `Bookmarks`, between `history` and `recurring`; collapsible by its title bar, collapsed on first opening. Rules are in [mission.md](mission.md#bookmarks); this is how it looks and behaves.
 
 * Rows: one per `bookmark`, user ordered, reorderable by drag and drop. A row has the path title and the colors and hand-set icons of its `node`, like a `record`, without the grey overlay, and no bookmark icon of its own. Title shortened from the left, tooltip with the full path, path only, no extra line.
 * A row follows its `node` live: rename, move, color and icon changes show at once.
@@ -108,7 +108,7 @@ Ordered by the time of flagging, newest at the bottom. Not reorderable.
 
 ## Recurring subpane
 
-Titled `Recurring`, between `urgent` and `work`; collapsible by its title bar, expanded on first opening. Rows as in [Work items](#work-items), ordered by the user, reorderable by drag and drop. A started item shows here exactly as before, with the usual `active` red border when it is `active`; it also shows in the `bottom list`. The subpane never flashes: no alert belongs to it. Its height is kept like that of the other subpanes.
+Titled `Recurring`, between `bookmarks` and `urgent`; collapsible by its title bar, expanded on first opening. Rows as in [Work items](#work-items), ordered by the user, reorderable by drag and drop. A started item shows here exactly as before, with the usual `active` red border when it is `active`; it also shows in the `bottom list`. The subpane never flashes: no alert belongs to it. Its height is kept like that of the other subpanes.
 
 ## History
 

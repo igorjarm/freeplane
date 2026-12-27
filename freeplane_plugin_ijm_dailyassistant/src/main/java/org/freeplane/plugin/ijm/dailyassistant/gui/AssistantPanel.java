@@ -220,7 +220,7 @@ public class AssistantPanel extends JPanel {
 				ResourceController.getResourceController().getProperty(PANE_HEIGHTS, ""), new double[] { 3, 2, 2, 2, 5 });
 		StackedPanes panes = new StackedPanes(heights,
 				resized -> ResourceController.getResourceController().setProperty(PANE_HEIGHTS, resized.format()),
-				historyPane, bookmarksPane, urgentPane, recurringPane, workPane);
+				historyPane, bookmarksPane, recurringPane, urgentPane, workPane);
 		JLabel statusBar = new JLabel(" ");
 		statusBar.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));
 		JPanel card = new JPanel(new BorderLayout());

@@ -1,7 +1,7 @@
 ---
 description: Active implementation milestones of the ijm-daily-assistant (T2.x), continuing the retired tasks.md.
-last_updated: 2026-12-26 19:10:45
-status: active; T2.3 to T2.8 approved (T2.1 and T2.2 open)
+last_updated: 2026-12-27 16:38:43
+status: active; T2.3 to T2.9 approved (T2.1 and T2.2 open)
 ---
 
 > Derived from [mission.md](mission.md). On conflict, `mission.md` wins; conflicts are never resolved silently.
@@ -122,7 +122,7 @@ Read first: [mission.md](mission.md#bookmarks), [gui.md](gui.md#bookmarks-subpan
 - [x] persistence: optional `bookmarks` list in the board XML, format version stays 1; round trip test, including a board without it and a save by a Freeplane without the `assistant`
 - [x] actions: `bookmark` and `remove bookmark` (one undo step each), reorder, `goto` on a row; availability; none of them touches the `new day` reminder or the last action date; deleting a `node` removes its `bookmark`, cut hides it, a copy gets none
 - [x] integration: registered Freeplane actions, `node` context menu and Tools entries with the swap of `bookmark` and `remove bookmark`, translation keys (English), bookmark icon as state icon through `IStateIconProvider` driven by the list
-- [x] GUI: `Bookmarks` subpane between `history` and `urgent`, collapsed on first opening, live rows like `records` without grey overlay and without own icon, double click `goto`, context menu `goto` and `remove bookmark`, drag and drop as in [gui.md](gui.md#drag-and-drop), height and collapsed state remembered, never alerts
+- [x] GUI: `Bookmarks` subpane between `history` and `recurring`, collapsed on first opening, live rows like `records` without grey overlay and without own icon, double click `goto`, context menu `goto` and `remove bookmark`, drag and drop as in [gui.md](gui.md#drag-and-drop), height and collapsed state remembered, never alerts
 - [x] unit tests for the model, availability and persistence; manual checklist: add by menu, drop and drag, reorder, double click `goto`, rename and move a `node` and watch the row follow, a `node` with `live item` and `bookmark` (highlight and icon both), `complete` and `new day` with a bookmarked `node`, delete and undo, cut and paste, copy, close and reopen the map, collapsed on first start
 - [x] specs updated
 - [x] Freeplane is built so Igor can test it
@@ -168,3 +168,17 @@ Open points:
 * Assumption to confirm: a `record` with work time known only partly is not marked; `0s` can understate old data.
 * Assumption to confirm: nodes with identical paths stay separate lines, which can look like a duplicate in the text.
 * Assumption to confirm: Enter in the text area copies and closes, as specified, so a new line can't be typed in it; lines can be edited and deleted. The dialog is 10 lines high and 60 characters wide, scrolls, and is not resizable by design of this first version.
+
+## T2.9 - Recurring after bookmarks
+
+Read first: [mission.md](mission.md#gui-layout), [gui.md](gui.md#layout), [tech-requirements.md](tech-requirements.md)
+
+- [x] order of the subpanes: `history`, `bookmarks`, `recurring`, `urgent`, `work`; the reason (the three usually collapsed panes sit together) is written into [mission.md](mission.md#gui-layout)
+- [x] specs updated
+- [x] Freeplane is built so Igor can test it
+- [x] Igor approves
+
+Open points:
+
+* Assumption to confirm: the saved pane heights are stored by position, so a board with saved heights has `recurring` and `urgent` swap their heights once. The defaults are unchanged.
+* Decided: `recurring` stays expanded on first opening; only its position changed.
